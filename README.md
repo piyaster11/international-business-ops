@@ -3,7 +3,7 @@
 Live: https://piyaster11.github.io/international-business-ops/
 
 One dashboard for Malee Group international business, with a tab for each country:
-Romania (#romania), Kazakhstan (#kazakhstan), Jordan (#jordan), Turkey (#turkey).
+Romania (#romania), Kazakhstan (#kazakhstan), Jordan (#jordan), Turkey (#turkey), Thailand (#thailand: domestic strategy, contacts, coconut water collection centers ล้ง).
 Each tab keeps that country's map, filters, shortlist, directory, contacts and sources.
 EN / ไทย switch at the top.
 

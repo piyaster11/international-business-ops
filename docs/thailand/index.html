@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thailand: Domestic Strategy, Contacts &amp; Coconut Water Collection Centers — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --bg-2: #0d0f15;
+      --card: #14161e;
+      --card-2: #1a1d27;
+      --ink: #eceae3;
+      --muted: #9a978c;
+      --line: #2a2d38;
+      --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14);
+      --green: #5ecf9a;
+      --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8;
+      --blue-soft: rgba(122,166,232,.14);
+      --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14);
+      --red: #e08a7a;
+      --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button, .rangebar button {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px;
+    }
+    .controls button.on, .rangebar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    @media (max-width: 700px) {
+      #map { height: 420px; }
+      .kpi .val { font-size: 22px; }
+    }
+
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.webcell a, .web a { white-space: nowrap; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .srcs { display: inline; }
+    .srcs a.src, a.src { display: inline-block; font-size: 12px; line-height: 1.4; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin: 2px 3px 2px 0; text-decoration: none; background: var(--card-2); }
+    td.srccell { min-width: 190px; }
+    .srclbl { color: var(--muted); font-size: 12px; }
+    .slist li { margin-bottom: 12px; }
+    .slist .ptxt { display: block; color: #dcd9cf; }
+    .slist .srcs { display: block; margin-top: 3px; }
+    .sgroup { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin: 0 0 12px; }
+    .sgroup h3 { color: var(--gold); font-size: 14px; text-transform: uppercase; letter-spacing: .05em; }
+    .pin-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #07080c; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+    .pin-dot.approx { background: transparent !important; border: 3px solid #d4b06a; box-shadow: none; }
+    .dot.approx { background: transparent; border: 2px solid #d4b06a; }
+    .controls .n { opacity: .7; font-size: 12px; margin-left: 4px; }
+    .muted { color: var(--muted); }
+    .nowrap { white-space: nowrap; }
+    button.showmap { margin-top: 6px; border: 1px solid var(--line); background: var(--card-2); color: var(--muted); border-radius: 999px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+    button.showmap:hover { color: var(--ink); }
+    .kpi .srcs { display: block; margin-top: 6px; }
+    #contacts th, #lhong-dir th, #ssk th { cursor: default; }
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+
+<body>
+    <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+  <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · International Business Ops · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · International Business Ops · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · International Business Ops · Public data only</div>
+      <h1 data-en="Thailand: domestic strategy, contacts &amp; coconut water collection centers (ล้ง)" data-th="ไทย: กลยุทธ์ในประเทศ ผู้ติดต่อ และล้งรวบรวมน้ำมะพร้าว">Thailand: domestic strategy, contacts &amp; coconut water collection centers (ล้ง)</h1>
+      <p data-en="Three parts: Malee’s home-market strategy as stated in public company documents, public contacts, and coconut collection centers (ล้ง) in Thailand on a map and in a list you can filter. Every point has source links so you can double-check." data-th="มี 3 ส่วน: กลยุทธ์ตลาดในประเทศของมาลีตามเอกสารสาธารณะของบริษัท ผู้ติดต่อที่เปิดเผยต่อสาธารณะ และล้งรวบรวมมะพร้าวในไทย ทั้งบนแผนที่และในรายการที่กรองได้ ทุกข้อมีลิงก์แหล่งที่มาให้ตรวจสอบได้">Three parts: Malee’s home-market strategy as stated in public company documents, public contacts, and coconut collection centers (ล้ง) in Thailand on a map and in a list you can filter. Every point has source links so you can double-check.</p>
+      <p><span class="badge mock" data-en="Public sources only" data-th="ใช้แหล่งสาธารณะเท่านั้น">Public sources only</span> <span data-en="Compiled 18 December 2026 (Asia/Bangkok). Internal Malee plans are not shown here." data-th="รวบรวม 18 ธันวาคม 2026 (เวลาไทย) ไม่แสดงแผนภายในของมาลี">Compiled 18 December 2026 (Asia/Bangkok). Internal Malee plans are not shown here.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#strategy" data-en="Domestic strategy" data-th="กลยุทธ์ในประเทศ">Domestic strategy</a>
+        <a href="#contacts-sec" data-en="Contacts" data-th="ผู้ติดต่อ">Contacts</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#table" data-en="ล้ง directory" data-th="รายชื่อล้ง">ล้ง directory</a>
+        <a href="#counts" data-en="ล้ง counts" data-th="จำนวนล้ง">ล้ง counts</a>
+        <a href="#method" data-en="Notes" data-th="ข้อควรรู้">Notes</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+
+    <section class="block" id="strategy">
+      <h2 data-en="1 · Domestic strategy for Thailand" data-th="1 · กลยุทธ์ในประเทศ (ไทย)">1 · Domestic strategy for Thailand</h2>
+      <p class="lead" data-en="Malee has not published one paper called “domestic strategy”. This part uses what Malee says in public: its One Report 2025, investor presentations and the Q3 2026 report. It adds public facts on coconut supply and community lhong, because they affect Malee’s coconut water in Thailand." data-th="มาลียังไม่มีเอกสารสาธารณะชื่อ “กลยุทธ์ในประเทศ” โดยตรง ส่วนนี้จึงใช้สิ่งที่มาลีบอกไว้ในเอกสารสาธารณะ ได้แก่ รายงานประจำปี 2568 เอกสารนักลงทุน และรายงานไตรมาส 3/2569 พร้อมข้อมูลสาธารณะเรื่องวัตถุดิบมะพร้าวและล้งชุมชน เพราะเกี่ยวกับน้ำมะพร้าวของมาลีในไทย">Malee has not published one paper called “domestic strategy”. This part uses what Malee says in public: its One Report 2025, investor presentations and the Q3 2026 report. It adds public facts on coconut supply and community lhong, because they affect Malee’s coconut water in Thailand.</p>
+      <div id="strategy-body"></div>
+    </section>
+
+    <section class="block" id="contacts-sec">
+      <h2 data-en="2 · Contacts" data-th="2 · ผู้ติดต่อ">2 · Contacts</h2>
+      <p class="lead" data-en="Public business contacts only: Malee’s own published contacts, the community lhong and cooperatives, and government offices linked to coconut lhong. Contacts of private lhong are in the ล้ง directory below. Nothing here was contacted." data-th="เฉพาะข้อมูลติดต่อธุรกิจที่เปิดเผยต่อสาธารณะ ได้แก่ ช่องทางติดต่อของมาลี ล้งชุมชนและสหกรณ์ และหน่วยงานรัฐที่เกี่ยวกับล้งมะพร้าว ข้อมูลติดต่อของล้งเอกชนอยู่ในรายชื่อล้งด้านล่าง ไม่มีการติดต่อผู้ใด">Public business contacts only: Malee’s own published contacts, the community lhong and cooperatives, and government offices linked to coconut lhong. Contacts of private lhong are in the ล้ง directory below. Nothing here was contacted.</p>
+      <div class="controls" id="contact-filters"></div>
+      <p class="note" id="contact-count"></p>
+      <div class="table-wrap">
+        <table id="contacts">
+          <thead><tr>
+            <th data-en="Name" data-th="ชื่อ">Name</th>
+            <th data-en="Role" data-th="บทบาท">Role</th>
+            <th data-en="Address" data-th="ที่อยู่">Address</th>
+            <th data-en="Phone" data-th="โทรศัพท์">Phone</th>
+            <th data-en="Email" data-th="อีเมล">Email</th>
+            <th data-en="Website" data-th="เว็บไซต์">Website</th>
+            <th data-en="Sources" data-th="แหล่งที่มา">Sources</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="map-sec">
+      <h2 data-en="3 · Coconut water collection centers (ล้ง) — map" data-th="3 · ล้งรวบรวมน้ำมะพร้าว — แผนที่">3 · Coconut water collection centers (ล้ง) — map</h2>
+      <p class="lead" data-en="A ล้ง is a yard that buys and collects coconuts from farmers. There is no public official list of coconut lhong with names and places. This map shows the named places we could source: the pilot community lhong, sites planned or checked as community lhong, and private coconut lhong found on public map listings. Hollow pins are approximate (district centre)." data-th="ล้ง คือแหล่งรับซื้อและรวบรวมมะพร้าวจากเกษตรกร ยังไม่พบรายชื่อล้งมะพร้าวทางการที่เปิดเผยชื่อและที่ตั้ง แผนที่นี้แสดงเฉพาะแห่งที่หาแหล่งที่มาได้ ได้แก่ ล้งชุมชนต้นแบบ พื้นที่ที่วางแผนหรืออยู่ระหว่างตรวจเป็นล้งชุมชน และล้งมะพร้าวเอกชนจากข้อมูลแผนที่สาธารณะ หมุดกลวงคือตำแหน่งโดยประมาณ (จุดกลางอำเภอ)">A ล้ง is a yard that buys and collects coconuts from farmers. There is no public official list of coconut lhong with names and places. This map shows the named places we could source: the pilot community lhong, sites planned or checked as community lhong, and private coconut lhong found on public map listings. Hollow pins are approximate (district centre).</p>
+      <div class="controls" id="map-type"></div>
+      <div class="controls" id="map-prov"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+
+    <section class="block" id="table">
+      <h2 data-en="ล้ง directory" data-th="รายชื่อล้ง">ล้ง directory</h2>
+      <p class="lead" data-en="Filter by type or province, or search. Each row links its sources, including the source for its location." data-th="กรองตามประเภทหรือจังหวัด หรือค้นหาได้ แต่ละแถวมีลิงก์แหล่งที่มา รวมถึงแหล่งที่มาของที่ตั้ง">Filter by type or province, or search. Each row links its sources, including the source for its location.</p>
+      <div class="controls" id="dir-type"></div>
+      <div class="controls"><span id="dir-prov" class="controls" style="margin:0"></span><input type="search" id="lhong-search" placeholder="Search name or place"></div>
+      <p class="note" id="lhong-count"></p>
+      <div class="table-wrap">
+        <table id="lhong-dir">
+          <thead><tr>
+            <th data-en="Name" data-th="ชื่อ">Name</th>
+            <th data-en="Type" data-th="ประเภท">Type</th>
+            <th data-en="Province" data-th="จังหวัด">Province</th>
+            <th data-en="Location" data-th="ที่ตั้ง">Location</th>
+            <th data-en="What the source says" data-th="แหล่งที่มาระบุว่า">What the source says</th>
+            <th data-en="Public contact" data-th="ติดต่อ (สาธารณะ)">Public contact</th>
+            <th data-en="Sources" data-th="แหล่งที่มา">Sources</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="counts">
+      <h2 data-en="How many coconut lhong? Samut Songkhram counts" data-th="มีล้งมะพร้าวกี่แห่ง? จำนวนในสมุทรสงคราม">How many coconut lhong? Samut Songkhram counts</h2>
+      <p class="lead" data-en="Samut Songkhram local government publishes the number of coconut lhong by area, but not their names. Counts are in places (แห่ง). Other years in another file from the same office differ (for example 441 in 2023), so treat counts as a guide." data-th="หน่วยงานท้องถิ่นสมุทรสงครามเผยแพร่จำนวนล้งมะพร้าวรายพื้นที่ แต่ไม่มีชื่อ หน่วยเป็นแห่ง ไฟล์อื่นของหน่วยงานเดียวกันมีตัวเลขบางปีต่างกัน (เช่น 441 แห่งในปี 2566) จึงใช้เป็นแนวทางเท่านั้น">Samut Songkhram local government publishes the number of coconut lhong by area, but not their names. Counts are in places (แห่ง). Other years in another file from the same office differ (for example 441 in 2023), so treat counts as a guide.</p>
+      <div class="table-wrap">
+        <table id="ssk">
+          <thead><tr>
+            <th data-en="Area" data-th="พื้นที่">Area</th>
+            <th class="num">2020 · 2563</th><th class="num">2021 · 2564</th><th class="num">2022 · 2565</th><th class="num">2023 · 2566</th><th class="num">2024 · 2567</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a class="src" href="https://samutsongkhram.gdcatalog.go.th/dataset/201_043" target="_blank" rel="noopener" data-en="Samut Songkhram open data: coconut lhong by sub-district" data-th="ข้อมูลเปิดสมุทรสงคราม: จำนวนล้งมะพร้าวรายตำบล">Samut Songkhram open data: coconut lhong by sub-district</a> <a class="src" href="https://samutsongkhram.gdcatalog.go.th/dataset/402_010" target="_blank" rel="noopener" data-en="Samut Songkhram open data: number of coconut lhong" data-th="ข้อมูลเปิดสมุทรสงคราม: จำนวนล้งมะพร้าว">Samut Songkhram open data: number of coconut lhong</a></p>
+    </section>
+
+    <section class="block" id="method">
+      <h2 data-en="Notes and gaps" data-th="ข้อควรรู้และช่องว่างของข้อมูล">Notes and gaps</h2>
+      <ul class="plain">
+        <li data-en="Domestic strategy: based on Malee’s public documents only. Earlier internal Malee papers on coconut supply are confidential and are not shown." data-th="กลยุทธ์ในประเทศ: ใช้เฉพาะเอกสารสาธารณะของมาลี เอกสารภายในเรื่องวัตถุดิบมะพร้าวที่ทำไว้ก่อนหน้าเป็นความลับ จึงไม่นำมาแสดง">Domestic strategy: based on Malee’s public documents only. Earlier internal Malee papers on coconut supply are confidential and are not shown.</li>
+        <li data-en="Community lhong names: the government says 12 groups in 6 provinces want to join, but has not published the names. Only the pilot and a few named sites are listed." data-th="ชื่อล้งชุมชน: รัฐบาลแจ้งว่ามี 12 กลุ่มใน 6 จังหวัดสนใจเข้าร่วม แต่ยังไม่เปิดเผยชื่อ จึงแสดงเฉพาะล้งต้นแบบและพื้นที่ที่มีชื่อเผยแพร่ไม่กี่แห่ง">Community lhong names: the government says 12 groups in 6 provinces want to join, but has not published the names. Only the pilot and a few named sites are listed.</li>
+        <li data-en="Private lhong come from public map listings. They are not checked on site, and some listings do not say if the lhong handles aromatic coconut or coconut water." data-th="ล้งเอกชนมาจากข้อมูลแผนที่สาธารณะ ยังไม่ได้ตรวจสอบหน้างาน และบางแห่งไม่ได้ระบุว่าเป็นมะพร้าวน้ำหอมหรือน้ำมะพร้าว">Private lhong come from public map listings. They are not checked on site, and some listings do not say if the lhong handles aromatic coconut or coconut water.</li>
+        <li data-en="No lhong in Nakhon Pathom, Chachoengsao or Songkhla could be named from a public source, so none are listed for those provinces." data-th="ไม่พบชื่อล้งในนครปฐม ฉะเชิงเทรา หรือสงขลาจากแหล่งสาธารณะ จึงยังไม่มีรายการของจังหวัดเหล่านี้">No lhong in Nakhon Pathom, Chachoengsao or Songkhla could be named from a public source, so none are listed for those provinces.</li>
+        <li data-en="Cooperative phone numbers come from a 2020 directory. Please re-check before use." data-th="เบอร์โทรของสหกรณ์มาจากทำเนียบปี 2563 ควรตรวจสอบอีกครั้งก่อนใช้">Cooperative phone numbers come from a 2020 directory. Please re-check before use.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="sources">
+      <h2 data-en="All sources" data-th="แหล่งที่มาทั้งหมด">All sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+  </main>
+  <footer>
+    <div data-en="Thailand tab · International Business Ops · compiled 18 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion." data-th="แท็บไทย · International Business Ops · รวบรวม 18 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ใช้คุยภายในมาลี กรุ๊ป">Thailand tab · International Business Ops · compiled 18 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion.</div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+
+// Thailand tab data. Every item carries source links. Compiled 18 December 2026.
+const SRC = {
+  or2025: ["Malee One Report 2025 (EN)", "รายงานประจำปี 2568 ของมาลี (EN)", "https://www.maleegroup.com/wp-content/uploads/2026/03/One-Report-EN-2025_final.pdf"],
+  kss: ["Malee KSS Beverage Day presentation (Jul 2026)", "เอกสารนำเสนอ KSS Beverage Day ของมาลี (ก.ค. 2569)", "https://www.maleegroup.com/wp-content/uploads/2026/07/Malee-KSS-Beverage-Day-Presentation_delivered.pdf"],
+  opp: ["Malee Opportunity Day presentation Q4/2025 (Mar 2026)", "เอกสารนำเสนอ Opportunity Day ไตรมาส 4/2568 ของมาลี (มี.ค. 2569)", "https://www.maleegroup.com/wp-content/uploads/2026/03/Q4-25-Malee-Opportunity-Day-Presentation-Final.pdf"],
+  mda3q: ["Malee MD&A Q3/2026 (EN)", "คำอธิบายและการวิเคราะห์ของฝ่ายจัดการ ไตรมาส 3/2569 (EN)", "https://www.maleegroup.com/wp-content/uploads/2026/11/3Q26-MDA_EN_Final.pdf"],
+  dit177: ["DIT press release 177/2569 (4 Jul 2026)", "ข่าวกรมการค้าภายใน 177/2569 (4 ก.ค. 2569)", "https://www.dit.go.th/th/news/press-releases/2569/%E0%B8%82-%E0%B8%B2%E0%B8%A7%E0%B9%80%E0%B8%A5%E0%B8%82%E0%B8%97-1772569-%E0%B8%9E%E0%B8%B2%E0%B8%93-%E0%B8%8A%E0%B8%A2-%E0%B8%A5%E0%B8%87%E0%B8%9E-%E0%B8%99%E0%B8%97-%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A-%E0%B8%A3-%E0%B8%95-%E0%B8%94%E0%B8%95%E0%B8%B2%E0%B8%A1%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%81-%E0%B8%B2%E0%B8%A7%E0%B8%AB%E0%B8%99-%E0%B8%B2-%E0%B8%A5-%E0%B8%87%E0%B8%8A-%E0%B8%A1%E0%B8%8A%E0%B8%99%E0%B8%A1%E0%B8%B0%E0%B8%9E%E0%B8%A3-%E0%B8%B2%E0%B8%A7%E0%B8%99-%E0%B8%B3%E0%B8%AB%E0%B8%AD%E0%B8%A1-%E0%B8%95-%E0%B8%99%E0%B9%81%E0%B8%9A%E0%B8%9A-%E0%B8%A2%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%94-%E0%B8%9A%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B8%A1%E0%B8%B0%E0%B8%9E%E0%B8%A3-%E0%B8%B2%E0%B8%A7%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B8%97-%E0%B8%87%E0%B8%AB-%E0%B8%A7%E0%B8%87%E0%B9%82%E0%B8%8B-%E0%B8%AB%E0%B8%99-%E0%B8%99%E0%B9%81%E0%B8%9B%E0%B8%A3%E0%B8%A3-%E0%B8%9B-zero-waste-%E0%B8%AA%E0%B8%A3-%E0%B8%B2%E0%B8%87%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B9%84%E0%B8%94-%E0%B8%A1-%E0%B8%99%E0%B8%84%E0%B8%87%E0%B9%83%E0%B8%AB-%E0%B9%80%E0%B8%81%E0%B8%A9%E0%B8%95%E0%B8%A3%E0%B8%81%E0%B8%A3-4-%E0%B8%81%E0%B8%A3%E0%B8%81%E0%B8%8E%E0%B8%B2%E0%B8%84%E0%B8%A1-2569/"],
+  moc1508: ["Ministry of Commerce news (15 Aug 2026)", "ข่าวกระทรวงพาณิชย์ (15 ส.ค. 2569)", "https://www.moc.go.th/th/gallery/category/detail/id/5/iid/2100"],
+  mgr12: ["MGR Online (27 Aug 2026): 12 community lhong in 6 provinces", "ผู้จัดการออนไลน์ (27 ส.ค. 2569): ล้งชุมชน 12 แห่งใน 6 จังหวัด", "https://mgronline.com/business/detail/9690000084569"],
+  pracha12: ["Prachachat (28 Aug 2026): 12 community lhong", "ประชาชาติธุรกิจ (28 ส.ค. 2569): ล้งชุมชน 12 แห่ง", "https://www.prachachat.net/economic/news-2058726"],
+  prd0307: ["Government Public Relations Dept (3 Jul 2026)", "กรมประชาสัมพันธ์ (3 ก.ค. 2569)", "https://prd.go.th/main/article/35a773f1-4aab-4446-9b48-79f229c51f70"],
+  prdrb: ["Ratchaburi PR Office (4 Jul 2026)", "สำนักงานประชาสัมพันธ์จังหวัดราชบุรี (4 ก.ค. 2569)", "https://ratchaburi.prd.go.th/th/content/category/detail/id/33/iid/519060"],
+  bkp: ["Bangkok Post (5 Jul 2026): Community collection hubs", "บางกอกโพสต์ (5 ก.ค. 2569): ศูนย์รวบรวมชุมชน", "https://www.bangkokpost.com/business/general/3281019/community-collection-hubs-target-coconut-glut"],
+  dailynews: ["Daily News (4 Jul 2026)", "เดลินิวส์ (4 ก.ค. 2569)", "https://www.dailynews.co.th/news/6000569/"],
+  pptv: ["PPTV (22 May 2026)", "PPTV (22 พ.ค. 2569)", "https://www.pptvhd36.com/wealth/economic/276087"],
+  naewna: ["Naewna (22 May 2026)", "แนวหน้า (22 พ.ค. 2569)", "https://www.naewna.com/business/966124"],
+  cbnews: ["Coconut Breeze news: Deputy PM visit (4 Jul 2026)", "ข่าว Coconut Breeze: รองนายกฯ ลงพื้นที่ (4 ก.ค. 2569)", "https://coconutbreeze.co/en/news/deputy-pm-factory-visit"],
+  cbsite: ["Coconut Breeze website", "เว็บไซต์ Coconut Breeze", "https://coconutbreeze.co/en"],
+  cbplace: ["Map listing: Coconut Breeze Damnoensaduak", "ข้อมูลแผนที่: Coconut Breeze ดำเนินสะดวก", "https://exa.ai/library/place/trqr52mxbp1"],
+  pmail: ["Pattaya Mail (5 Jul 2026)", "พัทยาเมล (5 ก.ค. 2569)", "https://www.pattayamail.com/news/ratchaburi-leads-thailands-aromatic-coconut-transformation-556372"],
+  matichon: ["Matichon (16 Aug 2026): Ban Phaeo cooperative", "มติชน (16 ส.ค. 2569): สหกรณ์การเกษตรบ้านแพ้ว", "https://www.matichon.co.th/region/news_5849146"],
+  bpdirc: ["Cooperative directory: Ban Phaeo Agricultural Cooperative", "ทำเนียบสหกรณ์: สหกรณ์การเกษตรบ้านแพ้ว จำกัด", "https://www.thailandcompanydirectory.com/otop/76735"],
+  bpdgt: ["DGTFarm: Ban Phaeo cooperative", "DGTFarm: สหกรณ์การเกษตรบ้านแพ้ว", "https://dgtfarm.com/CooperativeBanphaeo"],
+  fda_ssk: ["Samut Songkhram Provincial Public Health Office (10 Nov 2026)", "สำนักงานสาธารณสุขจังหวัดสมุทรสงคราม (10 พ.ย. 2569)", "https://fdasamutsongkhram.org/prfdaskm_10112026_swsschsapspn/"],
+  awdirc: ["Cooperative directory: Amphawa Agricultural Cooperative", "ทำเนียบสหกรณ์: สหกรณ์การเกษตรอัมพวา จำกัด", "https://www.thailandcompanydirectory.com/otop/76713"],
+  awplace: ["Map listing: Amphawa Agricultural Cooperative", "ข้อมูลแผนที่: สหกรณ์การเกษตรอัมพวา", "https://exa.ai/library/place/wvzf41kpfhn"],
+  ssk_cnt: ["Samut Songkhram open data: coconut lhong by sub-district", "ข้อมูลเปิดสมุทรสงคราม: จำนวนล้งมะพร้าวรายตำบล", "https://samutsongkhram.gdcatalog.go.th/dataset/201_043"],
+  ssk_cnt2: ["Samut Songkhram open data: number of coconut lhong", "ข้อมูลเปิดสมุทรสงคราม: จำนวนล้งมะพร้าว", "https://samutsongkhram.gdcatalog.go.th/dataset/402_010"],
+  malee_contact: ["Malee contact page", "หน้าติดต่อมาลี", "https://www.maleegroup.com/contact/"],
+  malee_biz: ["Malee business contact page", "หน้าติดต่อธุรกิจของมาลี", "https://www.maleegroup.com/contact/business-contact/"],
+  malee_ir: ["Malee IR contact page", "หน้าติดต่อนักลงทุนสัมพันธ์ของมาลี", "https://www.maleegroup.com/contact/ir-contact/"],
+  malee_place: ["Map listing: Malee Sam Phran factory", "ข้อมูลแผนที่: โรงงานมาลี สามพราน", "https://exa.ai/library/place/zdkkjp1rzsy"],
+  dit_contact: ["DIT contact page", "หน้าติดต่อกรมการค้าภายใน", "https://www.dit.go.th/th/contact/contact-dit/"],
+  moc_rb: ["Ratchaburi Provincial Commerce Office", "สำนักงานพาณิชย์จังหวัดราชบุรี", "https://ratchaburi.moc.go.th/th/content/category/detail/id/3536/iid/44089"],
+  opsmoac: ["Contract Farming Promotion Office contact", "หน้าติดต่อสำนักงานเลขานุการคณะกรรมการเกษตรพันธสัญญา", "https://www.opsmoac.go.th/contractfarming-contact"],
+  oae: ["Office of Agricultural Economics contact", "หน้าติดต่อสำนักงานเศรษฐกิจการเกษตร", "https://oae.go.th/view/1/Contact_Us/EN-US"],
+  p_hiakia: ["Map listing: ล้งมะพร้าวเฮียกี่", "ข้อมูลแผนที่: ล้งมะพร้าวเฮียกี่", "https://exa.ai/library/place/rd1l9qknrpl"],
+  p_jamlong: ["Map listing: ล้งมะพร้าวจำลอง", "ข้อมูลแผนที่: ล้งมะพร้าวจำลอง", "https://exa.ai/library/place/yr28s91x9p0"],
+  p_den: ["Map listing: ล้งมะพร้าวน้ำหอม เด่นสมคิด", "ข้อมูลแผนที่: ล้งมะพร้าวน้ำหอม เด่นสมคิด", "https://exa.ai/library/place/56128y06pnh"],
+  p_lek: ["Map listing: ล้งมะพร้าวเล็ก-ตุ้ย", "ข้อมูลแผนที่: ล้งมะพร้าวเล็ก-ตุ้ย", "https://exa.ai/library/place/fcxkjjv5044"],
+  p_nongkae: ["Map listing: ล้งมะพร้าว น้องเก๋บ้านแพ้ว", "ข้อมูลแผนที่: ล้งมะพร้าว น้องเก๋บ้านแพ้ว", "https://www.askmap.net/location/2148904/thailand/%E0%B8%A5%E0%B9%89%E0%B8%87%E0%B8%A1%E0%B8%B0%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A7-%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%81%E0%B9%8B%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B9%80%E0%B9%80%E0%B8%9E%E0%B9%89%E0%B8%A7-%E0%B8%A1%E0%B8%B0%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%AB%E0%B8%AD%E0%B8%A1"],
+  p_chok: ["Map listing: ล้งมะพร้าว-โชครังสินา", "ข้อมูลแผนที่: ล้งมะพร้าว-โชครังสินา", "https://exa.ai/library/place/xyt5np5pfkm"],
+  p_thongsap: ["Map listing: ล้งมะพร้าวโชคทองทรัพย์", "ข้อมูลแผนที่: ล้งมะพร้าวโชคทองทรัพย์", "https://exa.ai/library/place/w37gl077fvj"],
+  p_tuang: ["Map listing: ล้งมะพร้าว..ตวงทรัพย์", "ข้อมูลแผนที่: ล้งมะพร้าว..ตวงทรัพย์", "https://exa.ai/library/place/gfn0xq9npgp"],
+  p_magnan: ["Facebook page listing: ล้งมะพร้าวแม็กแนน", "ข้อมูลเพจเฟซบุ๊ก: ล้งมะพร้าวแม็กแนน", "https://www.zupermar.com/TH/Amphoe-Damnoen-Saduak/113706925019422/%E0%B8%A5%E0%B9%89%E0%B8%87%E0%B8%A1%E0%B8%B0%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B9%81%E0%B8%A1%E0%B9%87%E0%B8%81%E0%B9%81%E0%B8%99%E0%B8%99"],
+  p_som: ["Facebook page listing: ล้งมะพร้าว คุณสมบัติ", "ข้อมูลเพจเฟซบุ๊ก: ล้งมะพร้าว คุณสมบัติ", "https://www.zupermar.com/TH/Ratchaburi/122094540776010000/%E0%B8%A5%E0%B9%89%E0%B8%87%E0%B8%A1%E0%B8%B0%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A7-%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%AA%E0%B8%A1%E0%B8%9A%E0%B8%B1%E0%B8%95%E0%B8%B4"],
+  p_bk: ["Map listing: ล้งมะพร้าว (Bang Khonthi)", "ข้อมูลแผนที่: ล้งมะพร้าว (บางคนที)", "https://exa.ai/library/place/n3qr43dxwyb"],
+  p_jepu: ["Map listing: ล้งมะพร้าวเจ๊ปู", "ข้อมูลแผนที่: ล้งมะพร้าวเจ๊ปู", "https://exa.ai/library/place/hvlcknj6t47"],
+  p_runbum: ["Map listing: ล้งมะพร้าวรุนบุ๋ม", "ข้อมูลแผนที่: ล้งมะพร้าวรุนบุ๋ม", "https://exa.ai/library/place/6q2g8rqqxn0"]
+};
+
+const STRATEGY = [
+  { g: "goal", en: "Long-term goal: be the “Top Beverage Brand of Choice” in Thailand, and a world-class maker of healthy food and drinks.",
+    th: "เป้าหมายระยะยาว: เป็น “แบรนด์เครื่องดื่มอันดับหนึ่งที่ผู้บริโภคเลือก” ในไทย และเป็นผู้ผลิตอาหารและเครื่องดื่มเพื่อสุขภาพระดับโลก", src: ["or2025"] },
+  { g: "goal", en: "New vision (Oct 2025): “Beyond Fruit to Global Wellbeing”. Keep the No. 1 place in the home market and grow abroad.",
+    th: "วิสัยทัศน์ใหม่ (ต.ค. 2568): “Beyond Fruit to Global Wellbeing” รักษาอันดับ 1 ในตลาดในประเทศ และขยายไปต่างประเทศ", src: ["or2025"] },
+  { g: "goal", en: "Plan for 2026–2028: grow own brands to about 55% of sales by 2028 (from about 33–40%), and aim for about 10–15% growth a year.",
+    th: "แผนปี 2569–2571: เพิ่มสัดส่วนแบรนด์ของบริษัทเป็นราว 55% ของยอดขายภายในปี 2571 (จากราว 33–40%) และตั้งเป้าโตปีละราว 10–15%", src: ["or2025", "kss"] },
+  { g: "product", en: "Products: focus on “hero” products (high sales and high margin). Go beyond plain juice and milk into premium and mass products, plus new healthy products.",
+    th: "สินค้า: เน้นสินค้า “ฮีโร่” (ขายดี กำไรดี) ขยายจากน้ำผลไม้และนมไปสู่สินค้าระดับพรีเมียมและตลาดแมส รวมถึงสินค้าเพื่อสุขภาพใหม่", src: ["or2025"] },
+  { g: "product", en: "Malee COCO coconut water: 27% share of the Thai coconut water market as of March 2026 (Nielsen). Malee COCO Matcha made up 25% of Malee COCO.",
+    th: "น้ำมะพร้าว Malee COCO: ส่วนแบ่งตลาดน้ำมะพร้าวในไทย 27% ณ มี.ค. 2569 (Nielsen) และ Malee COCO Matcha คิดเป็น 25% ของ Malee COCO", src: ["kss"] },
+  { g: "product", en: "Malee COCO volume grew in 9M 2026, helped by the new Malee COCO Matcha.",
+    th: "ปริมาณขาย Malee COCO เพิ่มขึ้นใน 9 เดือนแรกปี 2569 โดยมี Malee COCO Matcha ตัวใหม่ช่วย", src: ["mda3q"] },
+  { g: "channel", en: "Home channels: keep the core channels (supermarkets, hypermarkets and convenience stores) strong. Add more SKUs in super/hypermarkets and widen convenience store coverage.",
+    th: "ช่องทางในประเทศ: รักษาช่องทางหลัก (ซูเปอร์/ไฮเปอร์มาร์เก็ต และร้านสะดวกซื้อ) เพิ่มจำนวนสินค้าในซูเปอร์/ไฮเปอร์ และขยายการวางในร้านสะดวกซื้อทั่วไทย", src: ["kss", "opp"] },
+  { g: "channel", en: "Speed up Food Service (restaurants, cafés, fast food, hospitals, airlines) and online sales, and grow traditional trade and the mass market.",
+    th: "เร่งช่องทาง Food Service (ร้านอาหาร คาเฟ่ ฟาสต์ฟู้ด โรงพยาบาล สายการบิน) และออนไลน์ รวมถึงขยายร้านค้าดั้งเดิมและตลาดแมส", src: ["kss", "or2025"] },
+  { g: "channel", en: "Who sells in Thailand: Malee Enterprise Co., Ltd. handles marketing and home sales of Malee brands, through its own sales team and distributors across the country.",
+    th: "ผู้ดูแลการขายในไทย: บริษัท มาลีเอ็นเตอร์ไพรส์ จำกัด ดูแลการตลาดและจัดจำหน่ายในประเทศของแบรนด์มาลี ผ่านทีมขายของบริษัทและผู้จัดจำหน่ายทั่วประเทศ", src: ["or2025"] },
+  { g: "sales", en: "Home sales 2025: THB 5,168.2 million, up 1.1% from 2024.",
+    th: "ยอดขายในประเทศปี 2568: 5,168.2 ล้านบาท เพิ่มขึ้น 1.1% จากปี 2567", src: ["or2025"] },
+  { g: "sales", en: "Home sales in 9M 2026: THB 3,980.2 million, up 13.4%. Home sales were 76.9% of total sales.",
+    th: "ยอดขายในประเทศ 9 เดือนแรกปี 2569: 3,980.2 ล้านบาท เพิ่มขึ้น 13.4% และคิดเป็น 76.9% ของยอดขายรวม", src: ["mda3q"] },
+  { g: "supply", en: "Coconut supply: Thailand had about 56,500 aromatic coconut farm households in 2025. Output was 877,681 tonnes, up 49.8%.",
+    th: "วัตถุดิบมะพร้าว: ปี 2568 ไทยมีครัวเรือนเกษตรกรมะพร้าวน้ำหอมราว 56,500 ครัวเรือน ผลผลิต 877,681 ตัน เพิ่มขึ้น 49.8%", src: ["bkp", "prdrb"] },
+  { g: "supply", en: "The Ministry of Agriculture expects about 475 million aromatic nuts in 2026, up 13%. Most come out in August–November, about 1.7–2 million nuts a day.",
+    th: "กระทรวงเกษตรฯ คาดผลผลิตมะพร้าวน้ำหอมปี 2569 ราว 475 ล้านลูก เพิ่มขึ้น 13% ออกมากช่วง ส.ค.–พ.ย. วันละราว 1.7–2 ล้านลูก", src: ["moc1508", "pracha12"] },
+  { g: "supply", en: "Prices swing a lot. Late 2025 prices fell to THB 2–3 a nut. On 14 Aug 2026 the farm price was about THB 9.00–10.50 and lhong buying price about THB 10.50–12.00.",
+    th: "ราคาผันผวนมาก ปลายปี 2568 ราคาลดเหลือลูกละ 2–3 บาท ณ 14 ส.ค. 2569 ราคาหน้าสวนราว 9.00–10.50 บาท และราคาที่ล้งรับซื้อราว 10.50–12.00 บาทต่อลูก", src: ["moc1508"] },
+  { g: "supply", en: "Community lhong (community collection centers): the Ministry of Commerce backs farmer-run lhong. The pilot is in Ratchaburi (Damnoen Saduak), working since 1 Apr 2026.",
+    th: "ล้งชุมชน: กระทรวงพาณิชย์หนุนล้งที่เกษตรกรรวมกลุ่มกันตั้ง ต้นแบบอยู่ที่ราชบุรี (ดำเนินสะดวก) เริ่มทำงาน 1 เม.ย. 2569", src: ["dit177", "pptv", "naewna"] },
+  { g: "supply", en: "By 27 Aug 2026, 12 farmer groups and community enterprises in 6 provinces wanted to join: Nakhon Pathom 1, Ratchaburi 6, Samut Sakhon 1, Samut Songkhram 2, Chachoengsao 1, Songkhla 1. Names are not public.",
+    th: "ณ 27 ส.ค. 2569 มีกลุ่มเกษตรกรและวิสาหกิจชุมชนใน 6 จังหวัดสนใจเข้าร่วม 12 แห่ง: นครปฐม 1 ราชบุรี 6 สมุทรสาคร 1 สมุทรสงคราม 2 ฉะเชิงเทรา 1 สงขลา 1 ยังไม่เปิดเผยรายชื่อ", src: ["mgr12", "pracha12", "moc1508"] }
+];
+const STRAT_GROUPS = {
+  goal: ["Goal and direction", "เป้าหมายและทิศทาง"],
+  product: ["Products", "สินค้า"],
+  channel: ["Home sales channels", "ช่องทางขายในประเทศ"],
+  sales: ["Home sales", "ยอดขายในประเทศ"],
+  supply: ["Coconut supply in Thailand", "วัตถุดิบมะพร้าวในไทย"]
+};
+
+const CONTACTS = [
+  { grp: "malee", en: "Malee Group PCL – Rangsit office (head office)", th: "บริษัท มาลีกรุ๊ป จำกัด (มหาชน) – สำนักงานรังสิต (สำนักงานใหญ่)",
+    role_en: "Company contact", role_th: "ติดต่อบริษัท",
+    addr_en: "401/1 Phaholyothin Road, Lam Luk Ka, Pathum Thani 12130", addr_th: "401/1 ถนนพหลโยธิน ลำลูกกา ปทุมธานี 12130",
+    tel: "+66 (2) 080 7899", email: "maleegroup@malee.co.th", web: "https://www.maleegroup.com/contact/", src: ["malee_contact", "malee_biz"] },
+  { grp: "malee", en: "Malee Group – Sam Phran factory", th: "มาลีกรุ๊ป – โรงงานสามพราน",
+    role_en: "Factory in the coconut growing area", role_th: "โรงงานในแหล่งปลูกมะพร้าว",
+    addr_en: "26/1 Moo 5, Sam Phran Road, Yai Cha, Sam Phran, Nakhon Pathom 73110", addr_th: "26/1 หมู่ 5 ถนนสามพราน ต.ยายชา อ.สามพราน นครปฐม 73110",
+    tel: "+66 (34) 324 682-3", email: "maleegroup@malee.co.th", web: "https://www.maleegroup.com/contact/business-contact/", src: ["malee_biz"] },
+  { grp: "malee", en: "Malee investor relations", th: "นักลงทุนสัมพันธ์ มาลี",
+    role_en: "Investor relations", role_th: "นักลงทุนสัมพันธ์",
+    addr_en: "Rangsit office", addr_th: "สำนักงานรังสิต",
+    tel: "02-080-7899 ext. 1252", email: "ir@malee.co.th", web: "https://www.maleegroup.com/contact/ir-contact/", src: ["malee_ir"] },
+  { grp: "malee", en: "Malee consumer service", th: "ฝ่ายบริการผู้บริโภค มาลี",
+    role_en: "Consumer questions", role_th: "สอบถามสำหรับผู้บริโภค",
+    addr_en: "", addr_th: "", tel: "02-532-3572", email: "", web: "https://www.maleegroup.com/contact/", src: ["malee_contact"] },
+
+  { grp: "lhong", en: "Thai Aromatic Coconut Central Market Community Enterprise (pilot community lhong, base: Coconut Breeze)", th: "วิสาหกิจชุมชนตลาดกลางมะพร้าวน้ำหอมไทย (ล้งชุมชนต้นแบบ ใช้พื้นที่ Coconut Breeze)",
+    role_en: "Pilot community lhong, Damnoen Saduak", role_th: "ล้งชุมชนต้นแบบ ดำเนินสะดวก",
+    addr_en: "Phaeng Phuai, Damnoen Saduak, Ratchaburi (map listing)", addr_th: "ต.แพงพวย อ.ดำเนินสะดวก ราชบุรี (ข้อมูลแผนที่)",
+    tel: "+66 80 915 5169", email: "coconutbreeze.dnsd@gmail.com", web: "https://coconutbreeze.co/en", src: ["cbsite", "dit177", "cbplace"],
+    note_en: "Phone and email are from the Coconut Breeze website (the pilot's temporary base).", note_th: "เบอร์โทรและอีเมลมาจากเว็บไซต์ Coconut Breeze (ที่ตั้งชั่วคราวของล้งต้นแบบ)" },
+  { grp: "lhong", en: "Ban Phaeo Agricultural Cooperative Ltd.", th: "สหกรณ์การเกษตรบ้านแพ้ว จำกัด",
+    role_en: "Target site for a community lhong", role_th: "พื้นที่เป้าหมายจัดตั้งล้งชุมชน",
+    addr_en: "44 Moo 2, Phra Prathon–Ban Phaeo Road, Ban Phaeo, Samut Sakhon 74120", addr_th: "44 หมู่ 2 ถนนพระประโทน-บ้านแพ้ว ต.บ้านแพ้ว อ.บ้านแพ้ว สมุทรสาคร 74120",
+    tel: "034-866-296", email: "coop.banphaeo@gmail.com", web: "", src: ["bpdirc", "bpdgt", "matichon"],
+    note_en: "Phone from a 2020 cooperative directory; email from DGTFarm.", note_th: "เบอร์โทรจากทำเนียบสหกรณ์ปี 2563 อีเมลจาก DGTFarm" },
+  { grp: "lhong", en: "Amphawa Agricultural Cooperative Ltd.", th: "สหกรณ์การเกษตรอัมพวา จำกัด",
+    role_en: "Checked as a possible community lhong (10 Nov 2026)", role_th: "ได้รับการสำรวจความพร้อมเป็นล้งชุมชน (10 พ.ย. 2569)",
+    addr_en: "2/2 Moo 7, Khwae Om, Amphawa, Samut Songkhram 75110", addr_th: "2/2 หมู่ 7 ต.แควอ้อม อ.อัมพวา สมุทรสงคราม 75110",
+    tel: "034-733-192", email: "", web: "", src: ["awdirc", "fda_ssk", "awplace"],
+    note_en: "Phone from a 2020 cooperative directory.", note_th: "เบอร์โทรจากทำเนียบสหกรณ์ปี 2563" },
+
+  { grp: "gov", en: "Department of Internal Trade (DIT), Ministry of Commerce", th: "กรมการค้าภายใน กระทรวงพาณิชย์",
+    role_en: "Runs the community lhong programme; farm price data", role_th: "ดูแลโครงการล้งชุมชน และข้อมูลราคาสินค้าเกษตร",
+    addr_en: "563 Nonthaburi Road, Bang Kraso, Mueang, Nonthaburi 11000", addr_th: "563 ถนนนนทบุรี ต.บางกระสอ อ.เมือง นนทบุรี 11000",
+    tel: "Call center 1569 · 0-2507-5530", email: "saraban@dit.go.th", web: "https://www.dit.go.th/", src: ["dit_contact", "mgr12"] },
+  { grp: "gov", en: "Ratchaburi Provincial Commerce Office", th: "สำนักงานพาณิชย์จังหวัดราชบุรี",
+    role_en: "Local commerce office in the pilot province", role_th: "พาณิชย์จังหวัดในจังหวัดต้นแบบ",
+    addr_en: "45 Na Mueang, Mueang Ratchaburi, Ratchaburi 70000", addr_th: "45 ต.หน้าเมือง อ.เมืองราชบุรี ราชบุรี 70000",
+    tel: "032-338-995", email: "rb_ops@moc.go.th", web: "https://ratchaburi.moc.go.th/", src: ["moc_rb", "naewna"] },
+  { grp: "gov", en: "Office of the Contract Farming Promotion Committee (OPS-MOAC)", th: "สำนักงานเลขานุการคณะกรรมการส่งเสริมและพัฒนาระบบเกษตรพันธสัญญา",
+    role_en: "Contract farming rules and registry", role_th: "กฎและทะเบียนเกษตรพันธสัญญา",
+    addr_en: "Building 3, 5th floor, 3 Ratchadamnoen Nok Road, Phra Nakhon, Bangkok 10200", addr_th: "อาคาร 3 ชั้น 5 เลขที่ 3 ถนนราชดำเนินนอก เขตพระนคร กรุงเทพฯ 10200",
+    tel: "0-2281-5955 ext. 410", email: "moaccontractfarming@gmail.com", web: "https://www.opsmoac.go.th/", src: ["opsmoac"] },
+  { grp: "gov", en: "Office of Agricultural Economics (OAE)", th: "สำนักงานเศรษฐกิจการเกษตร",
+    role_en: "Farm price and crop data", role_th: "ข้อมูลราคาและผลผลิตการเกษตร",
+    addr_en: "", addr_th: "", tel: "", email: "", web: "https://oae.go.th/view/1/Contact_Us/EN-US", src: ["oae"] }
+];
+const CONTACT_GROUPS = {
+  malee: ["Malee", "มาลี"],
+  lhong: ["Community lhong and cooperatives", "ล้งชุมชนและสหกรณ์"],
+  gov: ["Government offices", "หน่วยงานรัฐ"]
+};
+
+const PROV = {
+  ratchaburi: ["Ratchaburi", "ราชบุรี"],
+  samutsakhon: ["Samut Sakhon", "สมุทรสาคร"],
+  samutsongkhram: ["Samut Songkhram", "สมุทรสงคราม"],
+  nakhonpathom: ["Nakhon Pathom", "นครปฐม"]
+};
+const TYPES = {
+  pilot: ["Pilot community lhong", "ล้งชุมชนต้นแบบ", "#5ecf9a"],
+  community: ["Community lhong site (planned or checked)", "พื้นที่ล้งชุมชน (วางแผนหรืออยู่ระหว่างตรวจ)", "#7aa6e8"],
+  private: ["Private coconut lhong (map listing)", "ล้งมะพร้าวเอกชน (ข้อมูลแผนที่)", "#d4b06a"],
+  malee: ["Malee site", "ที่ตั้งของมาลี", "#c9a0ff"]
+};
+const LHONG = [
+  { id: "L01", type: "pilot", prov: "ratchaburi",
+    en: "Thai Aromatic Coconut Central Market Community Enterprise (pilot community lhong)", th: "วิสาหกิจชุมชนตลาดกลางมะพร้าวน้ำหอมไทย (ล้งชุมชนต้นแบบ)",
+    loc_en: "Coconut Breeze site, Phaeng Phuai, Damnoen Saduak, Ratchaburi", loc_th: "พื้นที่ Coconut Breeze ต.แพงพวย อ.ดำเนินสะดวก ราชบุรี",
+    lat: 13.572632, lon: 99.902933, prec: "site",
+    geo_en: "Pin from the map listing of Coconut Breeze Damnoensaduak, the pilot's temporary base.", geo_th: "หมุดจากข้อมูลแผนที่ของ Coconut Breeze ดำเนินสะดวก ซึ่งเป็นที่ตั้งชั่วคราวของล้งต้นแบบ", geo_src: ["cbplace", "cbnews"],
+    st_en: "Working since 1 Apr 2026. Collects, buys, sells and processes aromatic coconut.", st_th: "ทำงานตั้งแต่ 1 เม.ย. 2569 รวบรวม รับซื้อ จำหน่าย และแปรรูปมะพร้าวน้ำหอม",
+    contact_en: "Via Coconut Breeze: +66 80 915 5169 · coconutbreeze.dnsd@gmail.com", contact_th: "ผ่าน Coconut Breeze: +66 80 915 5169 · coconutbreeze.dnsd@gmail.com",
+    src: ["dit177", "pptv", "naewna", "cbnews", "bkp"] },
+  { id: "L02", type: "community", prov: "samutsakhon",
+    en: "Ban Phaeo Agricultural Cooperative Ltd.", th: "สหกรณ์การเกษตรบ้านแพ้ว จำกัด",
+    loc_en: "44 Moo 2, Ban Phaeo, Samut Sakhon 74120", loc_th: "44 หมู่ 2 ต.บ้านแพ้ว อ.บ้านแพ้ว สมุทรสาคร 74120",
+    lat: 13.5892431, lon: 100.1059766, prec: "district",
+    geo_en: "Approximate: centre of Ban Phaeo district (OpenStreetMap). Exact spot not confirmed.", geo_th: "โดยประมาณ: จุดกลางอำเภอบ้านแพ้ว (OpenStreetMap) ยังไม่ยืนยันตำแหน่งจริง", geo_src: [],
+    st_en: "Target site for a community lhong (Aug 2026). Has space, needs tools and markets.", st_th: "พื้นที่เป้าหมายจัดตั้งล้งชุมชน (ส.ค. 2569) มีสถานที่ แต่ยังต้องการอุปกรณ์และตลาด",
+    contact_en: "034-866-296 · coop.banphaeo@gmail.com", contact_th: "034-866-296 · coop.banphaeo@gmail.com",
+    src: ["moc1508", "matichon", "bpdirc"] },
+  { id: "L03", type: "community", prov: "samutsongkhram",
+    en: "Amphawa Agricultural Cooperative Ltd.", th: "สหกรณ์การเกษตรอัมพวา จำกัด",
+    loc_en: "2/2 Moo 7, Khwae Om, Amphawa, Samut Songkhram 75110", loc_th: "2/2 หมู่ 7 ต.แควอ้อม อ.อัมพวา สมุทรสงคราม 75110",
+    lat: 13.426934, lon: 99.967006, prec: "site",
+    geo_en: "Pin from a map listing of the cooperative.", geo_th: "หมุดจากข้อมูลแผนที่ของสหกรณ์", geo_src: ["awplace"],
+    st_en: "Checked on 10 Nov 2026 to see if it can become a community lhong. Not yet confirmed as one.", st_th: "ได้รับการสำรวจเมื่อ 10 พ.ย. 2569 เพื่อพิจารณาเป็นล้งชุมชน ยังไม่ยืนยันว่าเป็นล้งชุมชนแล้ว",
+    contact_en: "034-733-192", contact_th: "034-733-192",
+    src: ["fda_ssk", "awdirc"] },
+  { id: "L04", type: "community", prov: "samutsongkhram",
+    en: "Coconut lhong of Mr Witthawat Sricharoenchira", th: "ล้งมะพร้าว นายวิทวัฒน์ ศรีเจริญจิระ",
+    loc_en: "Bang Khonthi district, Samut Songkhram", loc_th: "อ.บางคนที สมุทรสงคราม",
+    lat: 13.4607245, lon: 99.9457101, prec: "district",
+    geo_en: "Approximate: centre of Bang Khonthi district (OpenStreetMap). Only the district is published.", geo_th: "โดยประมาณ: จุดกลางอำเภอบางคนที (OpenStreetMap) แหล่งข่าวบอกแค่อำเภอ", geo_src: [],
+    st_en: "Checked on 10 Nov 2026 to see if it can become a community lhong. Not yet confirmed as one.", st_th: "ได้รับการสำรวจเมื่อ 10 พ.ย. 2569 เพื่อพิจารณาเป็นล้งชุมชน ยังไม่ยืนยันว่าเป็นล้งชุมชนแล้ว",
+    contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่",
+    src: ["fda_ssk"] },
+
+  { id: "P01", type: "private", prov: "samutsakhon", en: "ล้งมะพร้าวเฮียกี่ (Hia Ki coconut lhong)", th: "ล้งมะพร้าวเฮียกี่",
+    loc_en: "273/2 Moo 1, Ban Phaeo, Samut Sakhon 74120", loc_th: "273/2 หมู่ 1 ต.บ้านแพ้ว อ.บ้านแพ้ว สมุทรสาคร 74120",
+    lat: 13.600085, lon: 100.096084, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_hiakia"],
+    st_en: "Listed as a wholesaler.", st_th: "ระบุเป็นผู้ค้าส่ง", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_hiakia"] },
+  { id: "P02", type: "private", prov: "samutsakhon", en: "ล้งมะพร้าวจำลอง (Jamlong coconut lhong)", th: "ล้งมะพร้าวจำลอง",
+    loc_en: "Nong Bua, Ban Phaeo, Samut Sakhon 74120", loc_th: "ต.หนองบัว อ.บ้านแพ้ว สมุทรสาคร 74120",
+    lat: 13.601891, lon: 100.095143, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_jamlong"],
+    st_en: "Listing says it is a large aromatic coconut collection point in Ban Phaeo, selling wholesale and retail.", st_th: "ข้อมูลระบุว่าเป็นแหล่งรวมมะพร้าวน้ำหอมขนาดใหญ่ในบ้านแพ้ว ขายส่งและขายปลีก",
+    contact_en: "+66 87 760 0270 (map listing)", contact_th: "+66 87 760 0270 (ข้อมูลแผนที่)", src: ["p_jamlong"] },
+  { id: "P03", type: "private", prov: "samutsakhon", en: "ล้งมะพร้าวน้ำหอม เด่นสมคิด (Den-Somkid aromatic coconut lhong)", th: "ล้งมะพร้าวน้ำหอม เด่นสมคิด",
+    loc_en: "131 Moo 1, Yok Krabut, Ban Phaeo, Samut Sakhon 74120", loc_th: "131 หมู่ 1 ต.ยกกระบัตร อ.บ้านแพ้ว สมุทรสาคร 74120",
+    lat: 13.576029, lon: 100.098244, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_den"],
+    st_en: "Aromatic coconut lhong, by its name.", st_th: "ล้งมะพร้าวน้ำหอม ตามชื่อร้าน", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_den"] },
+  { id: "P04", type: "private", prov: "samutsakhon", en: "ล้งมะพร้าวเล็ก-ตุ้ย (Lek-Tui coconut lhong)", th: "ล้งมะพร้าวเล็ก-ตุ้ย",
+    loc_en: "121, Rong Khe, Ban Phaeo, Samut Sakhon 74120", loc_th: "121 ต.โรงเข้ อ.บ้านแพ้ว สมุทรสาคร 74120",
+    lat: 13.519179, lon: 100.04069, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_lek"],
+    st_en: "Listed as a wholesaler.", st_th: "ระบุเป็นผู้ค้าส่ง", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_lek"] },
+  { id: "P05", type: "private", prov: "samutsakhon", en: "ล้งมะพร้าว น้องเก๋บ้านแพ้ว (Nong Kae Ban Phaeo coconut lhong)", th: "ล้งมะพร้าว น้องเก๋บ้านแพ้ว - มะพร้าวน้ำหอม",
+    loc_en: "67 Moo 12, Ban Phaeo, Samut Sakhon 74120", loc_th: "67 หมู่ 12 อ.บ้านแพ้ว สมุทรสาคร 74120",
+    lat: 13.5892431, lon: 100.1059766, prec: "district", geo_en: "Approximate: centre of Ban Phaeo district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอบ้านแพ้ว ข้อมูลไม่มีพิกัดแผนที่", geo_src: [],
+    st_en: "Aromatic coconut lhong, by its name.", st_th: "ล้งมะพร้าวน้ำหอม ตามชื่อร้าน", contact_en: "089-412-8403 (map listing)", contact_th: "089-412-8403 (ข้อมูลแผนที่)", src: ["p_nongkae"] },
+
+  { id: "P06", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าว-โชครังสินา (Chok Rangsina coconut lhong)", th: "ล้งมะพร้าว-โชครังสินา",
+    loc_en: "Si Surat, Damnoen Saduak, Ratchaburi 70130", loc_th: "ต.ศรีสุราษฎร์ อ.ดำเนินสะดวก ราชบุรี 70130",
+    lat: 13.532382, lon: 99.984482, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_chok"],
+    st_en: "Listed as a wholesaler.", st_th: "ระบุเป็นผู้ค้าส่ง", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_chok"] },
+  { id: "P07", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าวโชคทองทรัพย์ (Chok Thongsap coconut lhong)", th: "ล้งมะพร้าวโชคทองทรัพย์",
+    loc_en: "49, Rong Khe, Ratchaburi", loc_th: "49 ต.โรงเข้ จ.ราชบุรี",
+    lat: 13.515365, lon: 100.033375, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_thongsap"],
+    st_en: "Listing review says the aromatic coconut here is genuine.", st_th: "รีวิวในข้อมูลระบุว่ามะพร้าวน้ำหอมที่นี่เป็นของแท้", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_thongsap"] },
+  { id: "P08", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าว..ตวงทรัพย์ (Tuang Sap coconut lhong)", th: "ล้งมะพร้าว..ตวงทรัพย์",
+    loc_en: "Tha Pha, Ban Pong, Ratchaburi 70110", loc_th: "ต.ท่าผา อ.บ้านโป่ง ราชบุรี 70110",
+    lat: 13.870928, lon: 99.857562, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_tuang"],
+    st_en: "Listed as a wholesaler. Coconut type not stated.", st_th: "ระบุเป็นผู้ค้าส่ง ไม่ได้ระบุชนิดมะพร้าว", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_tuang"] },
+  { id: "P09", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าวแม็กแนน (Mac Nan coconut lhong)", th: "ล้งมะพร้าวแม็กแนน",
+    loc_en: "119 Moo 2, Damnoen Saduak, Ratchaburi 70130", loc_th: "119 หมู่ 2 อ.ดำเนินสะดวก ราชบุรี 70130",
+    lat: 13.5648313, lon: 99.9709440, prec: "district", geo_en: "Approximate: centre of Damnoen Saduak district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอดำเนินสะดวก ข้อมูลไม่มีพิกัดแผนที่", geo_src: [],
+    st_en: "Facebook page listing. Coconut type not stated.", st_th: "ข้อมูลเพจเฟซบุ๊ก ไม่ได้ระบุชนิดมะพร้าว", contact_en: "Via Facebook page", contact_th: "ผ่านเพจเฟซบุ๊ก", src: ["p_magnan"] },
+  { id: "P10", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าว คุณสมบัติ (Khun Sombat coconut lhong)", th: "ล้งมะพร้าว คุณสมบัติ",
+    loc_en: "Khun Phithak, Damnoen Saduak, Ratchaburi 70130", loc_th: "ต.ขุนพิทักษ์ อ.ดำเนินสะดวก ราชบุรี 70130",
+    lat: 13.5648313, lon: 99.9709440, prec: "district", geo_en: "Approximate: centre of Damnoen Saduak district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอดำเนินสะดวก ข้อมูลไม่มีพิกัดแผนที่", geo_src: [],
+    st_en: "Page says it buys mature coconuts and white coconut meat. Not a coconut water lhong.", st_th: "เพจระบุว่ารับซื้อมะพร้าวแก่และเนื้อมะพร้าวขาว ไม่ใช่ล้งน้ำมะพร้าว", contact_en: "081-803-6619 (Facebook page listing)", contact_th: "081-803-6619 (ข้อมูลเพจเฟซบุ๊ก)", src: ["p_som"] },
+
+  { id: "P11", type: "private", prov: "samutsongkhram", en: "ล้งมะพร้าว (coconut lhong, Bang Khonthi)", th: "ล้งมะพร้าว (บางคนที)",
+    loc_en: "No. 10, Bang Khonthi, Samut Songkhram 75120", loc_th: "เลขที่ 10 อ.บางคนที สมุทรสงคราม 75120",
+    lat: 13.479264, lon: 99.934916, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_bk"],
+    st_en: "Listed as a wholesaler.", st_th: "ระบุเป็นผู้ค้าส่ง", contact_en: "081-384-6127 (map listing)", contact_th: "081-384-6127 (ข้อมูลแผนที่)", src: ["p_bk"] },
+  { id: "P12", type: "private", prov: "samutsongkhram", en: "ล้งมะพร้าวเจ๊ปู (Je Pu coconut lhong)", th: "ล้งมะพร้าวเจ๊ปู",
+    loc_en: "36, Bang Khonthi, Samut Songkhram 75120", loc_th: "36 อ.บางคนที สมุทรสงคราม 75120",
+    lat: 13.4981, lon: 99.940235, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_jepu"],
+    st_en: "Listed as a manufacturer.", st_th: "ระบุเป็นผู้ผลิต", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_jepu"] },
+  { id: "P13", type: "private", prov: "samutsongkhram", en: "ล้งมะพร้าวรุนบุ๋ม (Run Bum coconut lhong)", th: "ล้งมะพร้าวรุนบุ๋ม",
+    loc_en: "Bang Khan Taek, Mueang Samut Songkhram, Samut Songkhram 75000", loc_th: "ต.บางขันแตก อ.เมืองสมุทรสงคราม สมุทรสงคราม 75000",
+    lat: 13.404664, lon: 99.957661, prec: "site", geo_en: "Pin from the map listing.", geo_th: "หมุดจากข้อมูลแผนที่", geo_src: ["p_runbum"],
+    st_en: "Listed as an office.", st_th: "ระบุเป็นสำนักงาน", contact_en: "083-706-8663 (map listing)", contact_th: "083-706-8663 (ข้อมูลแผนที่)", src: ["p_runbum"] }
+];
+const MALEE_SITE = { id: "M01", type: "malee", prov: "nakhonpathom", en: "Malee Sam Phran factory", th: "โรงงานมาลี สามพราน",
+  loc_en: "26/1 Moo 5, Yai Cha, Sam Phran, Nakhon Pathom 73110", loc_th: "26/1 หมู่ 5 ต.ยายชา อ.สามพราน นครปฐม 73110",
+  lat: 13.738755, lon: 100.216335, src: ["malee_biz", "malee_place"] };
+
+const SSK_COUNTS = [
+  ["Samut Songkhram (all)", "สมุทรสงคราม (รวม)", 425, 435, 366, 337, 301],
+  ["Mueang Samut Songkhram", "อ.เมืองสมุทรสงคราม", 53, 56, 57, 58, 58],
+  ["Bang Khonthi", "อ.บางคนที", 80, 75, 82, 89, 97],
+  ["Amphawa", "อ.อัมพวา", 292, 304, 227, 190, 146]
+];
+
+  </script>
+  <script>
+
+(function () {
+  let LANG = "en";
+  try {
+    const q = location.search.match(/[?&]lang=(en|th)/);
+    if (q) LANG = q[1];
+    else if (window.parent === window) { const s = localStorage.getItem("ibo-th-lang"); if (s === "th" || s === "en") LANG = s; }
+  } catch (e) {}
+  const T = (en, th) => LANG === "th" ? th : en;
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function srcLinks(keys) {
+    return (keys || []).map(k => {
+      const s = SRC[k];
+      if (!s) return "";
+      return '<a class="src" href="' + esc(s[2]) + '" target="_blank" rel="noopener">' + esc(T(s[0], s[1])) + '</a>';
+    }).join(" ");
+  }
+
+  // ---------- Strategy ----------
+  function renderStrategy() {
+    const box = document.getElementById("strategy-body");
+    let html = "";
+    Object.keys(STRAT_GROUPS).forEach(g => {
+      const items = STRATEGY.filter(p => p.g === g);
+      if (!items.length) return;
+      html += '<div class="sgroup"><h3>' + esc(T(STRAT_GROUPS[g][0], STRAT_GROUPS[g][1])) + '</h3><ul class="plain slist">';
+      items.forEach(p => {
+        html += '<li><span class="ptxt">' + esc(T(p.en, p.th)) + '</span><span class="srcs"><span class="srclbl">' + esc(T("Source:", "ที่มา:")) + '</span> ' + srcLinks(p.src) + '</span></li>';
+      });
+      html += '</ul></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  // ---------- Contacts ----------
+  let cFilter = "all", cQuery = "";
+  function renderContactFilters() {
+    const el = document.getElementById("contact-filters");
+    const opts = [["all", "All", "ทั้งหมด"]].concat(Object.keys(CONTACT_GROUPS).map(k => [k, CONTACT_GROUPS[k][0], CONTACT_GROUPS[k][1]]));
+    el.innerHTML = opts.map(o => '<button type="button" data-g="' + o[0] + '" class="' + (cFilter === o[0] ? "on" : "") + '">' + esc(T(o[1], o[2])) + '</button>').join("") +
+      '<input type="search" id="contact-search" placeholder="' + esc(T("Search contacts", "ค้นหาผู้ติดต่อ")) + '" value="' + esc(cQuery) + '">';
+    el.querySelectorAll("button").forEach(b => b.onclick = () => { cFilter = b.dataset.g; renderContactFilters(); renderContacts(); });
+    el.querySelector("#contact-search").oninput = e => { cQuery = e.target.value; renderContacts(); };
+  }
+  function renderContacts() {
+    const tb = document.querySelector("#contacts tbody");
+    const q = cQuery.trim().toLowerCase();
+    const rows = CONTACTS.filter(c => (cFilter === "all" || c.grp === cFilter) && (!q || [c.en, c.th, c.role_en, c.role_th, c.addr_en, c.addr_th, c.tel, c.email].join(" ").toLowerCase().includes(q)));
+    tb.innerHTML = rows.map(c => {
+      const tel = c.tel ? esc(c.tel) : '<span class="muted">' + esc(T("See website", "ดูในเว็บไซต์")) + '</span>';
+      const em = c.email ? '<a class="mailto" href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '<span class="muted">' + esc(T("Not published", "ไม่พบข้อมูลเผยแพร่")) + '</span>';
+      const web = c.web ? '<a href="' + esc(c.web) + '" target="_blank" rel="noopener">' + esc(c.web.replace(/^https?:\/\//, "").replace(/\/$/, "")) + '</a>' : '<span class="muted">—</span>';
+      const note = c.note_en ? '<div class="note">' + esc(T(c.note_en, c.note_th)) + '</div>' : "";
+      return '<tr><td><strong>' + esc(T(c.en, c.th)) + '</strong><div class="note">' + esc(T(CONTACT_GROUPS[c.grp][0], CONTACT_GROUPS[c.grp][1])) + '</div></td>' +
+        '<td>' + esc(T(c.role_en, c.role_th)) + '</td>' +
+        '<td>' + (T(c.addr_en, c.addr_th) ? esc(T(c.addr_en, c.addr_th)) : '<span class="muted">—</span>') + '</td>' +
+        '<td class="nowrap">' + tel + '</td><td class="em">' + em + '</td><td class="web">' + web + '</td>' +
+        '<td class="srccell">' + srcLinks(c.src) + note + '</td></tr>';
+    }).join("") || '<tr><td colspan="7" class="muted">' + esc(T("No match.", "ไม่พบรายการ")) + '</td></tr>';
+    document.getElementById("contact-count").textContent = T(rows.length + " of " + CONTACTS.length + " contacts shown", "แสดง " + rows.length + " จาก " + CONTACTS.length + " รายการ");
+  }
+
+  // ---------- Lhong map + directory ----------
+  let map, markers = {}, maleeMarker;
+  let fType = "all", fProv = "all", lQuery = "";
+  const allPins = () => LHONG;
+
+  function pinIcon(type, approx) {
+    const col = TYPES[type][2];
+    return L.divIcon({ className: "pin", html: '<span class="pin-dot' + (approx ? " approx" : "") + '" style="background:' + col + '"></span>', iconSize: [16, 16], iconAnchor: [8, 8] });
+  }
+  function popupHtml(d) {
+    if (d.type === "malee") {
+      return '<strong>' + esc(T(d.en, d.th)) + '</strong><br>' + esc(T(d.loc_en, d.loc_th)) + '<br><span class="srcs">' + srcLinks(d.src) + '</span>';
+    }
+    return '<strong>' + esc(T(d.en, d.th)) + '</strong><br><span class="muted">' + esc(T(TYPES[d.type][0], TYPES[d.type][1])) + '</span><br>' +
+      esc(T(d.loc_en, d.loc_th)) + '<br>' + esc(T(d.st_en, d.st_th)) +
+      (d.prec === "district" ? '<br><span class="badge approx">' + esc(T("Approximate pin", "หมุดโดยประมาณ")) + '</span>' : "") +
+      '<br><span class="srcs">' + srcLinks(d.src) + '</span>';
+  }
+  function initMap() {
+    map = L.map("map", { scrollWheelZoom: false }).setView([13.55, 100.02], 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    LHONG.forEach(d => {
+      const m = L.marker([d.lat, d.lon], { icon: pinIcon(d.type, d.prec === "district"), title: d.en }).addTo(map);
+      m.bindPopup(popupHtml(d));
+      markers[d.id] = m;
+    });
+    maleeMarker = L.marker([MALEE_SITE.lat, MALEE_SITE.lon], { icon: pinIcon("malee", false), title: MALEE_SITE.en }).addTo(map);
+    maleeMarker.bindPopup(popupHtml(MALEE_SITE));
+    fitAll();
+  }
+  function visible() {
+    const q = lQuery.trim().toLowerCase();
+    return LHONG.filter(d => (fType === "all" || d.type === fType) && (fProv === "all" || d.prov === fProv) &&
+      (!q || [d.en, d.th, d.loc_en, d.loc_th, PROV[d.prov][0], PROV[d.prov][1]].join(" ").toLowerCase().includes(q)));
+  }
+  function fitAll() {
+    const pts = LHONG.map(d => [d.lat, d.lon]).concat([[MALEE_SITE.lat, MALEE_SITE.lon]]);
+    map.fitBounds(pts, { padding: [30, 30] });
+  }
+  function syncMarkers() {
+    const vis = new Set(visible().map(d => d.id));
+    LHONG.forEach(d => {
+      const m = markers[d.id];
+      if (vis.has(d.id)) { if (!map.hasLayer(m)) m.addTo(map); } else if (map.hasLayer(m)) map.removeLayer(m);
+    });
+  }
+  function renderLhongFilters() {
+    const mk = (el, opts, cur, set) => {
+      el.innerHTML = opts.map(o => '<button type="button" data-v="' + o[0] + '" class="' + (cur === o[0] ? "on" : "") + '">' + esc(T(o[1], o[2])) + (o[3] != null ? ' <span class="n">' + o[3] + '</span>' : "") + '</button>').join("");
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { set(b.dataset.v); refreshLhong(); });
+    };
+    const tOpts = [["all", "All types", "ทุกประเภท", LHONG.length]].concat(Object.keys(TYPES).filter(k => k !== "malee").map(k => [k, TYPES[k][0], TYPES[k][1], LHONG.filter(d => d.type === k).length]));
+    const pOpts = [["all", "All provinces", "ทุกจังหวัด", LHONG.length]].concat(Object.keys(PROV).filter(p => LHONG.some(d => d.prov === p)).map(p => [p, PROV[p][0], PROV[p][1], LHONG.filter(d => d.prov === p).length]));
+    ["map-type", "dir-type"].forEach(id => mk(document.getElementById(id), tOpts, fType, v => fType = v));
+    ["map-prov", "dir-prov"].forEach(id => mk(document.getElementById(id), pOpts, fProv, v => fProv = v));
+    const s = document.getElementById("lhong-search");
+    s.placeholder = T("Search name or place", "ค้นหาชื่อหรือสถานที่");
+    if (s.value !== lQuery) s.value = lQuery;
+  }
+  function renderLegend() {
+    document.getElementById("legend").innerHTML = Object.keys(TYPES).map(k => '<span><i class="dot" style="background:' + TYPES[k][2] + '"></i>' + esc(T(TYPES[k][0], TYPES[k][1])) + '</span>').join("") +
+      '<span><i class="dot approx"></i>' + esc(T("Hollow pin = approximate (district centre)", "หมุดกลวง = โดยประมาณ (จุดกลางอำเภอ)")) + '</span>';
+  }
+  function renderLhongTable() {
+    const rows = visible();
+    const tb = document.querySelector("#lhong-dir tbody");
+    tb.innerHTML = rows.map(d => {
+      const prec = d.prec === "district" ? ' <span class="badge approx">' + esc(T("approx.", "โดยประมาณ")) + '</span>' : "";
+      const geo = '<div class="note">' + esc(T(d.geo_en, d.geo_th)) + (d.geo_src && d.geo_src.length ? ' ' + srcLinks(d.geo_src) : ' <a class="src" href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>') + '</div>';
+      return '<tr data-id="' + d.id + '"><td><strong>' + esc(T(d.en, d.th)) + '</strong><div class="note">' + esc(d.id) + '</div></td>' +
+        '<td><span class="cat" style="background:' + TYPES[d.type][2] + '22;color:' + TYPES[d.type][2] + '">' + esc(T(TYPES[d.type][0], TYPES[d.type][1])) + '</span></td>' +
+        '<td>' + esc(T(PROV[d.prov][0], PROV[d.prov][1])) + '</td>' +
+        '<td>' + esc(T(d.loc_en, d.loc_th)) + prec + geo + '<button type="button" class="showmap" data-id="' + d.id + '">' + esc(T("Show on map", "ดูบนแผนที่")) + '</button></td>' +
+        '<td>' + esc(T(d.st_en, d.st_th)) + '</td>' +
+        '<td>' + esc(T(d.contact_en, d.contact_th)) + '</td>' +
+        '<td class="srccell">' + srcLinks(d.src) + '</td></tr>';
+    }).join("") || '<tr><td colspan="7" class="muted">' + esc(T("No match.", "ไม่พบรายการ")) + '</td></tr>';
+    tb.querySelectorAll("button.showmap").forEach(b => b.onclick = () => {
+      const d = LHONG.find(x => x.id === b.dataset.id);
+      document.getElementById("map-sec").scrollIntoView({ behavior: "smooth" });
+      map.setView([d.lat, d.lon], 14);
+      if (markers[d.id] && map.hasLayer(markers[d.id])) markers[d.id].openPopup();
+    });
+    document.getElementById("lhong-count").textContent = T(rows.length + " of " + LHONG.length + " places shown", "แสดง " + rows.length + " จาก " + LHONG.length + " แห่ง");
+  }
+  function refreshLhong() { renderLhongFilters(); syncMarkers(); renderLhongTable(); }
+
+  function renderCounts() {
+    document.querySelector("#ssk tbody").innerHTML = SSK_COUNTS.map(r => '<tr><td>' + esc(T(r[0], r[1])) + '</td>' + r.slice(2).map(v => '<td class="num">' + v + '</td>').join("") + '</tr>').join("");
+  }
+  function renderKpis() {
+    const n = t => LHONG.filter(d => d.type === t).length;
+    const k = [
+      [String(LHONG.length), "Collection places listed", "แหล่งรวบรวมที่แสดง", n("pilot") + " " + T("pilot community lhong", "ล้งชุมชนต้นแบบ") + " · " + n("community") + " " + T("community lhong sites", "พื้นที่ล้งชุมชน") + " · " + n("private") + " " + T("private lhong", "ล้งเอกชน"), "mgr12"],
+      ["12", "Groups wanting to join community lhong", "กลุ่มที่สนใจเข้าร่วมล้งชุมชน", T("In 6 provinces, Aug 2026. Names not public.", "ใน 6 จังหวัด ส.ค. 2569 ยังไม่เปิดเผยชื่อ"), "mgr12"],
+      ["301", "Coconut lhong in Samut Songkhram (2024)", "ล้งมะพร้าวในสมุทรสงคราม (2567)", T("Count only, no names. Local government data.", "เป็นจำนวน ไม่มีชื่อ จากข้อมูลท้องถิ่น"), "ssk_cnt"],
+      [String(CONTACTS.length), "Contacts listed", "ผู้ติดต่อที่แสดง", T("Malee, community lhong, cooperatives, government", "มาลี ล้งชุมชน สหกรณ์ หน่วยงานรัฐ"), "malee_contact"]
+    ];
+    document.getElementById("kpis-row").innerHTML = k.map(x => '<div class="kpi"><div class="lbl">' + esc(T(x[1], x[2])) + '</div><div class="val">' + esc(x[0]) + '</div><div class="sub">' + esc(x[3]) + '</div><div class="srcs">' + srcLinks([x[4]]) + '</div></div>').join("");
+  }
+  function renderSources() {
+    document.getElementById("sources-list").innerHTML = Object.keys(SRC).map(k => {
+      const s = SRC[k];
+      return '<li>' + esc(T(s[0], s[1])) + ': <a href="' + esc(s[2]) + '" target="_blank" rel="noopener">' + esc(s[2]) + '</a></li>';
+    }).join("") + '<li>' + esc(T("District centres for approximate pins: OpenStreetMap Nominatim, checked 18 December 2026.", "จุดกลางอำเภอสำหรับหมุดโดยประมาณ: OpenStreetMap Nominatim ตรวจเมื่อ 18 ธันวาคม 2026")) + '</li>';
+  }
+
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+    document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+    document.title = LANG === "th" ? "ไทย: กลยุทธ์ในประเทศ ผู้ติดต่อ และล้งน้ำมะพร้าว — มาลี กรุ๊ป" : "Thailand: Domestic Strategy, Contacts & Coconut Water Collection Centers — Malee Group";
+    renderKpis(); renderStrategy(); renderContactFilters(); renderContacts();
+    renderLhongFilters(); renderLegend(); renderLhongTable(); renderCounts(); renderSources();
+    LHONG.forEach(d => { if (markers[d.id]) markers[d.id].setPopupContent(popupHtml(d)); });
+    if (maleeMarker) maleeMarker.setPopupContent(popupHtml(MALEE_SITE));
+  }
+
+  initMap();
+  document.getElementById("lhong-search").oninput = e => { lQuery = e.target.value; syncMarkers(); renderLhongTable(); };
+  document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { if (window.parent === window) localStorage.setItem("ibo-th-lang", LANG); } catch (e) {} applyLang(); });
+  applyLang();
+  refreshLhong();
+})();
+  </script>
+<!-- IBO-START -->
+<script>
+// International Business Ops: embedded-tab helper (added 18 December 2026).
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  var cur = "en";
+  var TX = window.IBO_TH || null;
+  var PREFIX = window.IBO_TH_PREFIX || [];
+  var SUFFIX = window.IBO_TH_SUFFIX || [];
+
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+
+  function lookup(key) {
+    if (TX[key] !== undefined) return TX[key];
+    var i, p, rest;
+    for (i = 0; i < PREFIX.length; i++) {
+      p = PREFIX[i];
+      if (key.indexOf(p[0]) === 0 && key.length > p[0].length) {
+        rest = key.slice(p[0].length);
+        var rt = rest.replace(/^\s+|\s+$/g, "");
+        return p[1] + rest.slice(0, rest.length - rest.replace(/^\s+/, "").length) + (TX[rt] !== undefined ? TX[rt] : rt) + rest.slice(rest.replace(/\s+$/, "").length);
+      }
+    }
+    for (i = 0; i < SUFFIX.length; i++) {
+      p = SUFFIX[i];
+      if (key.length > p[0].length && key.slice(-p[0].length) === p[0]) {
+        rest = key.slice(0, -p[0].length);
+        var r2 = rest.replace(/^\s+|\s+$/g, "");
+        return (TX[r2] !== undefined ? TX[r2] : r2) + rest.slice(rest.replace(/\s+$/, "").length) + p[1];
+      }
+    }
+    var m = key.match(/^(CUI|BIN) (.+?) · (.+)$/);
+    if (m && TX[m[3]] !== undefined) return m[1] + " " + m[2] + " · " + TX[m[3]];
+    m = key.match(/^· (.+)$/);
+    if (m && TX[m[1]] !== undefined) return "· " + TX[m[1]];
+    m = key.match(/^· ([\d.,]+ (?:m|bn) EUR) · (\d[\d,]*) staff \(2025\)$/);
+    if (m) return "· " + m[1] + " · พนักงาน " + m[2] + " คน (2025)";
+    m = key.match(/^Tax paid 2025: (.+?) ·$/);
+    if (m) return "ภาษีที่จ่ายปี 2025: " + m[1] + " ·";
+    return undefined;
+  }
+
+  function translateNode(root) {
+    if (!TX) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (n.parentElement && ["SCRIPT", "STYLE"].indexOf(n.parentElement.tagName) >= 0) continue;
+      if (n.parentElement && n.parentElement.closest && n.parentElement.closest("#gate")) continue;
+      var raw = n.nodeValue;
+      var key = raw.replace(/\s+/g, " ").trim();
+      if (!key) continue;
+      if (n.__en === undefined) n.__en = raw;
+      if (cur === "th") {
+        var th = lookup(key);
+        if (th !== undefined) {
+          var lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+          if (n.nodeValue !== lead + th + tail) n.nodeValue = lead + th + tail;
+        }
+      } else if (n.nodeValue !== n.__en) {
+        n.nodeValue = n.__en;
+      }
+    }
+    var inputs = root.querySelectorAll ? root.querySelectorAll("input[placeholder]") : [];
+    for (var k = 0; k < inputs.length; k++) {
+      var inp = inputs[k];
+      if (inp.__en === undefined) inp.__en = inp.getAttribute("placeholder");
+      var pk = inp.__en.replace(/\s+/g, " ").trim();
+      inp.setAttribute("placeholder", cur === "th" && TX[pk] !== undefined ? TX[pk] : inp.__en);
+    }
+  }
+  var busy = false;
+  function applyDict() {
+    if (!TX) return;
+    busy = true;
+    translateNode(document.body);
+    document.documentElement.lang = cur;
+    if (window.IBO_TITLE) document.title = cur === "th" ? window.IBO_TITLE.th : window.IBO_TITLE.en;
+    busy = false;
+  }
+  if (TX) {
+    new MutationObserver(function () { if (!busy && cur === "th") applyDict(); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    cur = l;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    } else {
+      applyDict();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  // Leaflet maps inside a hidden tab can start with zero size; fix when shown or resized.
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  window.addEventListener("resize", function () {});
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
