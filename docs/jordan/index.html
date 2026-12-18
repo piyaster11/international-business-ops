@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jordan Food Importers &amp; Distributors — Malee Group (mock-up)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --bg-2: #0d0f15;
+      --card: #14161e;
+      --card-2: #1a1d27;
+      --ink: #eceae3;
+      --muted: #9a978c;
+      --line: #2a2d38;
+      --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14);
+      --green: #5ecf9a;
+      --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8;
+      --blue-soft: rgba(122,166,232,.14);
+      --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14);
+      --red: #e08a7a;
+      --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button, .rangebar button {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px;
+    }
+    .controls button.on, .rangebar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    @media (max-width: 700px) {
+      #map { height: 420px; }
+      .kpi .val { font-size: 22px; }
+    }
+
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.webcell a, .web a { white-space: nowrap; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ฝ่าย AI · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only</div>
+      <h1 data-en="Jordan food importers &amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในจอร์แดน">Jordan food importers &amp; distributors</h1>
+      <p data-en="A working map of the companies most useful if Malee wants to put Thai juices, Malee Coco coconut water, canned fruit or other shelf-stable drinks on Jordanian shelves — national FMCG distributors, beverage importers, and food-service (HoReCa) suppliers in Amman and Fuheis." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย น้ำมะพร้าวมาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ บนชั้นวางในจอร์แดน — ผู้จัดจำหน่ายสินค้าระดับประเทศ ผู้นำเข้าเครื่องดื่ม และผู้ส่งให้โรงแรม/ร้านอาหาร ในอัมมานและฟูเฮส">A working map of the companies most useful if Malee wants to put Thai juices, Malee Coco coconut water, canned fruit or other shelf-stable drinks on Jordanian shelves — national FMCG distributors, beverage importers, and food-service (HoReCa) suppliers in Amman and Fuheis.</p>
+      <p><span class="badge mock" data-en="Mock-up" data-th="ตัวอย่าง">Mock-up</span> <span data-en="Compiled 18 December 2026 (Asia/Bangkok). Jordan's distributors are mostly private companies, and none of the 15 publishes its sales, so there is no turnover figure. Instead each row shows size facts the company states itself (staff, outlets, clients, warehouses), each with its source. Pins are placed from the published office; " data-th="รวบรวมเมื่อ 18 ธันวาคม 2026 (เวลาไทย) ผู้จัดจำหน่ายในจอร์แดนส่วนใหญ่เป็นบริษัทเอกชน และทั้ง 15 รายไม่เปิดเผยยอดขาย จึงไม่มียอดขาย แต่ละแถวแสดงข้อมูลขนาดที่บริษัทแจ้งเอง (พนักงาน ร้านค้า ลูกค้า คลังสินค้า) พร้อมแหล่งที่มา หมุดวางตามที่ตั้งสำนักงานที่เปิดเผย ">Compiled 18 December 2026 (Asia/Bangkok). Jordan's distributors are mostly private companies, and none of the 15 publishes its sales, so there is no turnover figure. Instead each row shows size facts the company states itself (staff, outlets, clients, warehouses), each with its source. Pins are placed from the published office; </span><span class="badge approx" data-en="Approximate" data-th="โดยประมาณ">Approximate</span> <span data-en="means the pin is at street, neighbourhood or town level, not the door. All 15 pins here are approximate." data-th="หมายถึงหมุดอยู่ระดับถนน ย่าน หรือเมือง ไม่ใช่หน้าอาคาร หมุดทั้ง 15 จุดในหน้านี้เป็นแบบโดยประมาณ">means the pin is at street, neighbourhood or town level, not the door. All 15 pins here are approximate.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Fifteen companies. None publishes sales, so the page ranks by Malee fit and shows size facts the companies state themselves. Supermarket chains such as Hypermax, Safeway and Cozmo also import directly — they are named under Methodology, not plotted, so retail sales do not crowd out distributors." data-th="15 บริษัท ไม่มีรายใดเปิดเผยยอดขาย จึงเรียงตามความเหมาะสมกับมาลี และแสดงข้อมูลขนาดที่บริษัทแจ้งเอง เครือซูเปอร์มาร์เก็ตอย่าง Hypermax, Safeway และ Cozmo ก็นำเข้าเอง — กล่าวถึงในหัวข้อวิธีทำ แต่ไม่ปักหมุด เพื่อไม่ให้ยอดค้าปลีกกลบผู้จัดจำหน่าย">Fifteen companies. None publishes sales, so the page ranks by Malee fit and shows size facts the companies state themselves. Supermarket chains such as Hypermax, Safeway and Cozmo also import directly — they are named under Methodology, not plotted, so retail sales do not crowd out distributors.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning is based only on public reach, category fit and the absence of an obvious juice-aisle conflict. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลมาจากข้อมูลสาธารณะเรื่องการเข้าถึงตลาด ความเข้ากันของสินค้า และไม่มีคู่แข่งน้ำผลไม้ชัดเจน ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning is based only on public reach, category fit and the absence of an obvious juice-aisle conflict. No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>George &amp; Sami Khoury &amp; Co. (GSK)</h3>
+          <div class="cardemail" data-ids="gsk"></div>
+          <p data-en="Family importer and distributor of specialty foods since 1952, with about 250 staff, 16 international brands and teams for modern trade, traditional trade and HoReCa. It already sells Masafi juices and Kikkoman sauces. Best all-round route into stores and food service." data-th="บริษัทครอบครัว นำเข้าและจัดจำหน่ายอาหารเฉพาะทางตั้งแต่ปี 1952 พนักงานราว 250 คน 16 แบรนด์ต่างประเทศ มีทีมครบทั้งโมเดิร์นเทรด ร้านค้าดั้งเดิม และโรงแรม/ร้านอาหาร ขายน้ำผลไม้ Masafi และซอส Kikkoman อยู่แล้ว เหมาะเป็นช่องทางหลักทั้งร้านค้าและฟู้ดเซอร์วิส">Family importer and distributor of specialty foods since 1952, with about 250 staff, 16 international brands and teams for modern trade, traditional trade and HoReCa. It already sells Masafi juices and Kikkoman sauces. Best all-round route into stores and food service.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>Al Zanbaka EST</h3>
+          <div class="cardemail" data-ids="zanbaka"></div>
+          <p data-en="Food distributor since 1971 with 200 staff and more than 5,000 clients, from hypermarkets to mini markets, wholesale and HoReCa. Its brands (American Garden, Pasta Zara, Weetabix) are pantry foods, not juices. Good reach for canned fruit and juices." data-th="ผู้จัดจำหน่ายอาหารตั้งแต่ปี 1971 พนักงาน 200 คน ลูกค้ากว่า 5,000 ราย ตั้งแต่ไฮเปอร์มาร์เก็ตถึงมินิมาร์ท ขายส่ง และโรงแรม/ร้านอาหาร แบรนด์ที่ถือ (American Garden, Pasta Zara, Weetabix) เป็นอาหารแห้ง ไม่ใช่น้ำผลไม้ เข้าถึงตลาดได้ดีสำหรับผลไม้กระป๋องและน้ำผลไม้">Food distributor since 1971 with 200 staff and more than 5,000 clients, from hypermarkets to mini markets, wholesale and HoReCa. Its brands (American Garden, Pasta Zara, Weetabix) are pantry foods, not juices. Good reach for canned fruit and juices.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>Unipal General Trading (Jordan)</h3>
+          <div class="cardemail" data-ids="unipal"></div>
+          <p data-en="Full-service FMCG distributor, part of the Unipal Group (APIC), working in Jordan since 2020. Four distribution centres (Amman, Irbid, Aqaba) and a team of 320+. Its public brand list shows no juice brand. General Manager of Unipal Jordan is named on its leadership page." data-th="ผู้จัดจำหน่ายครบวงจร ในกลุ่ม Unipal (APIC) ทำธุรกิจในจอร์แดนตั้งแต่ปี 2020 มีศูนย์กระจายสินค้า 4 แห่ง (อัมมาน อิร์บิด อากาบา) ทีมงานกว่า 320 คน รายชื่อแบรนด์สาธารณะไม่พบน้ำผลไม้ หน้าผู้บริหารระบุชื่อผู้จัดการทั่วไปของยูนิพาล จอร์แดน">Full-service FMCG distributor, part of the Unipal Group (APIC), working in Jordan since 2020. Four distribution centres (Amman, Irbid, Aqaba) and a team of 320+. Its public brand list shows no juice brand. General Manager of Unipal Jordan is named on its leadership page.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>Yousef Nader &amp; Sons</h3>
+          <div class="cardemail" data-ids="nader"></div>
+          <p data-en="Food distributor since 1955 with a team of 250, 75+ vehicles and 34,000 m²+ of warehouses, serving retail, wholesale and food service. A steady national option for shelf-stable drinks and canned fruit." data-th="ผู้จัดจำหน่ายอาหารตั้งแต่ปี 1955 ทีมงาน 250 คน รถกว่า 75 คัน คลังกว่า 34,000 ตร.ม. ดูแลค้าปลีก ขายส่ง และฟู้ดเซอร์วิส เป็นตัวเลือกระดับประเทศที่มั่นคงสำหรับเครื่องดื่มและผลไม้กระป๋อง">Food distributor since 1955 with a team of 250, 75+ vehicles and 34,000 m²+ of warehouses, serving retail, wholesale and food service. A steady national option for shelf-stable drinks and canned fruit.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit · HoReCa" data-th="เหมาะมาก · โรงแรม/ร้านอาหาร">High fit · HoReCa</div>
+          <h3>7 Boys (Rubu Al Quds)</h3>
+          <div class="cardemail" data-ids="sevenboys"></div>
+          <p data-en="Food import and distribution house since 1966 in Al-Abdali, with about 4,800 products across 290+ brands and a B2B focus on hotels, restaurants and cafés. Its contact page names the CEO, Wael Abu Awwad. Best first door for HoReCa." data-th="ผู้นำเข้าและจัดจำหน่ายอาหารตั้งแต่ปี 1966 ย่านอับดาลี มีสินค้าประมาณ 4,800 รายการจากกว่า 290 แบรนด์ เน้นขายส่งให้โรงแรม ร้านอาหาร และคาเฟ่ หน้าติดต่อระบุชื่อซีอีโอ Wael Abu Awwad เหมาะเป็นประตูแรกของกลุ่มโรงแรม/ร้านอาหาร">Food import and distribution house since 1966 in Al-Abdali, with about 4,800 products across 290+ brands and a B2B focus on hotels, restaurants and cafés. Its contact page names the CEO, Wael Abu Awwad. Best first door for HoReCa.</p>
+        </article>
+      </div>
+      <p class="note" data-en="Multi Brands already imports from Thailand but lists Tipco and Pokka juices, so it is marked as a category conflict. Blue Diamond Trading (linked to Al Rabie juices) and SAT (own SK Special juices) are beverage specialists worth a look if the overlap is acceptable. Sukljian (2,000+ outlets, sells KDD juices), Transmed, Interbrands, Khalaf Stores, RITCO–IDEAL, Kaylani Food Center and Arab Suppliers are second-wave options." data-th="มัลติ แบรนด์ส นำเข้าจากไทยอยู่แล้ว แต่มีน้ำผลไม้ Tipco และ Pokka จึงระบุว่าชนหมวดสินค้า บลู ไดมอนด์ (เชื่อมกับน้ำผลไม้ Al Rabie) และ SAT (มีน้ำผลไม้ SK Special ของตัวเอง) เป็นผู้เชี่ยวชาญเครื่องดื่มที่น่าดู หากรับได้ที่สินค้าทับกัน ซุคลเจียน (ร้านค้ากว่า 2,000 แห่ง ขายน้ำผลไม้ KDD), ทรานส์เมด, อินเตอร์แบรนด์ส, คาลาฟ สโตร์ส, ริทโก้–ไอเดียล, คัยลานี และอาหรับ ซัพพลายเออร์ส เป็นตัวเลือกชุดสอง">Multi Brands already imports from Thailand but lists Tipco and Pokka juices, so it is marked as a category conflict. Blue Diamond Trading (linked to Al Rabie juices) and SAT (own SK Special juices) are beverage specialists worth a look if the overlap is acceptable. Sukljian (2,000+ outlets, sells KDD juices), Transmed, Interbrands, Khalaf Stores, RITCO–IDEAL, Kaylani Food Center and Arab Suppliers are second-wave options.</p>
+    </section>
+
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Sales are not shown because none of these private companies publishes them. “Size facts” are what each company says about itself on public pages." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ ไม่แสดงยอดขาย เพราะบริษัทเอกชนเหล่านี้ไม่เปิดเผย “ข้อมูลขนาด” คือสิ่งที่แต่ละบริษัทบอกเกี่ยวกับตัวเองในหน้าสาธารณะ">Click a column header to sort. Sales are not shown because none of these private companies publishes them. “Size facts” are what each company says about itself on public pages.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 18 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 18 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 18 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="How firms were chosen." data-th="เลือกบริษัทอย่างไร">How firms were chosen.</strong> <span data-en="Established FMCG distributors named on their own sites, in the AmCham Jordan directory 2025–2026 (Interbrands, Yousef Nader &amp; Sons, Petra) and in public company profiles (FODlink); food importers with modern-trade and HoReCa reach (Al Zanbaka, 7 Boys, Kaylani, RITCO, Arab Suppliers); and beverage importers (Blue Diamond, SAT). Multi Brands is included because it says it imports from Thailand." data-th="ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคที่มีชื่อบนเว็บของตัวเอง ในทำเนียบ AmCham Jordan 2025–2026 (อินเตอร์แบรนด์ส, ยูเซฟ นาเดอร์, เพทรา) และในโปรไฟล์บริษัทสาธารณะ (FODlink); ผู้นำเข้าอาหารที่เข้าถึงโมเดิร์นเทรดและโรงแรม/ร้านอาหาร (อัล ซันบากา, 7 บอยส์, คัยลานี, ริทโก้, อาหรับ ซัพพลายเออร์ส); และผู้นำเข้าเครื่องดื่ม (บลู ไดมอนด์, SAT) รวมมัลติ แบรนด์ส เพราะระบุว่านำเข้าจากไทย">Established FMCG distributors named on their own sites, in the AmCham Jordan directory 2025–2026 (Interbrands, Yousef Nader &amp; Sons, Petra) and in public company profiles (FODlink); food importers with modern-trade and HoReCa reach (Al Zanbaka, 7 Boys, Kaylani, RITCO, Arab Suppliers); and beverage importers (Blue Diamond, SAT). Multi Brands is included because it says it imports from Thailand.</span></li>
+        <li><strong data-en="What was left out, on purpose." data-th="อะไรที่ตั้งใจไม่ใส่">What was left out, on purpose.</strong> <span data-en="Petra Trading &amp; Investment (est. 1980, P&amp;G distributor, 750+ staff in its own brochure) — its website did not answer from our server on 18 December 2026, so its details could not be re-checked. Global Snacks (Zumot Group) and Mudieb Haddad &amp; Sons — mainly snacks and non-food. Premier Foods and Green River — food-service suppliers, kept as later options. Supermarket chains named by USDA (Hypermax, Safeway, Cozmo and others) import directly; their retail size would dominate, so they are not plotted. Thai Gateway Middle East did not answer when checked." data-th="เพทรา เทรดดิ้ง (ตั้งปี 1980 ตัวแทน P&amp;G พนักงานกว่า 750 คนตามโบรชัวร์) — เว็บไซต์ไม่ตอบกลับจากเซิร์ฟเวอร์ของเราเมื่อ 18 ธันวาคม 2026 จึงตรวจข้อมูลซ้ำไม่ได้ Global Snacks (กลุ่ม Zumot) และ Mudieb Haddad &amp; Sons — เน้นสแน็กและสินค้าที่ไม่ใช่อาหาร Premier Foods และ Green River — ผู้ส่งให้ฟู้ดเซอร์วิส เก็บเป็นตัวเลือกภายหลัง เครือซูเปอร์มาร์เก็ตที่ USDA ระบุ (Hypermax, Safeway, Cozmo และอื่น ๆ) นำเข้าเอง ขนาดค้าปลีกจะกลบรายอื่น จึงไม่ปักหมุด Thai Gateway Middle East ไม่ตอบกลับเมื่อตรวจสอบ">Petra Trading &amp; Investment (est. 1980, P&amp;G distributor, 750+ staff in its own brochure) — its website did not answer from our server on 18 December 2026, so its details could not be re-checked. Global Snacks (Zumot Group) and Mudieb Haddad &amp; Sons — mainly snacks and non-food. Premier Foods and Green River — food-service suppliers, kept as later options. Supermarket chains named by USDA (Hypermax, Safeway, Cozmo and others) import directly; their retail size would dominate, so they are not plotted. Thai Gateway Middle East did not answer when checked.</span></li>
+        <li><strong data-en="Figures." data-th="ตัวเลข">Figures.</strong> <span data-en="No turnover is shown. Jordan has no public filing site like Romania's, and none of the 15 companies publishes sales. Size facts (staff, outlets, clients, warehouses, trucks, founding year) are copied from each company's own public pages, or from a named third-party profile, and each has a source link. They are company claims, not audited numbers, and the pages are often undated. A dash means not publicly stated." data-th="ไม่แสดงยอดขาย จอร์แดนไม่มีเว็บเปิดเผยงบแบบโรมาเนีย และทั้ง 15 บริษัทไม่เปิดเผยยอดขาย ข้อมูลขนาด (พนักงาน ร้านค้า ลูกค้า คลัง รถบรรทุก ปีก่อตั้ง) คัดจากหน้าสาธารณะของแต่ละบริษัท หรือจากโปรไฟล์บุคคลที่สามที่ระบุชื่อ พร้อมลิงก์แหล่งที่มา เป็นข้อมูลที่บริษัทแจ้งเอง ไม่ใช่ตัวเลขที่ตรวจสอบบัญชี และหน้าเว็บมักไม่ระบุวันที่ ขีดหมายถึงไม่มีการเปิดเผย">No turnover is shown. Jordan has no public filing site like Romania's, and none of the 15 companies publishes sales. Size facts (staff, outlets, clients, warehouses, trucks, founding year) are copied from each company's own public pages, or from a named third-party profile, and each has a source link. They are company claims, not audited numbers, and the pages are often undated. A dash means not publicly stated.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 18 December 2026. Every pin is approximate: street, neighbourhood or town level, because the exact building was not found or no street address is published." data-th="พิกัดมาจากตัวค้นหาพิกัด OpenStreetMap Nominatim เมื่อ 18 ธันวาคม 2026 หมุดทุกจุดเป็นแบบโดยประมาณ ระดับถนน ย่าน หรือเมือง เพราะไม่พบตำแหน่งอาคาร หรือบริษัทไม่ระบุที่อยู่ระดับถนน">Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 18 December 2026. Every pin is approximate: street, neighbourhood or town level, because the exact building was not found or no street address is published.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken from each company's own website or contact page, with the source linked next to every address. No address was guessed or built. Sukljian and Khalaf Stores show only a phone number or a contact form, so their email shows a dash." data-th="นำมาจากเว็บไซต์หรือหน้าติดต่อของแต่ละบริษัท พร้อมลิงก์แหล่งที่มาข้างทุกอีเมล ไม่มีการเดาหรือสร้างอีเมลขึ้นเอง ซุคลเจียนและคาลาฟ สโตร์ส แสดงเพียงเบอร์โทรหรือแบบฟอร์มติดต่อ จึงแสดงขีด">Taken from each company's own website or contact page, with the source linked next to every address. No address was guessed or built. Sukljian and Khalaf Stores show only a phone number or a contact form, so their email shows a dash.</span></li>
+        <li><strong data-en="Website and key contact." data-th="เว็บไซต์และผู้ติดต่อหลัก">Website and key contact.</strong> <span data-en="Every website was checked on 18 December 2026 and opened. Interbrands has no site of its own that we found, so the Fattal group page for Jordan is shown. A key contact is a named person with a title found on a public page: the company's own site (7 Boys, Unipal), a supplier's page (Blue Diamond on Al Rabie) or a trade magazine (Kaylani, 2022). Where no public page names a leader, the row says “Not publicly listed”. LinkedIn and paid contact databases were not used." data-th="ตรวจเว็บไซต์ทุกแห่งเมื่อ 18 ธันวาคม 2026 และเปิดได้ อินเตอร์แบรนด์สไม่พบเว็บของตัวเอง จึงแสดงหน้ากลุ่ม Fattal สำหรับจอร์แดน ผู้ติดต่อหลักคือบุคคลที่มีชื่อและตำแหน่งบนหน้าสาธารณะ: เว็บของบริษัทเอง (7 บอยส์, ยูนิพาล) หน้าของซัพพลายเออร์ (บลู ไดมอนด์ บนเว็บ Al Rabie) หรือนิตยสารการค้า (คัยลานี, 2022) หากไม่มีหน้าสาธารณะระบุชื่อผู้บริหาร จะแสดงว่า “ไม่เปิดเผยต่อสาธารณะ” ไม่ได้ใช้ LinkedIn หรือฐานข้อมูลผู้ติดต่อแบบเสียเงิน">Every website was checked on 18 December 2026 and opened. Interbrands has no site of its own that we found, so the Fattal group page for Jordan is shown. A key contact is a named person with a title found on a public page: the company's own site (7 Boys, Unipal), a supplier's page (Blue Diamond on Al Rabie) or a trade magazine (Kaylani, 2022). Where no public page names a leader, the row says “Not publicly listed”. LinkedIn and paid contact databases were not used.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons at the top to switch language. Company names, addresses and email addresses stay as published." data-th="ใช้ปุ่ม EN / ไทย ด้านบนเพื่อเปลี่ยนภาษา ชื่อบริษัท ที่อยู่ และอีเมล คงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons at the top to switch language. Company names, addresses and email addresses stay as published.</span></li>
+        <li><strong data-en="Gaps." data-th="ช่องว่างของข้อมูล">Gaps.</strong> <span data-en="No public sales or revenue for any company. Named leaders were found for only 4 of 15 companies. Brand lists are only those named on a company site or in a cited profile — they are not complete catalogues. Arabic labels are required on imports and halal rules apply (USDA), which a partner would handle." data-th="ไม่มียอดขายหรือรายได้สาธารณะของบริษัทใด พบชื่อผู้บริหารเพียง 4 จาก 15 บริษัท รายชื่อแบรนด์มีเฉพาะที่ระบุบนเว็บบริษัทหรือโปรไฟล์ที่อ้างถึง ไม่ใช่แคตตาล็อกครบ สินค้านำเข้าต้องมีฉลากภาษาอาหรับและเป็นไปตามกฎฮาลาล (USDA) ซึ่งพาร์ทเนอร์จะเป็นผู้จัดการ">No public sales or revenue for any company. Named leaders were found for only 4 of 15 companies. Brand lists are only those named on a company site or in a cited profile — they are not complete catalogues. Arabic labels are required on imports and halal rules apply (USDA), which a partner would handle.</span></li>
+      </ul>
+    </section>
+
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap" data-en="Jordan Food Importers &amp; Distributors mock-up · compiled 18 December 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion." data-th="ตัวอย่างหน้าผู้นำเข้าและผู้จัดจำหน่ายอาหารในจอร์แดน · รวบรวม 18 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ไม่ใช่คำแนะนำด้านการค้า เครดิต หรือการร่วมธุรกิจ · ใช้คุยภายในมาลี กรุ๊ป">Jordan Food Importers &amp; Distributors mock-up · compiled 18 December 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion.</div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const SRC = {
+  gsk_about: ["George & Sami Khoury & Co — About Us", "https://gskhoury.com/about.php"],
+  gsk_contact: ["George & Sami Khoury & Co — Contact Us", "https://www.gskhoury.com/contactgsk.php"],
+  gsk_products: ["George & Sami Khoury & Co — Products", "https://gskhoury.com/products.php"],
+  gsk_sales: ["George & Sami Khoury & Co — Sales", "https://gskhoury.com/sales.php"],
+  zanbaka_about: ["Al Zanbaka — About Us", "https://alzanbaka.com/about-us/"],
+  zanbaka_company: ["Al Zanbaka — Our Company (facilities, fleet, coverage)", "https://alzanbaka.com/our-company/"],
+  unipal_about: ["Unipal Jordan — About Us", "https://jo.unipalgt.com/en/about-us-2/"],
+  unipal_cap: ["Unipal Jordan — Capabilities", "https://jo.unipalgt.com/en/capabilities/"],
+  unipal_people: ["Unipal — Our People", "https://jo.unipalgt.com/en/our-people/"],
+  unipal_lead: ["Unipal — Leadership", "https://jo.unipalgt.com/en/leadership/"],
+  fodlink_unipal: ["FODlink — Unipal Jordan company profile", "https://www.fodlink.com/en/unipal-jordan"],
+  nader_home: ["Yousef Nader & Sons — home page", "https://www.nader-co.com/"],
+  nader_about: ["Yousef Nader & Sons — About Us", "https://www.nader-co.com/index.php?route=information/information&information_id=4"],
+  nader_contact: ["Yousef Nader & Sons — Contact Us", "https://www.nader-co.com/index.php?route=information/contact"],
+  di_nader: ["Dynamics Innovations — Nader Group client page", "https://www.di.jo/customers-1/nader-group"],
+  amcham: ["AmCham Jordan — Membership Directory 2025–2026 (PDF)", "https://amcham.jo/wp-content/uploads/2026/01/Membership-Directory-2025-2026-For-PDF-COMP.pdf"],
+  sevenboys_story: ["7 Boys / Rubu Al Quds — Our Story", "https://7boysjo.com/story.php"],
+  sevenboys_contact: ["7 Boys / Rubu Al Quds — Contact", "https://7boysjo.com/contact.php"],
+  mb_home: ["Multi Brands Foodstuff Trading — home page", "https://www.multibrands-group.com/"],
+  mb_contact: ["Multi Brands Foodstuff Trading — Contact Us", "https://www.multibrands-group.com/contact-us"],
+  sukljian_home: ["Sukljian Trading & Marketing — home page", "https://www.sukljian.com/"],
+  sukljian_contact: ["Sukljian Trading & Marketing — Contact", "https://www.sukljian.com/contact"],
+  sukljian_brands: ["Sukljian Trading & Marketing — Our Brands", "https://www.sukljian.com/brands"],
+  transmed_jo: ["Transmed — Jordan market page", "https://transmed.com/our-markets/jordan/"],
+  transmed_contact: ["Transmed — Contact Us", "https://transmed.com/contact-us/"],
+  transmed_iso: ["Transmed — ISO 22000:2018 for our Distribution Center in Jordan", "https://transmed.com/news_and_events/iso-220002018-for-our-distribution-center-in-jordan/"],
+  fodlink_transmed: ["FODlink — Transmed Jordan company profile", "https://www.fodlink.com/en/transmed-jordan"],
+  fattal_jo: ["Fattal Group (TAMINA) — Consumer Goods, Jordan (Interbrands)", "https://www.fattal.com.lb/our-presence/category/3/country/3.html"],
+  fodlink_interbrands: ["FODlink — Interbrands Jordan company profile", "https://www.fodlink.com/en/interbrands-jordan"],
+  khalaf_about: ["Khalaf Stores — About Us", "https://www.khalafstores.com/about"],
+  khalaf_fmcg: ["Khalaf Stores — FMCG Distribution", "https://www.khalafstores.com/fmcg-distribution"],
+  khalaf_contact: ["Khalaf Stores — Contact", "https://www.khalafstores.com/contact"],
+  ritco_home: ["RITCO Ideal — home page", "https://ritco.jo/"],
+  ritco_contact: ["RITCO Ideal — Contact", "https://ritco.jo/contact.html"],
+  bd_home: ["Blue Diamond Trading — home page", "https://diamond-jo.com/"],
+  bd_about: ["Blue Diamond Trading — About Us", "https://www.diamond-jo.com/About-Us"],
+  bd_products: ["Blue Diamond Trading — Products", "https://diamond-jo.com/Products"],
+  alrabie: ["Al Rabie — Locate Us (lists Jordan contact)", "https://www.alrabie.com/locate"],
+  sat_about: ["SAT (Soufouh Amman for Food Trading) — About us", "https://satjo.com/about-us/"],
+  sat_contact: ["SAT — Contact us", "https://satjo.com/contact-us/"],
+  sat_juice: ["SAT — Juice products", "https://satjo.com/product-category/juice/"],
+  kaylani_home: ["Kaylani Food Center — home page", "https://www.kaylanifood.com/"],
+  kaylani_hnm: ["Hospitality News Magazine, 24 Jan 2022 — In the hot seat: Ali Noor, director of Kaylani Food Center", "https://www.hospitalitynewsmag.com/in-the-hot-seat-ali-noor-director-of-kaylani-food-center/"],
+  arab_about: ["Arab Suppliers for Marketing — About", "https://arabsupply4marketing.com/en/about/"],
+  arab_contact: ["Arab Suppliers for Marketing — Contact", "https://arabsupply4marketing.com/en/contact/"],
+  usda: ["USDA FAS — Exporter Guide Annual, Jordan, JO2025-0004, 7 Feb 2025 (PDF)", "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Exporter+Guide+Annual_Amman_Jordan_JO2025-0004.pdf"],
+  petra_contact: ["Petra Trading & Investment — Contact us (as indexed; site did not answer from our server on 18 Dec 2026)", "http://petragroup.com.jo/en-us/contactus.aspx"],
+  zumot: ["Zumot Group · Global Snacks — home page", "https://globalsnacks.jo/"],
+  premier: ["Premier Foods — home page", "https://premierfsc.com/"],
+  haddad: ["Mudieb Haddad & Sons — About Us", "https://www.mhaddad.com.jo/content/about-us-0"],
+  osm: ["OpenStreetMap Nominatim geocoder", "https://nominatim.openstreetmap.org/"]
+};
+
+// Company data for the Jordan dashboard. Every fact links to a source id in SRC (see build step).
+const COMPANIES = [
+  {
+    id: "gsk", name: "George & Sami Khoury & Co. (GSK)", nameTh: "จอร์จ แอนด์ ซามี คูรี",
+    category: "general", role: {en:"Importer & distributor of specialty foods and consumer goods", th:"ผู้นำเข้าและผู้จัดจำหน่ายอาหารเฉพาะทางและสินค้าอุปโภค"},
+    city: "Amman", area: {en:"Marka", th:"มาร์กา"},
+    address: "Marka, Zanubia Street, P.O. Box 360046, Amman 11136, Jordan",
+    lat: 31.9933409, lon: 36.0150426, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Zanubia Street, Marka, not the exact building.", th:"โดยประมาณ — หมุดอยู่บนถนนซานูเบีย ย่านมาร์กา ไม่ใช่ตัวอาคาร"},
+    founded: 1952,
+    scale: [
+      {v:{en:"Around 250 employees", th:"พนักงานราว 250 คน"}, src:"gsk_about"},
+      {v:{en:"16 international brands", th:"แบรนด์ต่างประเทศ 16 แบรนด์"}, src:"gsk_about"},
+      {v:{en:"10,000 m² storage; 60 trucks; 24,000 m² site", th:"คลัง 10,000 ตร.ม. รถบรรทุก 60 คัน พื้นที่รวม 24,000 ตร.ม."}, src:"gsk_about"}
+    ],
+    staff: 250,
+    brands: {en:"Mazola, Foster Clark's (foods and flavoured drinks), Masafi (water and juices), Kikkoman, Chef West and others — 16 international brands.", th:"Mazola, Foster Clark's (อาหารและเครื่องดื่มผง), Masafi (น้ำดื่มและน้ำผลไม้), Kikkoman, Chef West และอื่น ๆ รวม 16 แบรนด์ต่างประเทศ"},
+    channels: {en:"Modern trade, traditional trade and HoReCa; sales teams for wholesale, retail, cash vans, key accounts, tenders and HoReCa.", th:"โมเดิร์นเทรด ร้านค้าดั้งเดิม และโรงแรม/ร้านอาหาร มีทีมขายแยกตามช่องทาง"},
+    website: "https://gskhoury.com/",
+    fit: "high",
+    fitNote: {en:"Food-focused importer with modern trade, traditional trade and HoReCa teams, and it already sells juices (Masafi) and Asian sauces (Kikkoman). A strong general route for Malee juices, Malee Coco and canned fruit.", th:"ผู้นำเข้าที่เน้นอาหาร มีทีมครบทั้งโมเดิร์นเทรด ร้านค้าดั้งเดิม และโรงแรม/ร้านอาหาร และขายน้ำผลไม้อยู่แล้ว (Masafi) รวมถึงซอสเอเชีย (Kikkoman) เหมาะเป็นช่องทางหลักของน้ำผลไมมาลี มาลี โคโค่ และผลไม้กระป๋อง"},
+    source: "gsk_about",
+    phone: "+962 6 488 9989",
+    contact: {email:"support@gskhoury.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"gsk_contact"},
+    key: []
+  },
+  {
+    id: "zanbaka", name: "Al Zanbaka EST", nameTh: "อัล ซันบากา",
+    category: "general", role: {en:"Full-service FMCG food distributor", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคครบวงจร"},
+    city: "Amman", area: {en:"Al-Muqabalayn", th:"อัลมุกอบาลีน"},
+    address: "Zeid Ben Ad Dathenah, Building no. 8, Al-Muqabalayn, P.O. Box 850918, Amman, Jordan",
+    lat: 31.9115160, lon: 35.9100035, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Zeid Ben Ad Dathenah street, Al-Muqabalayn, not building no. 8.", th:"โดยประมาณ — หมุดอยู่บนถนนในย่านอัลมุกอบาลีน ไม่ใช่อาคารเลขที่ 8"},
+    founded: 1971,
+    scale: [
+      {v:{en:"200 team members", th:"ทีมงาน 200 คน"}, src:"zanbaka_about"},
+      {v:{en:"More than 5,000 clients", th:"ลูกค้ามากกว่า 5,000 ราย"}, src:"zanbaka_about"},
+      {v:{en:"8,000 m² dry + 3,000 m² chilled/frozen warehouse; 31 trucks", th:"คลังแห้ง 8,000 ตร.ม. คลังเย็น/แช่แข็ง 3,000 ตร.ม. รถบรรทุก 31 คัน"}, src:"zanbaka_company"}
+    ],
+    staff: 200,
+    brands: {en:"American Garden, Pasta Zara, Weetabix, Anjar, Dupont D'Isigny, Chico; leader in dried fruit and nuts.", th:"American Garden, Pasta Zara, Weetabix, Anjar, Dupont D'Isigny, Chico และเป็นผู้นำด้านผลไม้อบแห้งและถั่ว"},
+    channels: {en:"Hypermarkets, large grocery stores, mini markets, wholesale, HoReCa and van sales.", th:"ไฮเปอร์มาร์เก็ต ร้านขายของชำขนาดใหญ่ มินิมาร์ท ขายส่ง โรงแรม/ร้านอาหาร และรถขายเคลื่อนที่"},
+    website: "https://alzanbaka.com/",
+    fit: "high",
+    fitNote: {en:"Food-only distributor covering hypermarkets down to mini markets and HoReCa, with more than 5,000 clients. Good reach for canned fruit and juices.", th:"ผู้จัดจำหน่ายที่เน้นอาหาร ครอบคลุมตั้งแต่ไฮเปอร์มาร์เก็ตถึงมินิมาร์ทและโรงแรม/ร้านอาหาร มีลูกค้ากว่า 5,000 ราย เข้าถึงตลาดได้ดีสำหรับผลไม้กระป๋องและน้ำผลไม้"},
+    source: "zanbaka_about",
+    phone: "+962 6 420 2225",
+    contact: {email:"info@alzanbaka.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"zanbaka_about"},
+    key: []
+  },
+  {
+    id: "unipal", name: "Unipal General Trading Company (Jordan)", nameTh: "ยูนิพาล จอร์แดน",
+    category: "general", role: {en:"Full-service FMCG distributor (Unipal Group / APIC)", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคครบวงจร (กลุ่ม Unipal / APIC)"},
+    city: "Amman", area: {en:"Al Madina Al Monawarra St.", th:"ถนนอัลมาดีนา อัลมูนาวารา"},
+    address: "Al Haramayn Int., Al Madina Al Monawarra St., Al Husseini Building 101, 3rd floor, P.O. Box 927700, Amman, Jordan",
+    lat: 31.9891128, lon: 35.8673524, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Al Madina Al Monawarra Street, not the Al Husseini Building.", th:"โดยประมาณ — หมุดอยู่บนถนนอัลมาดีนา อัลมูนาวารา ไม่ใช่ตัวอาคาร"},
+    founded: 2020,
+    foundedNote: {en:"Unipal Jordan set up in 2020; Unipal Group founded 1994", th:"ยูนิพาล จอร์แดน ตั้งในปี 2020 กลุ่ม Unipal ก่อตั้งปี 1994"},
+    scale: [
+      {v:{en:"Team of 320+ (Unipal, group-wide page)", th:"ทีมงานกว่า 320 คน (หน้ารวมของ Unipal)"}, src:"unipal_people"},
+      {v:{en:"4 distribution centres: 2 in Amman, 1 Irbid, 1 Aqaba; Amman DCs 17,500 m²", th:"ศูนย์กระจายสินค้า 4 แห่ง: อัมมาน 2, อิร์บิด 1, อากาบา 1; ศูนย์อัมมาน 17,500 ตร.ม."}, src:"unipal_cap"},
+      {v:{en:"60+ brands from 20+ global suppliers (per FODlink company profile)", th:"กว่า 60 แบรนด์จากซัพพลายเออร์ระดับโลกกว่า 20 ราย (ตามโปรไฟล์ FODlink)"}, src:"fodlink_unipal"}
+    ],
+    staff: 320,
+    brands: {en:"Food brands listed by FODlink from Unipal's brands page: SunRice, Nadec, Siniora, FrieslandCampina, Al Alali, Heinz, Mars Wrigley, Hershey's, Lotus Biscoff and others.", th:"แบรนด์อาหารตามหน้าแบรนด์ของ Unipal (สรุปโดย FODlink): SunRice, Nadec, Siniora, FrieslandCampina, Al Alali, Heinz, Mars Wrigley, Hershey's, Lotus Biscoff และอื่น ๆ"},
+    channels: {en:"Traditional stores and groceries, modern trade, wholesalers, pharmacies, roasteries and HoReCa.", th:"ร้านค้าดั้งเดิม โมเดิร์นเทรด ขายส่ง ร้านขายยา และโรงแรม/ร้านอาหาร"},
+    website: "https://jo.unipalgt.com/en/about-us-2/",
+    fit: "high",
+    fitNote: {en:"Large full-service distributor with centres in Amman, Irbid and Aqaba and coverage of every channel. No juice brand seen in its public list, so less category conflict.", th:"ผู้จัดจำหน่ายครบวงจรรายใหญ่ มีศูนย์ที่อัมมาน อิร์บิด และอากาบา ครอบคลุมทุกช่องทาง ไม่พบแบรนด์น้ำผลไม้ในรายการสาธารณะ จึงชนกับสินค้าน้อย"},
+    source: "unipal_about",
+    phone: "+962 6 551 0373",
+    contact: {email:"info@unipalgt.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"unipal_about", alt:"Also listed: Ask_us@unipalgt.com", altEmail:"Ask_us@unipalgt.com", altSrc:"unipal_about"},
+    key: [{name:"Mohammad Nassar", title:{en:"General Manager, Unipal Jordan", th:"ผู้จัดการทั่วไป ยูนิพาล จอร์แดน"}, asof:{en:"Unipal leadership page, checked 18 Dec 2026", th:"หน้าผู้บริหารของ Unipal ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"unipal_lead"}]
+  },
+  {
+    id: "nader", name: "Yousef Nader & Sons Co. Ltd.", nameTh: "ยูเซฟ นาเดอร์ แอนด์ ซันส์",
+    category: "general", role: {en:"Full-service FMCG distributor (Nader Group)", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคครบวงจร (กลุ่ม Nader)"},
+    city: "Amman", area: {en:"Al Yasmin", th:"อัลยาสมิน"},
+    address: "Al Lawzeh St., Al Yasmin, P.O. Box 6867, 11118 Amman, Jordan",
+    lat: 31.9175919, lon: 35.8977521, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Al Lawzeh Street, not the exact building.", th:"โดยประมาณ — หมุดอยู่บนถนนอัลเลาเซห์ ไม่ใช่ตัวอาคาร"},
+    founded: 1955,
+    scale: [
+      {v:{en:"A team of 250 (company site and AmCham Jordan directory)", th:"ทีมงาน 250 คน (เว็บบริษัทและทำเนียบ AmCham Jordan)"}, src:"nader_about"},
+      {v:{en:"Fleet 75+; warehouses 34,000 m²+", th:"รถขนส่งกว่า 75 คัน คลังกว่า 34,000 ตร.ม."}, src:"nader_home"},
+      {v:{en:"MADL, the group's main FMCG distributor, handles 39 big brands", th:"MADL ผู้จัดจำหน่ายหลักของกลุ่ม ดูแล 39 แบรนด์ใหญ่"}, src:"di_nader"}
+    ],
+    staff: 250,
+    brands: {en:"Group distributor MADL: Afia, Kellogg's, Kasih, Wrigley's, Unilever, Kraft, SC Johnson, Maxim's, Energizer (Dynamics Innovations client page). Nader site links include Frutail, Bragg and Aphrodite halloumi.", th:"MADL ผู้จัดจำหน่ายของกลุ่ม: Afia, Kellogg's, Kasih, Wrigley's, Unilever, Kraft และอื่น ๆ เว็บ Nader ลิงก์ไป Frutail, Bragg และชีส Aphrodite"},
+    channels: {en:"Retail, wholesale and food service throughout Jordan.", th:"ค้าปลีก ขายส่ง และฟู้ดเซอร์วิสทั่วจอร์แดน"},
+    website: "https://www.nader-co.com/",
+    fit: "high",
+    fitNote: {en:"Long-running food distributor (since 1955) serving retail, wholesale and food service, with large warehouses. Good national route for shelf-stable drinks and canned fruit.", th:"ผู้จัดจำหน่ายอาหารเก่าแก่ (ตั้งแต่ปี 1955) ดูแลค้าปลีก ขายส่ง และฟู้ดเซอร์วิส มีคลังขนาดใหญ่ เหมาะเป็นช่องทางทั่วประเทศสำหรับเครื่องดื่มและผลไม้กระป๋อง"},
+    source: "nader_about",
+    phone: "+962 6 420 6010",
+    contact: {email:"info@nader-co.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"nader_contact"},
+    key: []
+  },
+  {
+    id: "sevenboys", name: "Rubu Al Quds for Trading & Food Industries (7 Boys)", nameTh: "รูบู อัล กุดส์ (7 บอยส์)",
+    category: "horeca", role: {en:"Food importer, distributor & brand manager", th:"ผู้นำเข้า ผู้จัดจำหน่าย และผู้ดูแลแบรนด์อาหาร"},
+    city: "Amman", area: {en:"Al-Abdali", th:"อับดาลี"},
+    address: "Rubu Al Quds Supermarket, Al-Abdali, Amman, Jordan",
+    lat: 31.9593159, lon: 35.9187494, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the Al-Abdali neighbourhood, not the supermarket building.", th:"โดยประมาณ — หมุดอยู่ที่ย่านอับดาลี ไม่ใช่ตัวอาคาร"},
+    founded: 1966,
+    scale: [
+      {v:{en:"About 4,800 products across 290+ brands", th:"สินค้าประมาณ 4,800 รายการ จากกว่า 290 แบรนด์"}, src:"sevenboys_story"},
+      {v:{en:"Direct import partnerships with 500+ brands (company claim)", th:"นำเข้าตรงจากกว่า 500 แบรนด์ (ตามที่บริษัทระบุ)"}, src:"sevenboys_story"}
+    ],
+    staff: null,
+    brands: {en:"7 Boys own gourmet label (cheeses, olives, capers, anchovies) plus 290+ imported food and beverage brands.", th:"แบรนด์กูร์เมต์ของตัวเอง 7 Boys (ชีส มะกอก เคเปอร์ แอนโชวี่) และแบรนด์อาหารเครื่องดื่มนำเข้ากว่า 290 แบรนด์"},
+    channels: {en:"B2B wholesaler for hotels, restaurants, cafés, supermarkets and retailers.", th:"ขายส่งแบบ B2B ให้โรงแรม ร้านอาหาร คาเฟ่ ซูเปอร์มาร์เก็ต"},
+    website: "https://7boysjo.com/",
+    fit: "high",
+    fitNote: {en:"Importer with a wide beverage range and strong HoReCa reach. Good first door for Malee juices and Malee Coco in hotels, restaurants and cafés.", th:"ผู้นำเข้าที่มีเครื่องดื่มหลากหลายและเข้าถึงโรงแรม/ร้านอาหารได้ดี เหมาะเป็นประตูแรกของน้ำผลไมมาลีและมาลี โคโค่ในกลุ่มนี้"},
+    source: "sevenboys_story",
+    phone: "+962 79 911 1805",
+    contact: {email:"wael@7boys.com.jo", kind:{en:"Sales / quotations (named address on contact page)", th:"ฝ่ายขาย / ใบเสนอราคา (อีเมลชื่อบุคคลในหน้าติดต่อ)"}, src:"sevenboys_contact"},
+    key: [{name:"Wael Abu Awwad", title:{en:"Founder & CEO", th:"ผู้ก่อตั้งและซีอีโอ"}, asof:{en:"Company contact and story pages, checked 18 Dec 2026", th:"หน้าติดต่อและหน้าประวัติของบริษัท ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"sevenboys_contact", src2:"sevenboys_story"}]
+  },
+  {
+    id: "multibrands", name: "Multi Brands Foodstuff Trading LLC", nameTh: "มัลติ แบรนด์ส",
+    category: "asian", role: {en:"FMCG importer & distributor; imports from Thailand", th:"ผู้นำเข้าและผู้จัดจำหน่ายสินค้าอุปโภคบริโภค นำเข้าจากไทย"},
+    city: "Amman", area: {en:"Abdoun", th:"อับดูน"},
+    address: "Abdoun Corridor – Avenue Centre, 2nd Floor, Amman, Jordan",
+    lat: 31.9488329, lon: 35.8926603, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the Abdoun neighbourhood, not the Avenue Centre building.", th:"โดยประมาณ — หมุดอยู่ที่ย่านอับดูน ไม่ใช่อาคาร Avenue Centre"},
+    founded: null,
+    scale: [
+      {v:{en:"Five sister distribution companies in the region, incl. UAE", th:"มีบริษัทจัดจำหน่ายในเครือ 5 แห่งในภูมิภาค รวมถึง UAE"}, src:"mb_home"}
+    ],
+    staff: null,
+    brands: {en:"Tipco, Pokka, Vinut, Dimes, Riston, Tago, Cuétara, Fox's, Pinar and others. Says it imports from the UK, Europe, Sri Lanka, Thailand, Singapore and KSA.", th:"Tipco, Pokka, Vinut, Dimes, Riston, Tago, Cuétara, Fox's, Pinar และอื่น ๆ ระบุว่านำเข้าจากอังกฤษ ยุโรป ศรีลังกา ไทย สิงคโปร์ และซาอุดีอาระเบีย"},
+    channels: {en:"Hypermarkets, supermarkets, groceries, wholesale, exports and HoReCa.", th:"ไฮเปอร์มาร์เก็ต ซูเปอร์มาร์เก็ต ร้านขายของชำ ขายส่ง ส่งออก และโรงแรม/ร้านอาหาร"},
+    website: "https://www.multibrands-group.com/",
+    fit: "conflict",
+    fitNote: {en:"Already knows Thai supply chains, but lists Tipco and Pokka juices, so it competes with Malee in juice. Treat as a category conflict unless Malee sees room beside Tipco.", th:"รู้จักซัพพลายเชนไทยอยู่แล้ว แต่มีน้ำผลไม้ Tipco และ Pokka จึงแข่งกับมาลี ควรมองว่าชนหมวดสินค้า เว้นแต่เห็นช่องวางคู่กันได้"},
+    source: "mb_home",
+    phone: "+962 7 9742 8299",
+    contact: {email:"management@mg-group.com", kind:{en:"Management", th:"ฝ่ายบริหาร"}, src:"mb_contact"},
+    key: []
+  },
+  {
+    id: "sukljian", name: "Sukljian Trading & Marketing Co.", nameTh: "ซุคลเจียน เทรดดิ้ง",
+    category: "general", role: {en:"FMCG distributor", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภค"},
+    city: "Amman", area: {en:"Bayader", th:"บายาเดอร์"},
+    address: "Bayader, Amman, Jordan",
+    lat: 31.9468458, lon: 35.8387542, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the Bayader neighbourhood; no street address is published.", th:"โดยประมาณ — หมุดอยู่ที่ย่านบายาเดอร์ บริษัทไม่ได้ระบุที่อยู่ระดับถนน"},
+    founded: 1954,
+    scale: [
+      {v:{en:"2,000+ retail outlets", th:"ร้านค้าปลีกกว่า 2,000 แห่ง"}, src:"sukljian_home"},
+      {v:{en:"8,000 m² warehouse; 47 trucks; 50,000+ orders a year", th:"คลัง 8,000 ตร.ม. รถบรรทุก 47 คัน คำสั่งซื้อกว่า 50,000 รายการต่อปี"}, src:"sukljian_home"}
+    ],
+    staff: null,
+    brands: {en:"Nivea, Labello, KDD (dairy and juices), Gullón, Trapa and others.", th:"Nivea, Labello, KDD (นมและน้ำผลไม้), Gullón, Trapa และอื่น ๆ"},
+    channels: {en:"National retail accounts, key accounts and neighbourhood groceries.", th:"ห้างใหญ่ระดับประเทศและร้านขายของชำ"},
+    website: "https://www.sukljian.com/",
+    fit: "medium",
+    fitNote: {en:"Wide retail reach (2,000+ outlets) and already sells KDD juices. Food plus personal care, so Malee would share shelf focus.", th:"เข้าถึงร้านค้าปลีกกว้าง (กว่า 2,000 แห่ง) และขายน้ำผลไม้ KDD อยู่แล้ว มีทั้งอาหารและของใช้ส่วนตัว มาลีจึงต้องแข่งกันความสนใจบนชั้น"},
+    source: "sukljian_home",
+    phone: "+962 6 585 5300",
+    contact: null,
+    key: []
+  },
+  {
+    id: "transmed", name: "Transmed Jordan", nameTh: "ทรานส์เมด จอร์แดน",
+    category: "general", role: {en:"FMCG distributor (Transmed group)", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภค (กลุ่ม Transmed)"},
+    city: "Amman", area: {en:"8th Circle", th:"วงเวียนที่ 8"},
+    address: "8th Circle, King Abdullah II Bin Al Hussein Street, Al-Abbasi Building #425, 2nd floor, P.O. Box 792, Amman 11118, Jordan",
+    lat: 31.9563169, lon: 35.8472543, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the 8th Circle, not the Al-Abbasi Building. The Jordan page places the distribution centre in Al Qastal, south Amman.", th:"โดยประมาณ — หมุดอยู่วงเวียนที่ 8 ไม่ใช่อาคาร Al-Abbasi หน้าเว็บจอร์แดนระบุศูนย์กระจายสินค้าที่อัลกัสตัล ทางใต้อัมมาน"},
+    founded: 1977,
+    scale: [
+      {v:{en:"ISO 22000:2018 distribution centre (dry, chilled, frozen)", th:"ศูนย์กระจายสินค้าได้ ISO 22000:2018 (แห้ง เย็น แช่แข็ง)"}, src:"transmed_iso"},
+      {v:{en:"Coverage map: own distribution in 7 governorates plus partners in 4 more", th:"แผนที่ครอบคลุม: กระจายเอง 7 จังหวัด และผ่านพาร์ทเนอร์อีก 4 จังหวัด"}, src:"fodlink_transmed"}
+    ],
+    staff: null,
+    brands: {en:"Mars, Snickers, Perfetti, McVitie's, Ülker, Tilda rice, Afia oil, Najjar and Jacobs coffee, and more.", th:"Mars, Snickers, Perfetti, McVitie's, Ülker, ข้าว Tilda, น้ำมัน Afia, กาแฟ Najjar และ Jacobs และอื่น ๆ"},
+    channels: {en:"Consumer goods and foodservice (group business models).", th:"สินค้าอุปโภคบริโภคและฟู้ดเซอร์วิส"},
+    website: "https://transmed.com/our-markets/jordan/",
+    fit: "medium",
+    fitNote: {en:"Big regional distributor with national reach, but its Jordan list is led by confectionery and snacks. Possible, not a first choice.", th:"ผู้จัดจำหน่ายระดับภูมิภาครายใหญ่ ครอบคลุมทั่วประเทศ แต่รายการสินค้าในจอร์แดนเน้นขนมและสแน็ก เป็นไปได้ แต่ไม่ใช่ตัวเลือกแรก"},
+    source: "transmed_jo",
+    phone: "+962 6 479 1950",
+    contact: {email:"tm-jordan@transmed.com", kind:{en:"Transmed Jordan", th:"ทรานส์เมด จอร์แดน"}, src:"transmed_contact"},
+    key: []
+  },
+  {
+    id: "interbrands", name: "Interbrands (Jordan Marketing & Distribution Co.)", nameTh: "อินเตอร์แบรนด์ส จอร์แดน",
+    category: "general", role: {en:"FMCG distributor (Fattal / TAMINA group)", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภค (กลุ่ม Fattal / TAMINA)"},
+    city: "Amman", area: {en:"Abu Alanda", th:"อาบู อาลันดา"},
+    address: "Abu Alanda – Al Hizam Al Da'eri, Al Ayoubin Street, Interbrands Building No. 12, P.O. Box 851079, Amman 11185, Jordan",
+    lat: 31.9040725, lon: 35.9680105, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the Abu Alanda neighbourhood, not building no. 12.", th:"โดยประมาณ — หมุดอยู่ที่ย่านอาบู อาลันดา ไม่ใช่อาคารเลขที่ 12"},
+    founded: null,
+    foundedNote: {en:"25 years in Jordan celebrated in May 2025 (group news, via FODlink)", th:"ฉลอง 25 ปีในจอร์แดนเมื่อ พ.ค. 2025 (ข่าวกลุ่มบริษัท อ้างโดย FODlink)"},
+    scale: [
+      {v:{en:"AmCham Jordan member; phone +962 6 416 8003", th:"สมาชิก AmCham Jordan โทร +962 6 416 8003"}, src:"amcham"}
+    ],
+    staff: null,
+    brands: {en:"Lindt, Sante cereals, Krynica Vitamin drinks, Rawnaq Al Khaleej food, plus non-food (Coty, Kenvue, Reckitt) — per the group page as summarised by FODlink.", th:"Lindt, ซีเรียล Sante, เครื่องดื่มวิตามิน Krynica และอาหาร Rawnaq Al Khaleej รวมถึงสินค้าที่ไม่ใช่อาหาร (Coty, Kenvue, Reckitt) ตามหน้ากลุ่มบริษัทที่ FODlink สรุป"},
+    channels: {en:"Modern trade, traditional trade and groceries, wholesalers, pharmacies, HoReCa, cosmetic shops.", th:"โมเดิร์นเทรด ร้านค้าดั้งเดิม ขายส่ง ร้านขายยา โรงแรม/ร้านอาหาร ร้านเครื่องสำอาง"},
+    website: "https://www.fattal.com.lb/our-presence/category/3/country/3.html",
+    webNote: {en:"group page", th:"หน้าเว็บกลุ่มบริษัท"},
+    fit: "medium",
+    fitNote: {en:"Covers all channels, but a large share of its listed partners are non-food. No website of its own was found.", th:"ครอบคลุมทุกช่องทาง แต่พาร์ทเนอร์จำนวนมากเป็นสินค้าที่ไม่ใช่อาหาร ไม่พบเว็บไซต์ของตัวเอง"},
+    source: "fattal_jo",
+    phone: "+962 6 416 8003",
+    contact: {email:"Info@interbrands.com.jo", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"fattal_jo"},
+    key: []
+  },
+  {
+    id: "khalaf", name: "Fareed Khalaf Sons' Company (Khalaf Stores)", nameTh: "คาลาฟ สโตร์ส",
+    category: "general", role: {en:"Premium FMCG distributor", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคระดับพรีเมียม"},
+    city: "Amman", area: {en:"Airport Road", th:"ถนนสนามบิน"},
+    address: "Prince Abdullah Ben Ali Street, Airport Road – Madaba Exit, P.O. Box 586, Amman 11118, Jordan",
+    lat: 31.8838288, lon: 35.8743162, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Airport Road; the exact building was not found.", th:"โดยประมาณ — หมุดอยู่บนถนนสนามบิน ไม่พบตำแหน่งอาคาร"},
+    founded: 1952,
+    scale: [
+      {v:{en:"Over 200 employees", th:"พนักงานกว่า 200 คน"}, src:"khalaf_about"},
+      {v:{en:"Warehouses in Amman, Irbid and Aqaba", th:"คลังที่อัมมาน อิร์บิด และอากาบา"}, src:"khalaf_fmcg"}
+    ],
+    staff: 200,
+    brands: {en:"Premium FMCG brands (brand list is shown as images); runs Nespresso and Häagen-Dazs through its Superbrands arm, and a wines & spirits division.", th:"แบรนด์สินค้าอุปโภคบริโภคระดับพรีเมียม (รายชื่อเป็นรูปภาพ) ดูแล Nespresso และ Häagen-Dazs ผ่านบริษัทลูก และมีฝ่ายไวน์และสุรา"},
+    channels: {en:"Retail, wholesale, institutions, airlines & airports, QSRs and HoReCa.", th:"ค้าปลีก ขายส่ง หน่วยงาน สายการบินและสนามบิน ร้านอาหารจานด่วน และโรงแรม/ร้านอาหาร"},
+    website: "https://www.khalafstores.com/",
+    fit: "medium",
+    fitNote: {en:"Premium distributor with airline, hotel and retail channels and warehouses in three cities. Brand list not readable as text, so overlap is unknown.", th:"ผู้จัดจำหน่ายระดับพรีเมียม มีช่องทางสายการบิน โรงแรม และค้าปลีก มีคลัง 3 เมือง อ่านรายชื่อแบรนด์ไม่ได้ จึงยังไม่รู้ว่ามีสินค้าชนกันหรือไม่"},
+    source: "khalaf_about",
+    phone: "+962 6 429 0808",
+    contact: null,
+    key: []
+  },
+  {
+    id: "ritco", name: "RITCO – IDEAL", nameTh: "ริทโก้ – ไอเดียล",
+    category: "general", role: {en:"Food distributor (dry, chilled, frozen) with HoReCa arm", th:"ผู้จัดจำหน่ายอาหาร (แห้ง เย็น แช่แข็ง) มีบริษัทดูแลโรงแรม/ร้านอาหาร"},
+    city: "Amman", area: {en:"Al Raqeem", th:"อัลรากีม"},
+    address: "71, Alraqeem 11591, Amman, Jordan (postal address on contact page)",
+    lat: 31.8916972, lon: 35.9887087, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the Al Raqeem neighbourhood; only a postal address is published.", th:"โดยประมาณ — หมุดอยู่ที่ย่านอัลรากีม บริษัทระบุเพียงที่อยู่ไปรษณีย์"},
+    founded: 1971,
+    scale: [
+      {v:{en:"Over 280 people", th:"พนักงานกว่า 280 คน"}, src:"ritco_home"},
+      {v:{en:"17+ agencies", th:"ตัวแทนแบรนด์กว่า 17 ราย"}, src:"ritco_home"}
+    ],
+    staff: 280,
+    brands: {en:"Sunbulah, Luna, McCain, Punjabi / Mayar rice, Tiptree, Boiron, Agriform, Sary honey and others.", th:"Sunbulah, Luna, McCain, ข้าว Punjabi / Mayar, Tiptree, Boiron, Agriform, น้ำผึ้ง Sary และอื่น ๆ"},
+    channels: {en:"Modern trade, traditional trade, hotels, restaurants and cafés; IDEAL Marketing serves HoReCa since 2020.", th:"โมเดิร์นเทรด ร้านค้าดั้งเดิม โรงแรม ร้านอาหาร คาเฟ่; IDEAL Marketing ดูแลโรงแรม/ร้านอาหารตั้งแต่ปี 2020"},
+    website: "https://ritco.jo/",
+    fit: "medium",
+    fitNote: {en:"Food distributor with a dedicated HoReCa company. Portfolio leans to frozen, dairy and rice, so ambient drinks would be a new line for them.", th:"ผู้จัดจำหน่ายอาหารที่มีบริษัทดูแลโรงแรม/ร้านอาหารโดยเฉพาะ สินค้าเน้นแช่แข็ง นม และข้าว เครื่องดื่มแบบไม่ต้องแช่จึงเป็นหมวดใหม่สำหรับเขา"},
+    source: "ritco_home",
+    phone: "+962 6 416 1868",
+    contact: {email:"info@ritco.jo", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"ritco_contact"},
+    key: []
+  },
+  {
+    id: "bluediamond", name: "Blue Diamond Trading", nameTh: "บลู ไดมอนด์ เทรดดิ้ง",
+    category: "beverages", role: {en:"Importer & distributor of foodstuff and beverages", th:"ผู้นำเข้าและผู้จัดจำหน่ายอาหารและเครื่องดื่ม"},
+    city: "Amman", area: {en:"Al Muqabalayn", th:"อัลมุกอบาลีน"},
+    address: "Abu Al Fath Al Ajlouni St, Al Muqablain, Amman, Jordan",
+    lat: 31.9140608, lon: 35.9056620, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Abu Al Fath Al Ajlouni Street, not the exact building.", th:"โดยประมาณ — หมุดอยู่บนถนนอาบู อัลฟาธ อัลอาจลูนี ไม่ใช่ตัวอาคาร"},
+    founded: 1980,
+    scale: [],
+    staff: null,
+    brands: {en:"Product groups include juice, nectar, flavoured milk, ice tea and water. Al Rabie (Saudi juice maker) lists Blue Diamond Trading Est. as its Jordan contact.", th:"กลุ่มสินค้ามีน้ำผลไม้ น้ำหวานเข้มข้น นมปรุงรส ชาเย็น และน้ำดื่ม Al Rabie (ผู้ผลิตน้ำผลไม้ซาอุฯ) ระบุ Blue Diamond Trading Est. เป็นผู้ติดต่อในจอร์แดน"},
+    channels: {en:"Distribution and merchandising for brands (channels not listed in detail).", th:"กระจายสินค้าและจัดเรียงสินค้าให้แบรนด์ (ไม่ได้ระบุช่องทางละเอียด)"},
+    website: "https://diamond-jo.com/",
+    fit: "medium",
+    fitNote: {en:"Beverage importer linked to Al Rabie juices, a competing juice brand. Useful for drinks know-how, but check the conflict first.", th:"ผู้นำเข้าเครื่องดื่มที่เชื่อมกับน้ำผลไม้ Al Rabie ซึ่งเป็นคู่แข่ง ใช้ความรู้เรื่องเครื่องดื่มได้ แต่ควรเช็กเรื่องสินค้าชนกันก่อน"},
+    source: "bd_home",
+    phone: "+962 6 420 3613",
+    contact: {email:"info@diamond-jo.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"bd_about"},
+    key: [{name:"Suleiman Qawasmeh", title:{en:"Business Development Manager (listed as Jordan contact person)", th:"ผู้จัดการพัฒนาธุรกิจ (ระบุเป็นผู้ติดต่อในจอร์แดน)"}, asof:{en:"Al Rabie 'Locate Us' page, checked 18 Dec 2026; page undated", th:"หน้า 'Locate Us' ของ Al Rabie ตรวจเมื่อ 18 ธ.ค. 2026 ไม่ระบุวันที่"}, src:"alrabie", email:"suleiman.q@diamond-jo.com"}]
+  },
+  {
+    id: "satjo", name: "Soufouh Amman for Food Trading (SAT)", nameTh: "ซูฟูห์ อัมมาน (SAT)",
+    category: "beverages", role: {en:"Beverage importer & distributor", th:"ผู้นำเข้าและผู้จัดจำหน่ายเครื่องดื่ม"},
+    city: "Fuheis", area: {en:"Fuheis (Balqa)", th:"ฟูเฮส (บัลกา)"},
+    address: "Iskandar Commercial Complex, Um Alia, Fuheis, Jordan — P.O. Box 311, 19152",
+    lat: 32.0097413, lon: 35.7689844, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the town of Fuheis, not the complex.", th:"โดยประมาณ — หมุดอยู่ที่เมืองฟูเฮส ไม่ใช่ตัวอาคาร"},
+    founded: null,
+    foundedNote: {en:"Says it has 10+ years of experience", th:"ระบุว่ามีประสบการณ์กว่า 10 ปี"},
+    scale: [
+      {v:{en:"1,000+ clients", th:"ลูกค้ากว่า 1,000 ราย"}, src:"sat_about"},
+      {v:{en:"Covers about 90% of Amman outlets (company claim)", th:"ครอบคลุมราว 90% ของร้านในอัมมาน (ตามที่บริษัทระบุ)"}, src:"sat_about"}
+    ],
+    staff: null,
+    brands: {en:"SK Special juices, Happy Vibes mocktails, Teatime iced tea, Supa Shots, Hetman vodka.", th:"น้ำผลไม้ SK Special, ม็อกเทล Happy Vibes, ชาเย็น Teatime, Supa Shots, วอดก้า Hetman"},
+    channels: {en:"Hotels, restaurants, cafés, supermarkets and retail outlets.", th:"โรงแรม ร้านอาหาร คาเฟ่ ซูเปอร์มาร์เก็ต และร้านค้าปลีก"},
+    website: "https://satjo.com/",
+    fit: "medium",
+    fitNote: {en:"Beverage specialist with strong HoReCa reach in Amman. It sells its own SK Special juice line, so check overlap.", th:"ผู้เชี่ยวชาญเครื่องดื่ม เข้าถึงโรงแรม/ร้านอาหารในอัมมานได้ดี แต่มีน้ำผลไม้ SK Special ของตัวเอง ควรเช็กว่าชนกันไหม"},
+    source: "sat_about",
+    phone: "+962 79 540 0777",
+    contact: {email:"info@satjo.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"sat_contact"},
+    key: []
+  },
+  {
+    id: "kaylani", name: "Kaylani Food Center", nameTh: "คัยลานี ฟู้ด เซ็นเตอร์",
+    category: "horeca", role: {en:"Food importer & distributor (frozen, chilled, dry)", th:"ผู้นำเข้าและผู้จัดจำหน่ายอาหาร (แช่แข็ง แช่เย็น ของแห้ง)"},
+    city: "Amman", area: {en:"Al-Muqabalayn", th:"อัลมุกอบาลีน"},
+    address: "12 Ibrahim Al Shibani St., Amman 11183, Jordan",
+    lat: 31.9071406, lon: 35.9151660, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Ibrahim Al Shibani Street (Al-Muqabalayn), not building no. 12.", th:"โดยประมาณ — หมุดอยู่บนถนนอิบราฮิม อัลชัยบานี (ย่านอัลมุกอบาลีน) ไม่ใช่อาคารเลขที่ 12"},
+    founded: 1991,
+    scale: [],
+    staff: null,
+    brands: {en:"Chilled, frozen and dry foodstuffs from around the world (brand list shown as images).", th:"อาหารแช่เย็น แช่แข็ง และของแห้งจากทั่วโลก (รายชื่อแบรนด์เป็นรูปภาพ)"},
+    channels: {en:"Hypermarkets, supermarkets, groceries, hotels & restaurants, cafés, bakeries, airline catering, wholesale and corporate.", th:"ไฮเปอร์มาร์เก็ต ซูเปอร์มาร์เก็ต ร้านขายของชำ โรงแรม ร้านอาหาร คาเฟ่ เบเกอรี่ ครัวการบิน ขายส่ง และองค์กร"},
+    website: "https://www.kaylanifood.com/",
+    fit: "medium",
+    fitNote: {en:"Importer serving both retail and HoReCa, including airline catering. Good second-wave option for juices in foodservice.", th:"ผู้นำเข้าที่ดูแลทั้งค้าปลีกและโรงแรม/ร้านอาหาร รวมถึงครัวการบิน เหมาะเป็นตัวเลือกชุดสองสำหรับน้ำผลไม้ในฟู้ดเซอร์วิส"},
+    source: "kaylani_home",
+    phone: "+962 6 430 0700",
+    contact: {email:"info@kaylanifc.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"kaylani_home"},
+    key: [{name:"Ali Noor", title:{en:"Director, Kaylani Food Center", th:"ผู้อำนวยการ คัยลานี ฟู้ด เซ็นเตอร์"}, asof:{en:"Hospitality News Magazine interview, 24 Jan 2022 — older source, confirm before outreach", th:"บทสัมภาษณ์ Hospitality News Magazine 24 ม.ค. 2022 — แหล่งข้อมูลเก่า ควรยืนยันก่อนติดต่อ"}, src:"kaylani_hnm"}]
+  },
+  {
+    id: "arabsupply", name: "Arab Suppliers for Marketing", nameTh: "อาหรับ ซัพพลายเออร์ส ฟอร์ มาร์เก็ตติ้ง",
+    category: "general", role: {en:"Importer & distributor of premium imported foods", th:"ผู้นำเข้าและผู้จัดจำหน่ายอาหารนำเข้าระดับพรีเมียม"},
+    city: "Amman", area: {en:"Al-Muqabalayn", th:"อัลมุกอบาลีน"},
+    address: "Al-Muqabalayn, Jaber Bin Hayyan Street, next to Gwaico Company, Amman, Jordan",
+    lat: 31.9028128, lon: 35.9125073, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the Al-Muqabalayn neighbourhood.", th:"โดยประมาณ — หมุดอยู่ที่ย่านอัลมุกอบาลีน"},
+    founded: 2004,
+    scale: [
+      {v:{en:"100+ team members; 65+ brands (company site)", th:"ทีมงานกว่า 100 คน กว่า 65 แบรนด์ (เว็บบริษัท)"}, src:"arab_about"}
+    ],
+    staff: 100,
+    brands: {en:"Exclusive agencies named: Sparkling Ice drinks, Herr's Foods, The Taste of Alps, Golden Natural, Peke.", th:"ตัวแทนจำหน่ายแต่เพียงผู้เดียว: เครื่องดื่ม Sparkling Ice, Herr's Foods, The Taste of Alps, Golden Natural, Peke"},
+    channels: {en:"Major hypermarkets, supermarkets and local stores across Jordan.", th:"ไฮเปอร์มาร์เก็ต ซูเปอร์มาร์เก็ต และร้านค้าท้องถิ่นทั่วจอร์แดน"},
+    website: "https://arabsupply4marketing.com/",
+    fit: "medium",
+    fitNote: {en:"Imported-food specialist selling to hypermarkets, and already carries a drink brand (Sparkling Ice). Smaller team; public email is a free Outlook address listed on its site.", th:"ผู้เชี่ยวชาญอาหารนำเข้า ส่งให้ไฮเปอร์มาร์เก็ต และมีแบรนด์เครื่องดื่ม (Sparkling Ice) อยู่แล้ว ทีมเล็กกว่า อีเมลสาธารณะเป็น Outlook ที่ระบุบนเว็บ"},
+    source: "arab_about",
+    phone: "+962 79 293 0700",
+    contact: {email:"arab.suppliers2008@outlook.com", kind:{en:"General (as listed on its site)", th:"อีเมลทั่วไป (ตามที่ระบุบนเว็บ)"}, src:"arab_contact"},
+    key: []
+  }
+];
+
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + (c.id === "sukljian" ? ' · ' + ea("sukljian_contact", t(UI.source)) : c.id === "khalaf" ? ' · ' + ea("khalaf_contact", t(UI.source)) : '') + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (k.alt) h += '<span class="kind">' + (LANG === "th" ? "มีอีกอีเมล: " : "Also listed: ") + ml(k.altEmail) + ' · ' + ea(k.altSrc, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + (k.src2 ? " · " + ea(k.src2, t(UI.source)) : "") + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = {
+      high: {en:"High", th:"เหมาะมาก"},
+      medium: {en:"Medium", th:"ปานกลาง"},
+      low: {en:"Secondary", th:"รอง"},
+      conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"}
+    };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+
+    let activeCat = "all";
+    let query = "";
+    let sortKey = "fitRank";
+    let sortDir = 1;
+    let map, markers = {};
+
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ไม่มียอดขายสาธารณะ · แสดงข้อมูลขนาดแทน" : "No public sales figures · size facts shown instead") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + (L ? "GSK, อัล ซันบากา, ยูนิพาล, นาเดอร์, 7 บอยส์" : "GSK, Al Zanbaka, Unipal, Nader, 7 Boys") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ทุกอีเมลมีแหล่งที่มา" : "From each company's own site · every address sourced") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      const inp = el.querySelector("input");
+      inp.addEventListener("input", () => { query = inp.value.trim(); refresh(); });
+    }
+
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = c.scale.map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br>' +
+        '<span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' +
+        scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) +
+        t(UI.email) + ': ' + emailHtml(c) +
+        t(UI.key) + ': ' + keyHtml(c);
+    }
+
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView([31.95, 35.91], 11);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map);
+        markers[c.id] = m;
+      });
+      const b = L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon]));
+      map.fitBounds(b, { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({
+        className: "",
+        html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>',
+        iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8]
+      });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) =>
+        '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>'
+      ).join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id];
+        if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) { map.removeLayer(m); }
+      });
+    }
+
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      const tb = document.querySelector("#dir tbody");
+      tb.innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr>' +
+          '<td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td>' +
+          '<td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td>' +
+          '<td class="emcell">' + emailHtml(c) + '</td>' +
+          '<td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัด: OpenStreetMap Nominatim, 18 ธันวาคม 2026 แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Coordinates: OpenStreetMap Nominatim, 18 December 2026. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในจอร์แดน — มาลี กรุ๊ป (ตัวอย่าง)" : "Jordan Food Importers & Distributors — Malee Group (mock-up)";
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers();
+      renderTable();
+    }
+
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang();
+    refresh();
+  </script>
+
+<!-- IBO-START -->
+<script>
+// International Business Ops: embedded-tab helper (added 18 December 2026).
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  var cur = "en";
+  var TX = window.IBO_TH || null;
+  var PREFIX = window.IBO_TH_PREFIX || [];
+  var SUFFIX = window.IBO_TH_SUFFIX || [];
+
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+
+  function lookup(key) {
+    if (TX[key] !== undefined) return TX[key];
+    var i, p, rest;
+    for (i = 0; i < PREFIX.length; i++) {
+      p = PREFIX[i];
+      if (key.indexOf(p[0]) === 0 && key.length > p[0].length) {
+        rest = key.slice(p[0].length);
+        var rt = rest.replace(/^\s+|\s+$/g, "");
+        return p[1] + rest.slice(0, rest.length - rest.replace(/^\s+/, "").length) + (TX[rt] !== undefined ? TX[rt] : rt) + rest.slice(rest.replace(/\s+$/, "").length);
+      }
+    }
+    for (i = 0; i < SUFFIX.length; i++) {
+      p = SUFFIX[i];
+      if (key.length > p[0].length && key.slice(-p[0].length) === p[0]) {
+        rest = key.slice(0, -p[0].length);
+        var r2 = rest.replace(/^\s+|\s+$/g, "");
+        return (TX[r2] !== undefined ? TX[r2] : r2) + rest.slice(rest.replace(/\s+$/, "").length) + p[1];
+      }
+    }
+    var m = key.match(/^(CUI|BIN) (.+?) · (.+)$/);
+    if (m && TX[m[3]] !== undefined) return m[1] + " " + m[2] + " · " + TX[m[3]];
+    m = key.match(/^· (.+)$/);
+    if (m && TX[m[1]] !== undefined) return "· " + TX[m[1]];
+    m = key.match(/^· ([\d.,]+ (?:m|bn) EUR) · (\d[\d,]*) staff \(2025\)$/);
+    if (m) return "· " + m[1] + " · พนักงาน " + m[2] + " คน (2025)";
+    m = key.match(/^Tax paid 2025: (.+?) ·$/);
+    if (m) return "ภาษีที่จ่ายปี 2025: " + m[1] + " ·";
+    return undefined;
+  }
+
+  function translateNode(root) {
+    if (!TX) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (n.parentElement && ["SCRIPT", "STYLE"].indexOf(n.parentElement.tagName) >= 0) continue;
+      var raw = n.nodeValue;
+      var key = raw.replace(/\s+/g, " ").trim();
+      if (!key) continue;
+      if (n.__en === undefined) n.__en = raw;
+      if (cur === "th") {
+        var th = lookup(key);
+        if (th !== undefined) {
+          var lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+          if (n.nodeValue !== lead + th + tail) n.nodeValue = lead + th + tail;
+        }
+      } else if (n.nodeValue !== n.__en) {
+        n.nodeValue = n.__en;
+      }
+    }
+    var inputs = root.querySelectorAll ? root.querySelectorAll("input[placeholder]") : [];
+    for (var k = 0; k < inputs.length; k++) {
+      var inp = inputs[k];
+      if (inp.__en === undefined) inp.__en = inp.getAttribute("placeholder");
+      var pk = inp.__en.replace(/\s+/g, " ").trim();
+      inp.setAttribute("placeholder", cur === "th" && TX[pk] !== undefined ? TX[pk] : inp.__en);
+    }
+  }
+  var busy = false;
+  function applyDict() {
+    if (!TX) return;
+    busy = true;
+    translateNode(document.body);
+    document.documentElement.lang = cur;
+    if (window.IBO_TITLE) document.title = cur === "th" ? window.IBO_TITLE.th : window.IBO_TITLE.en;
+    busy = false;
+  }
+  if (TX) {
+    new MutationObserver(function () { if (!busy && cur === "th") applyDict(); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    cur = l;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    } else {
+      applyDict();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  // Leaflet maps inside a hidden tab can start with zero size; fix when shown or resized.
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  window.addEventListener("resize", function () {});
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+</body>
+</html>

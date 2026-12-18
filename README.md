@@ -1,0 +1,15 @@
+# International Business Ops
+
+Live: https://piyaster11.github.io/international-business-ops/
+
+One dashboard for Malee Group international business, with a tab for each country:
+Romania (#romania), Kazakhstan (#kazakhstan), Jordan (#jordan), Turkey (#turkey).
+Each tab keeps that country's map, filters, shortlist, directory, contacts and sources.
+EN / ไทย switch at the top.
+
+GitHub Pages serves the docs/ folder on main.
+
+The original country pages are unchanged and still live:
+- https://piyaster11.github.io/malee-romania-importers/
+- https://piyaster11.github.io/malee-kazakhstan-importers/
+- https://piyaster11.github.io/malee-jordan-importers/

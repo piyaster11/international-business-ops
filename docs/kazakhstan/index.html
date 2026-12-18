@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kazakhstan Food Importers &amp; Distributors — Malee Group (mock-up)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --bg-2: #0d0f15;
+      --card: #14161e;
+      --card-2: #1a1d27;
+      --ink: #eceae3;
+      --muted: #9a978c;
+      --line: #2a2d38;
+      --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14);
+      --green: #5ecf9a;
+      --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8;
+      --blue-soft: rgba(122,166,232,.14);
+      --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14);
+      --red: #e08a7a;
+      --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.retail { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button, .rangebar button {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px;
+    }
+    .controls button.on, .rangebar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    @media (max-width: 700px) {
+      #map { height: 420px; }
+      .kpi .val { font-size: 22px; }
+    }
+
+    .srcline { font-size: 12px; color: var(--muted); margin-top: 0; line-height: 1.8; }
+    .srcline a { white-space: nowrap; }
+    .srcline b { color: #c9c6bb; font-weight: 600; }
+    .dash { color: var(--muted); }
+    .cols2 { column-count: 2; column-gap: 28px; }
+    @media (max-width: 700px) { .cols2 { column-count: 1; } }
+    ol.plain { margin: 8px 0 0; padding-left: 22px; }
+    ol.plain li { margin: 0 0 6px; font-size: 13.5px; word-break: break-word; break-inside: avoid; }
+    td.num .note { white-space: normal; min-width: 150px; }
+
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.webcell a, .web a { white-space: nowrap; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="app">
+    <div class="wrap">
+      <div class="kicker">Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only</div>
+      <h1>Kazakhstan food importers &amp; distributors</h1>
+      <p>A working map of the companies most useful if Malee wants to put Thai juices, coconut water, canned fruit or dairy on Kazakh shelves — national FMCG distributors, beverage importers, an Asian-food importer, the main supermarket chains, and the local juice and soft-drink makers that set the aisle.</p>
+      <p><span class="badge mock">Mock-up</span> Compiled 9 December 2026 (Asia/Bangkok). Every row, figure, address, brand list and map pin carries a clickable source link, and the full list is under <a href="#sources">Sources</a>. Where a figure was not found it shows a dash. <span class="badge approx">Approximate</span> means the pin is at street, village or district level, not the door.</p>
+      <nav class="toc">
+        <a href="#kpis">Snapshot</a>
+        <a href="#map-sec">Map</a>
+        <a href="#shortlist">Best-fit partners</a>
+        <a href="#table">Directory</a>
+        <a href="#method">Methodology</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2>Snapshot</h2>
+      <p class="lead">Fifteen companies. Kazakhstan has no open company-accounts registry like Romania&rsquo;s, so only four of them have a published turnover figure (Forbes Kazakhstan, 2024 revenue). For every company the table also shows corporate taxes actually paid in 2025, which is the one public size indicator available for all but one of them.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+
+    <section class="block" id="map-sec">
+      <h2>Locations</h2>
+      <p class="lead">Markers are coloured by category. Click a pin for address, turnover and a Malee-fit note, each with its source link. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+
+    <section class="block" id="shortlist">
+      <h2>Best-fit partners for Malee</h2>
+      <p class="lead">A shortlist for a first conversation, not an approved partner list. Fit ratings are my own judgement from the cited facts (there is no external source for a judgement). No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card">
+          <div class="badge high">High fit</div>
+          <h3>Prima Distribution</h3>
+          <div class="cardemail" data-ids="prima"></div>
+          <p>The largest food and household distributor on public rankings: 231.8 bn KZT (Forbes estimate, 2024), 34 cities, 38,000+ outlets and 55,000+ SKUs, with a hub in Vilnius for European flows. Best general route into chains and traditional trade. <a href="https://forbes.kz/ranking/object/894" target="_blank" rel="noopener">Source: Forbes</a></p>
+        </article>
+        <article class="card">
+          <div class="badge high">High fit · specialist (verify)</div>
+          <h3>KazThai</h3>
+          <div class="cardemail" data-ids="kazthai"></div>
+          <p>Almaty supplier of Thai canned fruit, canned corn, coconut milk, noodles and sauces, with a customer list of Almaty chains. The closest category match, but no tax data after 2021 and an undated profile — confirm it is still trading before any contact. <a href="https://kz.bizorg.su/almatyi-rg/c746114-kazthai-kaztay-too" target="_blank" rel="noopener">Source: BizOrg</a> · <a href="https://statsnet.co/companies/kz/39611201" target="_blank" rel="noopener">Statsnet</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium">Good importer</div>
+          <h3>SAB Import</h3>
+          <div class="cardemail" data-ids="sab"></div>
+          <p>Almaty FMCG importer with its own Toimart and Sabyrzhan supermarkets and 10 independent regional distributors; 0.87 bn KZT of tax paid in 2025. Alcohol-led portfolio, so confirm how much it wants in juices. <a href="https://sabimport.kz/" target="_blank" rel="noopener">Source: SAB Import</a> · <a href="https://statsnet.co/companies/kz/42649174" target="_blank" rel="noopener">Statsnet</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium">Regional strength</div>
+          <h3>Firkan</h3>
+          <div class="cardemail" data-ids="firkan"></div>
+          <p>Southern Kazakhstan distributor since 1992 with 20,000+ SKUs and offices in Shymkent, Taraz, Kyzylorda and Turkestan; 2.9 bn KZT of tax paid in 2025. It also makes its own juices and canned fruit, so raise that conflict first. <a href="https://firkan.kz/about-new" target="_blank" rel="noopener">Source: Firkan</a> · <a href="https://statsnet.co/companies/kz/50487666" target="_blank" rel="noopener">Statsnet</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium">Listing targets</div>
+          <h3>Magnum and Small / SPAR</h3>
+          <div class="cardemail" data-ids="magnum,skif"></div>
+          <p>Magnum (453.13 bn KZT, Forbes, 2024) is the largest retail chain; Skif Trade runs Small and SPAR in 14 cities. They are listing targets used alongside a distributor, not instead of one. <a href="https://forbes.kz/ranking/object/847" target="_blank" rel="noopener">Forbes (Magnum)</a> · <a href="https://digitalbusiness.kz/2026-09-10/komu-prinadlezhat-krupneyshie-supermarketi-kazahstana-magnum-spar-galmart-i-drugie-polniy-razbor/" target="_blank" rel="noopener">Digital Business (Small / SPAR)</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium">Niche juice importer</div>
+          <h3>Mark Trade DC</h3>
+          <div class="cardemail" data-ids="mark"></div>
+          <p>Small Almaty importer of Grante tropical juices (made in Vietnam) with 300+ outlets, so the tropical-juice shelf path exists. Tiny scale; a niche route for premium lines. <a href="https://ecofoods.kz/about_us" target="_blank" rel="noopener">Source: Mark Trade DC</a></p>
+        </article>
+      </div>
+      <p class="note">Coca-Cola Almaty Bottlers (Piko), RG Brands (DaDa, Gracio, Nektar Solnechny), Galanz Bottlers and the YAN / SIS distributor SIS Natural are mapped because they define the juice and soft-drink aisle, but they are competitors or tied to competing brands. A Thai exporter, SCG International (Siam Signature), is also looking for Central Asian importers for its Thai Coco coconut water, so a rival Thai route to the same distributors is open (<a href="https://scginternational.com/ru/food-beverage-central-asia/" target="_blank" rel="noopener">SCG International</a>).</p>
+    </section>
+
+    <section class="block" id="table">
+      <h2>Directory</h2>
+      <p class="lead">Click a column header to sort. USD is converted at the National Bank of Kazakhstan 2024 average of 469.44 KZT per USD (<a href="https://nationalbank.kz/file/download/106685" target="_blank" rel="noopener">source</a>) and is illustrative. A dash means no turnover figure was found. Each cell links to its own source.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <thead>
+            <tr>
+              <th data-key="name">Company</th>
+              <th data-key="category">Category</th>
+              <th data-key="city">City</th>
+              <th class="num" data-key="turn">Latest turnover</th>
+              <th class="num" data-key="tax">Taxes paid 2025</th>
+              <th data-key="fitRank">Malee fit</th>
+              <th>Website</th>
+              <th>Email (business contact)</th>
+              <th>Key contact</th>
+              <th>Sources by field</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="method">
+      <h2>Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong>What this is.</strong> A public-source shortlist for discussion inside Malee, compiled on 9 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</li>
+        <li><strong>How firms were chosen.</strong> The largest food distributor on the Forbes Kazakhstan list (Prima); the largest food retail chains with public data (Magnum, Small / SPAR, Anvar, Galmart); distributors and importers found through company sites and registry searches with food, beverage or Thai/Asian focus (Firkan, KDV, SAB Import, Mark Trade DC, KazThai, Technokominvest); and the biggest local juice, soft-drink and exclusive-juice-brand players (Coca-Cola Almaty Bottlers, RG Brands, Galanz Bottlers, SIS Natural). The INFOLine database of 100 largest Kazakh food distributors is paid and was not accessed, so this is not a complete ranking (<a href="https://www.infoline.spb.ru/shop/bazy-i-reestry-kompaniy/page.php?ID=293885" target="_blank" rel="noopener">INFOLine description</a>).</li>
+        <li><strong>Turnover.</strong> Only four companies have a published figure: Magnum 453.13 bn, Prima 231.8 bn, RG Brands 196 bn and Galanz 64.55 bn KZT. These are Forbes Kazakhstan estimates in its December 2025 ranking, whose methodology ranks companies on 2024 revenue (<a href="https://forbes.kz/articles/75-krupneyshih-chastnyh-kompaniy-kazahstana-2025-0c8cc0" target="_blank" rel="noopener">Forbes methodology</a>). The asterisk on Prima&rsquo;s figure appears on the Forbes page without an explanation, so it is shown as an estimate. They are not audited accounts. For all other companies no turnover was found, so the cell is a dash.</li>
+        <li><strong>Why Statsnet &ldquo;estimated revenue&rdquo; is not used.</strong> Statsnet publishes an &ldquo;estimated annual revenue&rdquo; for each company, but it is always exactly the tax figure divided by 0.0161. It is far above Forbes where both exist (for example RG Brands Kazakhstan about 1,077 bn KZT on Statsnet against 196 bn KZT at Forbes), and it would rank Anvar and Skif Trade above Magnum. So it is not shown as turnover. Taxes paid (the underlying observed figure) are shown instead, from Statsnet, SafeDeal or Finprom/Kapital, each linked in the row. Taxes include VAT, excise and payroll-type taxes, so they are a rough size signal only and are not comparable across business types.</li>
+        <li><strong>Contact emails.</strong> Added 9 December 2026 from each company&rsquo;s own website or contact page where possible, with the source linked next to every address. No address was guessed or constructed. A dash means no email is published; the company&rsquo;s contact page is linked instead. Emails of named individuals are left out: Anvar&rsquo;s supplier page lists category managers by name, and SIS Natural&rsquo;s contact page gives a named person&rsquo;s mailbox. SAB Import publishes phones only; the Toimart chain it sells through lists a supplier-import address, shown as a related contact.</li>
+        <li><strong>Website and key contact.</strong> Added 10 December 2026. Each company&rsquo;s official website is shown in its own column, in map popups and on the shortlist cards. KazThai has no working site of its own: the directory Spravbiz lists kazthai.kz, which did not load when checked. The key contact is one named person per company (two for Anvar), chosen in this order: a purchasing, category or commercial lead if one is published, otherwise the director or first head named in the company registry or a Forbes Kazakhstan ranking. Registry directors are legal representatives and may not handle purchasing. Each contact shows the date or year of its source, because people change jobs. No personal email or phone is shown for these contacts unless the company publishes it, as Anvar does for its category managers on its supplier page.</li>
+        <li><strong>Map.</strong> Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 9 December 2026, and every pin links to OpenStreetMap. Pins marked approximate are at street, village or district level. Magnum&rsquo;s registered address &ldquo;mkr. Astana 1/10&rdquo; is in Almaty and is not found by the geocoder, so its pin is the centre of Auezov district.</li>
+        <li><strong>Gaps.</strong> No Kazakh juice, coconut-water or canned-fruit importer with a published turnover was found, and no importer of fruit from Thailand other than KazThai. KazThai&rsquo;s activity is unverified. Anvar and Skif Trade have only old Forbes figures (60.46 bn KZT and 35.74 bn KZT, years unclear or 2017) which are not used. Contact people, phone numbers and buyer emails are not published here. Link check on 9 December 2026: most links return 200. statsnet.co, kapital.kz and small.kz answer plain command-line requests with 403, and yan.kz with a 500, but all four loaded in the research fetch tool; kz.bizorg.su (the only source for KazThai\u2019s product list) timed out in some checks. Open those in a browser if one does not load.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="sources">
+      <h2>Sources</h2>
+      <p class="lead">Every link used on this page. Each company row links its own turnover, tax, brand, address and map sources; the numbered list below is the full set.</p>
+      <ol class="plain cols2" id="source-list"></ol>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">Kazakhstan Food Importers &amp; Distributors mock-up · compiled 9 December 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion.</div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const USD_RATE = 469.44; // NBK 2024 average, KZT per USD
+    const CATS = {
+      general: { label: "General food / FMCG", color: "#5ecf9a" },
+      beverages: { label: "Beverages", color: "#7aa6e8" },
+      asian: { label: "Asian / ethnic", color: "#d4b06a" },
+      retail: { label: "Retail chains", color: "#c9a0ff" }
+    };
+    const FIT = { high: "High", medium: "Medium", low: "Secondary", conflict: "Category conflict" };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+    const SOURCES = {"f847": ["Forbes Kazakhstan — Magnum Cash&Carry", "https://forbes.kz/ranking/object/847"], "f894": ["Forbes Kazakhstan — Prima Distribution", "https://forbes.kz/ranking/object/894"], "f903": ["Forbes Kazakhstan — RG Brands", "https://forbes.kz/ranking/object/903"], "fgal": ["Forbes Kazakhstan — Galanz Bottlers", "https://forbes.kz/ranking/object/ao-galanz-bottlers"], "frank": ["Forbes Kazakhstan — 75 largest private companies 2025 (ranking table)", "https://forbes.kz/ranking/75-krupneyshih-chastnyh-kompaniy-kazahstana-2025-ac7ea1"], "fart": ["Forbes Kazakhstan — 75 largest private companies 2025 (article, methodology: 2024 revenue)", "https://forbes.kz/articles/75-krupneyshih-chastnyh-kompaniy-kazahstana-2025-0c8cc0"], "kap": ["Kapital.kz / Finprom — largest trade-sector taxpayers 2025", "https://kapital.kz/economic/146094/rejting-krupnejshih-nalogoplatelshikov-torgovoj-otrasli-kazahstana.html"], "kursiv": ["Kursiv — Finprom taxpayer ranking, trade 2025", "https://kz.kursiv.media/2026-03-18/svan-kompanii-milliarderov-i-mirovye-giganty-zaplatili-bolshe-vsego-nalogov-v-2025-godu/"], "db": ["Digital Business — who owns Kazakhstan’s main supermarkets (10 Sep 2026)", "https://digitalbusiness.kz/2026-09-10/komu-prinadlezhat-krupneyshie-supermarketi-kazahstana-magnum-spar-galmart-i-drugie-polniy-razbor/"], "kase": ["KASE filing — RG Brands Kazakhstan, notes to interim IFRS statements, 9M to 30 Sep 2026 (PDF)", "https://kase.kz/files/emitters/RGBK/rgbkf5m3_2026_rus.pdf"], "nbk": ["National Bank of Kazakhstan — official exchange rates 2024 (average 469.44 KZT/USD)", "https://nationalbank.kz/file/download/106685"], "st_skif": ["Statsnet — Skif Trade", "https://statsnet.co/companies/kz/33900761"], "st_anvar": ["Statsnet — Anvar", "https://statsnet.co/companies/kz/1582069"], "st_galmart": ["Statsnet — Zheti Aspan-Servis (Galmart)", "https://statsnet.co/companies/kz/27791749"], "st_firkan": ["Statsnet — Firkan", "https://statsnet.co/companies/kz/50487666"], "st_sab": ["Statsnet — SAB Import", "https://statsnet.co/companies/kz/42649174"], "st_coke": ["Statsnet — Coca-Cola Almaty Bottlers", "https://statsnet.co/companies/kz/33723908"], "st_rg": ["Statsnet — RG Brands Kazakhstan", "https://statsnet.co/companies/kz/35574976"], "st_mark": ["Statsnet — Mark Trade DC", "https://statsnet.co/companies/kz/43177345"], "st_sis": ["Statsnet — SIS Natural Kazakhstan", "https://statsnet.co/companies/kz/38254799"], "st_kt": ["Statsnet — KazThai", "https://statsnet.co/companies/kz/39611201"], "st_tkns": ["Statsnet — Technokominvest", "https://statsnet.co/companies/kz/27588146"], "sd_prima": ["SafeDeal — Prima Distribution (BIN 080940014531)", "https://safedeal.kz/counterparties/kz/company/450329"], "sd_galanz": ["SafeDeal — Galanz Bottlers (BIN 060740001737)", "https://safedeal.kz/counterparties/kz/company/440354"], "sd_kdv": ["SafeDeal — KDV Kazakhstan (BIN 041240000988)", "https://safedeal.kz/counterparties/kz/company/126912"], "ba_prima": ["Business Analytic — Prima Distribution", "https://ba.prg.kz/750000000-almaty/080940014531-too-prima-distribyushn/"], "ba_magnum": ["Business Analytic — Magnum Cash&Carry", "https://ba.prg.kz/750000000-almaty/081040004326-too-magnum-cash-carry/"], "w_magnum": ["Magnum — company site", "https://magnum.kz"], "w_small": ["Small — company site", "https://small.kz"], "w_anvar": ["Anvar — about the company", "https://www.anvar.kz/company/"], "w_galmart": ["Galmart — company site", "https://galmart.kz"], "w_prima": ["Prima Group — company site", "https://www.prima-group.kz/"], "w_primac": ["Prima Group — contacts", "https://www.prima-group.kz/kontakty/"], "w_firkan": ["Firkan — company site", "https://firkan.kz/"], "w_firkana": ["Firkan — about us", "https://firkan.kz/about-new"], "w_kdv": ["KDV Kazakhstan — contacts & legal details", "https://kdvonline.kz/contacts"], "w_sab": ["SAB Import — company site", "https://sabimport.kz/"], "w_coke": ["Coca-Cola Kazakhstan — site", "https://www.coca-cola.com/kz/ru"], "w_rg": ["RG Brands — company site", "https://rgbrands.com/"], "w_galanz": ["Galanz Bottlers — company site", "https://galanz.kz/"], "w_mark": ["Mark Trade DC — about us", "https://ecofoods.kz/about_us"], "w_marksc": ["Mark Trade DC — contacts", "https://ecofoods.kz/contacts"], "w_sis": ["SIS Natural Kazakhstan — YAN juices site", "http://www.yan.kz/"], "w_kt": ["KazThai — supplier profile (BizOrg, undated)", "https://kz.bizorg.su/almatyi-rg/c746114-kazthai-kaztay-too"], "w_tkns": ["Technokominvest — company site", "https://tkns.kz/en/"], "siam": ["SCG International / Siam Signature — seeking Thai food & drink distributors in Central Asia (incl. 100% coconut water)", "https://scginternational.com/ru/food-beverage-central-asia/"], "w_kt2": ["UrbanPlaces — KazThai listing (address, hours, retail & wholesale)", "https://urbanplaces.su/kz_almaty/almaty/card-196894-kazthai"], "osm": ["OpenStreetMap Nominatim geocoder — documentation (pins link to openstreetmap.org)", "https://nominatim.org/release-docs/latest/api/Search/"], "info": ["INFOLine — base of 100 largest Kazakhstan food distributors 2026 (paid; description only)", "https://www.infoline.spb.ru/shop/bazy-i-reestry-kompaniy/page.php?ID=293885"], "em_magnum": ["Magnum Opt — contacts page (supplier proposals: product@; wholesale: opt@)", "https://magnumopt.kz/contacts/"], "em_small": ["Small — public offer, “Information about the seller” (e-mail care@)", "https://small.kz/ru/almaty/offer/small-food"], "em_anvar": ["Anvar — contacts page (main office e-mail)", "https://www.anvar.kz/contacts/"], "em_anvarsup": ["Anvar — “For suppliers” page (category-manager contacts and supplier form)", "https://www.anvar.kz/for-partners/"], "em_galmart": ["Galmart — contacts page (online shop)", "https://galmart.kz/customer/contacts"], "em_prima": ["Prima Group — contacts page (head office)", "https://www.prima-group.kz/kontakty/"], "em_firkan": ["Firkan — contacts page", "https://firkan.kz/contacts"], "em_kdv": ["KDV Kazakhstan — contacts page", "https://kdvonline.kz/contacts"], "em_sab": ["SAB Import — contacts section (phones only, no email published)", "https://sabimport.kz/#contact"], "em_toimart": ["Toimart — contacts page (“Suppliers” section, incl. import)", "https://www.toimart.kz/contacts"], "em_coke": ["Coca-Cola Kazakhstan — contact us page", "https://www.coca-cola.com/kz/ru/about-us/contact-us"], "em_rg": ["RG Brands — contacts page", "https://rgbrands.com/contacts"], "em_galanz": ["Galanz Bottlers — company site (contact email)", "https://galanz.kz/"], "em_mark": ["Mark Trade DC — contacts page", "https://ecofoods.kz/contacts"], "em_sis": ["SIS Natural Kazakhstan — contacts page (sales-department email is a named person’s address, not shown)", "http://www.yan.kz/ru/category/contacts"], "em_kt": ["UrbanPlaces — KazThai listing (no email published)", "https://urbanplaces.su/kz_almaty/almaty/card-196894-kazthai"], "em_tkns": ["Technokominvest — contacts section on company site", "https://tkns.kz/en/"], "w_kt3": ["Spravbiz — KazThai listing (lists website kazthai.kz)", "https://kz.spravbiz.ru/almatyi/company-kazthai/"], "kc_magnum": ["SafeDeal — ТОО “Magnum Cash&Carry” registry extract (director)", "https://safedeal.kz/en/counterparties/kz/company/450290"], "kc_magnum2": ["Digital Business, 10 Sep 2026 — owners of Kazakhstan’s biggest supermarkets (Magnum general director)", "https://digitalbusiness.kz/2026-09-10/komu-prinadlezhat-krupneyshie-supermarketi-kazahstana-magnum-spar-galmart-i-drugie-polniy-razbor/"], "kc_skif": ["SafeDeal — ТОО “Скиф Трейд” registry extract (director)", "https://safedeal.kz/en/counterparties/kz/company/487956"], "kc_anvar": ["Anvar — “For suppliers” page (commercial department, category managers)", "https://www.anvar.kz/for-partners/"], "kc_galmart": ["SafeDeal — ТОО “Жеті Аспан - Сервис” registry extract (director)", "https://safedeal.kz/counterparties/kz/company/337071"], "kc_prima": ["Forbes Kazakhstan — ТОО “Прима Дистрибьюшн” ranking profile (first head)", "https://forbes.kz/ranking/object/894"], "kc_firkan": ["Business Analyst (prg.kz) — ТОО “Фиркан” (head, checked 8 Nov 2026)", "https://ba.prg.kz/790000000-shymkent/980140002795-too-firkan/"], "kc_kdv": ["SafeDeal — ТОО “KDV Казахстан” registry extract (director)", "https://safedeal.kz/en/counterparties/kz/company/126912"], "kc_sab": ["SafeDeal — ТОО “SAB Import” registry extract (director)", "https://safedeal.kz/counterparties/kz/company/505285"], "kc_coke": ["SafeDeal — ТОО СП “Кока-Кола Алматы Боттлерс” registry extract (director)", "https://safedeal.kz/counterparties/kz/company/496213"], "kc_rg": ["RG Brands — management page (company board and management)", "https://rgbrands.com/management"], "kc_galanz": ["Forbes Kazakhstan — АО “Galanz Bottlers” ranking profile (first head)", "https://forbes.kz/ranking/object/ao-galanz-bottlers"], "kc_mark": ["SafeDeal — ТОО “Mark Trade DC” registry extract (director)", "https://safedeal.kz/en/counterparties/kz/company/508668"], "kc_sis": ["SafeDeal — ТОО “SIS Natural Kazakhstan” registry extract (director)", "https://safedeal.kz/en/counterparties/kz/company/461068"], "kc_kt": ["SafeDeal — ТОО “KazThai” registry extract (director)", "https://safedeal.kz/en/counterparties/kz/company/461381"], "kc_tkns": ["SafeDeal — ТОО “Технокоминвест” registry extract (director)", "https://safedeal.kz/en/counterparties/kz/company/357271"]};
+    const COMPANIES = [{"id": "magnum", "name": "Magnum Cash&Carry TOO", "bin": "081040004326", "category": "retail", "role": "Supermarket chain (200+ stores, 14 cities)", "city": "Almaty", "address": "Registered office: mkr. Astana, d. 1/10, Auezov district, Almaty (post code A10B5H7)", "addrSrc": "ba_magnum", "approx": true, "pinNote": "Approximate — Nominatim has no building 1/10; pin is the centre of Auezov district, Almaty.", "turn": {"kzt": 453130000000.0, "year": 2024, "basis": "Forbes Kazakhstan estimate (Dec 2025 ranking)", "src": "f847", "src2": "frank"}, "tax": {"kzt": 20700000000.0, "src": "kap"}, "brands": "Formats Magnum 24/7, Super, Express and Daily; own labels «Всё в дом», Kunde, Pasteroni, Tompi and others (Forbes).", "brandSrc": "f847", "website": "https://magnum.kz", "webSrc": "w_magnum", "fit": "medium", "fitNote": "Largest modern-trade buyer. Listing target, not a distributor; the retailer is also a private-label competitor in juices and canned fruit.", "lat": 43.2246926, "lon": 76.8513595, "contact": {"email": "product@magnum.kz", "kind": "Supplier proposals", "src": "em_magnum", "phone": "Contact centre +7 (771) 704-03-47"}, "key": [{"name": "Yakov Fishman", "title": "General director", "asof": "Registry lists him as director (director change Aug 2024); Digital Business, 10 Sep 2026", "src": "kc_magnum", "src2": "kc_magnum2"}]}, {"id": "skif", "name": "Skif Trade TOO (Small / SPAR)", "bin": "020340002288", "category": "retail", "role": "Supermarket chain (Small, SPAR franchise)", "city": "Almaty", "address": "Head office: ul. Katayev, 189, Almaty", "addrSrc": "w_small", "approx": true, "pinNote": "Approximate — Nominatim returned the street (Katayev), not building 189.", "turn": null, "tax": {"kzt": 16894000000.0, "src": "st_skif"}, "brands": "Small supermarkets and the SPAR franchise in Kazakhstan; 14 cities, own bakery, meat and ready meals (Digital Business; small.kz). Last Forbes revenue (35.74 bn KZT) is from 2017 and is not used.", "brandSrc": "db", "website": "https://small.kz", "webSrc": "w_small", "fit": "medium", "fitNote": "Large national chain with many Almaty stores; useful modern-trade listing target alongside a distributor.", "lat": 43.2314728, "lon": 76.8918685, "contact": {"email": "care@small.kz", "kind": "Seller e-mail (customer care)", "src": "em_small"}, "key": [{"name": "Andrey Dorovskikh", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, Nov 2026", "src": "kc_skif"}]}, {"id": "anvar", "name": "Anvar TOO", "bin": "930340000648", "category": "retail", "role": "Supermarket / hypermarket chain", "city": "Aktobe", "address": "ul. Eset Batyr, 107/2, Aktobe", "addrSrc": "w_anvar", "approx": true, "pinNote": "Approximate — Nominatim returned Eset Batyr street, not building 107/2.", "turn": null, "tax": {"kzt": 7855000000.0, "src": "st_anvar"}, "brands": "Food, household and cosmetics retail in 6 cities (Aktobe, Astana, Atyrau, Aktau, Uralsk, Kyzylorda); own bakery, ready meals and meat production.", "brandSrc": "w_anvar", "website": "https://www.anvar.kz", "webSrc": "w_anvar", "fit": "medium", "fitNote": "Western Kazakhstan anchor retailer — a regional listing route, not a national one.", "lat": 50.2988502, "lon": 57.162172, "contact": {"email": "mail@anvar.kz", "kind": "Head office", "src": "em_anvar", "alt": "Supplier route: category managers by extension or the form on the supplier page (named staff, not listed here)", "altSrc": "em_anvarsup", "phone": "+7 (708) 720 0000"}, "key": [{"name": "Aisultan Aimyrza", "title": "Category manager, non-alcoholic beverages (commercial department)", "email": "1077@anvar.kz", "phone": "8 (7132) 444-777 ext. 1077", "asof": "Company supplier page, undated (checked 10 Dec 2026)", "src": "kc_anvar"}, {"name": "Saltanat Gabdullina", "title": "Head of the Food department", "email": "1009@anvar.kz", "phone": "8 (7132) 444-777 ext. 1009", "asof": "Company supplier page, undated (checked 10 Dec 2026)", "src": "kc_anvar"}]}, {"id": "galmart", "name": "Zheti Aspan-Servis TOO (Galmart)", "bin": "121040010003", "category": "retail", "role": "Premium supermarket chain", "city": "Astana", "address": "ul. Sarayshyk, 34a, Yesil district, Astana", "addrSrc": "st_galmart", "approx": false, "pinNote": "Geocoded to 34a Sarayshyk street (OpenStreetMap labels the building \"Sensata\").", "turn": null, "tax": {"kzt": 869000000.0, "src": "st_galmart"}, "brands": "Premium supermarket chain owned by Jeti Aspan; Astana and Almaty (Digital Business).", "brandSrc": "db", "website": "https://galmart.kz", "webSrc": "w_galmart", "fit": "medium", "fitNote": "Premium positioning suits coconut water and imported fruit lines; only two cities.", "lat": 51.1331421, "lon": 71.4323719, "contact": {"email": "info@galmart.kz", "kind": "General", "src": "em_galmart", "phone": "Hotline +7 (701) 444-75-57"}, "key": [{"name": "Madina Shakhbutova", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, 2026", "src": "kc_galmart"}]}, {"id": "prima", "name": "Prima Distribution TOO", "bin": "080940014531", "category": "general", "role": "National FMCG & household-chemicals distributor", "city": "Almaty", "address": "ul. Zharokov, 20, office 61, Almaty", "addrSrc": "w_primac", "approx": false, "pinNote": "Geocoded to 20 Zharokov street.", "turn": {"kzt": 231800000000.0, "year": 2024, "basis": "Forbes Kazakhstan estimate (Dec 2025 ranking, marked *)", "src": "f894", "src2": "frank"}, "tax": {"kzt": 13100000000.0, "src": "sd_prima"}, "brands": "Food and household-chemical distribution: 34 cities, 38,000+ outlets, 55,000+ SKUs, logistics centre in Almaty and a hub in Vilnius (Forbes).", "brandSrc": "f894", "website": "https://www.prima-group.kz/", "webSrc": "w_prima", "fit": "high", "fitNote": "Best general route: largest food distributor on public rankings, national reach in chains and traditional trade.", "lat": 43.2440944, "lon": 76.8992392, "contact": {"email": "reception@prima-group.kz", "kind": "Head office", "src": "em_prima", "phone": "8 (727) 250-14-29"}, "key": [{"name": "Arseniy Naboko", "title": "First head (general director)", "asof": "Forbes Kazakhstan ranking, Dec 2025", "src": "kc_prima"}]}, {"id": "firkan", "name": "Firkan TOO", "bin": "980140002795", "category": "general", "role": "Regional distributor + own beverage / canning producer", "city": "Shymkent", "address": "ul. Zholdiyar Adyrbekov, 122, Al-Farabi district, Shymkent", "addrSrc": "st_firkan", "approx": true, "pinNote": "Approximate — Nominatim has the district only; pin is the Al-Farabi district centre, Shymkent.", "turn": null, "tax": {"kzt": 2948000000.0, "src": "st_firkan"}, "brands": "Distributes 20,000+ SKUs (alcohol, food, household chemicals, baby food); offices in Shymkent, Taraz, Kyzylorda, Saryagash, Turkestan, Zhetysai. Also produces juices, soft drinks, confectionery, bakery and fruit/vegetable canning.", "brandSrc": "w_firkana", "website": "https://firkan.kz/", "webSrc": "w_firkan", "fit": "medium", "fitNote": "Strong in southern Kazakhstan, but makes its own juices and canned fruit — a partial conflict to discuss up front.", "lat": 42.2283381, "lon": 69.5838574, "contact": {"email": "office@firkan.kz", "kind": "General office", "src": "em_firkan"}, "key": [{"name": "Ilyas Garipov", "title": "Head of the company (registry)", "asof": "prg.kz, checked 8 Nov 2026", "src": "kc_firkan"}]}, {"id": "kdv", "name": "KDV Kazakhstan TOO", "bin": "041240000988", "category": "general", "role": "Distributor of KDV Group (confectionery & snacks)", "city": "Pavlodar", "address": "ul. Lomov, building 162/8, Pavlodar, 140000", "addrSrc": "w_kdv", "approx": false, "pinNote": "Geocoded to 162/8 Lomov street.", "turn": null, "tax": {"kzt": 23100000000.0, "src": "kap"}, "brands": "Yashkino biscuits, Mini Free snacks, Fruktovichi sweets (kdvonline.kz). Official distributor of Russia’s KDV Group.", "brandSrc": "w_kdv", "website": "https://kdvonline.kz", "webSrc": "w_kdv", "fit": "low", "fitNote": "Confectionery and snack specialist, tied to one supplier group; shown for scale (8th-largest trade taxpayer), not a juice route.", "lat": 52.2687631, "lon": 76.9893062, "contact": {"email": "info@kdvonline.kz", "kind": "Support / general", "src": "em_kdv", "phone": "8 800 005 00 55"}, "key": [{"name": "Vladimir Sorin", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, 2026", "src": "kc_kdv"}]}, {"id": "sab", "name": "SAB Import TOO", "bin": "170140000531", "category": "general", "role": "FMCG importer (beverages, wine, food)", "city": "Almaty", "address": "ul. Rozybakiyev, 4, Almaly district, Almaty", "addrSrc": "st_sab", "approx": true, "pinNote": "Approximate — Nominatim matched a Rozybakiyev street building numbered 125/4; the registered number is 4.", "turn": null, "tax": {"kzt": 873000000.0, "src": "st_sab"}, "brands": "Imports FMCG: wine and spirits, soft drinks, food from Russia, Ukraine, Belarus, Turkey and the EU. Sells through Toimart and Sabyrzhan supermarkets, SAB Logistic and 10 independent regional distributors.", "brandSrc": "w_sab", "website": "https://sabimport.kz/", "webSrc": "w_sab", "fit": "medium", "fitNote": "A true importer with its own supermarkets and regional distributor network; portfolio is alcohol-led, so check beverage focus.", "lat": 43.2254594, "lon": 76.8909037, "contact": {"email": null, "contact": "https://sabimport.kz/#contact", "contactSrc": "em_sab", "related": "Related Toimart chain, “Suppliers → Import Food/nonfood”: rnimp@toimart.kz", "relatedEmail": "rnimp@toimart.kz", "relatedSrc": "em_toimart"}, "key": [{"name": "Dastan Moldakhanov", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, 2026", "src": "kc_sab"}]}, {"id": "coke", "name": "Coca-Cola Almaty Bottlers (JV) TOO", "bin": "010140000669", "category": "beverages", "role": "Bottler (Coca-Cola system)", "city": "Almaty", "address": "ul. Gogol, 203/73, Almaly district, Almaty", "addrSrc": "st_coke", "approx": true, "pinNote": "Approximate — Nominatim returned Gogol street, not 203/73.", "turn": null, "tax": {"kzt": 61600000000.0, "src": "kap"}, "brands": "Coca-Cola, Sprite, Fanta, BonAqua, Fuse Tea and Piko juice drinks (Kapital.kz).", "brandSrc": "kap", "website": "https://www.coca-cola.com/kz/ru", "webSrc": "w_coke", "fit": "conflict", "fitNote": "Third-largest trade-sector taxpayer; Piko is a direct juice competitor. Context for the aisle, not a partner.", "lat": 43.2576813, "lon": 76.9125905, "contact": {"email": "hotline@cci.com.kz", "kind": "Published contact (consumer hotline)", "src": "em_coke"}, "key": [{"name": "Veli Dinchel", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, Dec 2026", "src": "kc_coke"}]}, {"id": "rg", "name": "RG Brands (AO) / RG Brands Kazakhstan TOO", "bin": "010340003839 / 060440002605", "category": "beverages", "role": "Juice, tea, water & milk producer", "city": "Almaty", "address": "pr. Raiymbek, 212B, Almaty, 050034", "addrSrc": "kase", "approx": true, "pinNote": "Approximate — Nominatim returned Raiymbek avenue, not 212B.", "turn": {"kzt": 196000000000.0, "year": 2024, "basis": "Forbes Kazakhstan, group revenue (up 2.5% on 2023)", "src": "f903", "src2": "frank", "note": "Subsidiary RG Brands Kazakhstan TOO, unaudited KASE filing: revenue 84.9 bn KZT for 9M 2026 vs 143.7 bn KZT for 9M 2025, with a 13.2 bn KZT loss for 9M 2026.", "noteSrc": "kase"}, "tax": {"kzt": 17375000000.0, "src": "st_rg", "note": "operating company RG Brands Kazakhstan TOO"}, "brands": "DaDa, Gracio and Nektar Solnechny juices; Piala Ice Tea and Ava lemonade (PepsiCo / Lipton licence); A’su water; Moe milk; Piala tea (Forbes).", "brandSrc": "f903", "website": "https://rgbrands.com/", "webSrc": "w_rg", "fit": "conflict", "fitNote": "Largest local juice maker. Direct competitor; mapped as aisle context. Its 2026 revenue drop is a market signal worth checking.", "lat": 43.2342009, "lon": 76.7998841, "contact": {"email": "info@brands.kz", "kind": "General", "src": "em_rg"}, "key": [{"name": "Ruslan Bayazerov", "title": "Commercial director", "asof": "Company management page (search index dated May 2026)", "src": "kc_rg"}]}, {"id": "galanz", "name": "Galanz Bottlers (AO)", "bin": "060740001737", "category": "beverages", "role": "Soft-drink & tea producer", "city": "Baiserke (Almaty region)", "address": "Almaty region, Iliysky district, Baiserke village, ul. Sultan Beibarys, 27", "addrSrc": "sd_galanz", "approx": true, "pinNote": "Approximate — Nominatim has the village (Baiserke) only.", "turn": {"kzt": 64550000000.0, "year": 2024, "basis": "Forbes Kazakhstan (up 12% on 2023)", "src": "fgal", "src2": "frank"}, "tax": {"kzt": 10300000000.0, "src": "sd_galanz"}, "brands": "Maxi tea, Garden, Happy, Daily Fresh, Lime Time, Pervokvas and Sevens water (Forbes).", "brandSrc": "fgal", "website": "https://galanz.kz/", "webSrc": "w_galanz", "fit": "conflict", "fitNote": "Local soft-drink and juice-drink producer; competitor for shelf space, not a partner.", "lat": 43.480175, "lon": 77.04187, "contact": {"email": "info@galanz.kz", "kind": "General", "src": "em_galanz"}, "key": [{"name": "Irina Bychenkova", "title": "First head (general director)", "asof": "Forbes Kazakhstan ranking, Dec 2026", "src": "kc_galanz"}]}, {"id": "mark", "name": "Mark Trade DC TOO", "bin": "170640001042", "category": "beverages", "role": "Juice importer / distributor (Grante, Telli)", "city": "Almaty", "address": "Working address: ul. Chernomorskaya, 12B, office 1, Almaty. Registered: Boraldai, ul. Akzholtai, 10a.", "addrSrc": "w_mark", "approx": true, "pinNote": "Approximate — Nominatim returned Chernomorskaya street, not 12B.", "turn": null, "tax": {"kzt": 24600000.0, "src": "st_mark"}, "brands": "Official distributor of Grante not-from-concentrate and tropical juices (made in Vietnam) and Telli nectars; also cold-pressed oils. Works with 300+ outlets in Almaty, Astana, Karaganda, Shymkent and other cities.", "brandSrc": "w_mark", "website": "https://ecofoods.kz", "webSrc": "w_marksc", "fit": "medium", "fitNote": "Small but real juice and tropical-fruit importer with chain contracts; a niche partner for premium lines, not national.", "lat": 43.283631, "lon": 76.9348346, "contact": {"email": "mark.trade.dc@gmail.com", "kind": "Company contact", "src": "em_mark", "phone": "+7 (727) 327-45-95"}, "key": [{"name": "Viktor Kalashnikov", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, Nov 2026", "src": "kc_mark"}]}, {"id": "sis", "name": "SIS Natural Kazakhstan TOO", "bin": "100240014285", "category": "beverages", "role": "Exclusive juice-brand distributor (YAN, SIS)", "city": "Almaty", "address": "pr. Raiymbek, 208a, Almaly district, Almaty", "addrSrc": "st_sis", "approx": true, "pinNote": "Approximate — Nominatim returned Raiymbek avenue, not 208a.", "turn": null, "tax": {"kzt": 88800000.0, "src": "st_sis"}, "brands": "Exclusive distributor of YAN premium juices and nectars, SIS economy juices, SIYA and Fruiting drinks, plus Perches and Aidigo spices (since 2010).", "brandSrc": "w_sis", "website": "http://www.yan.kz/", "webSrc": "w_sis", "fit": "conflict", "fitNote": "Exclusive agent for competing juice brands; unlikely to take on Malee juices.", "lat": 43.2333946, "lon": 76.7975175, "contact": {"email": null, "contact": "http://www.yan.kz/ru/category/contacts", "contactSrc": "em_sis"}, "key": [{"name": "Georgiy Nadirashvili", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, Oct 2026", "src": "kc_sis"}]}, {"id": "kazthai", "name": "KazThai TOO", "bin": "130540022887", "category": "asian", "role": "Thai food supplier", "city": "Almaty", "address": "ul. Nemirovich-Danchenko, 18 (2nd floor), Alatau district, Almaty", "addrSrc": "w_kt2", "approx": false, "pinNote": "Geocoded to 18 Nemirovich-Danchenko street.", "turn": null, "tax": null, "brands": "Thai canned fruit, canned corn, coconut milk, instant noodles, sauces and steamed rice. Profile says listed at Ramstore, Inter Food, Esentai Gourmet, Dastarkhan, AlmaStore, Galmart and others (undated).", "brandSrc": "w_kt", "website": "http://kazthai.kz", "webSrc": "w_kt3", "fit": "high", "fitNote": "Closest category match (Thai canned fruit and coconut milk), but activity is unverified: no tax data after 2021 and the supplier profile is undated. Check it is still trading.", "lat": 43.2619821, "lon": 76.8680132, "contact": {"email": null, "contact": "https://urbanplaces.su/kz_almaty/almaty/card-196894-kazthai", "contactSrc": "em_kt"}, "key": [{"name": "Elena Yurchenko", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, Nov 2026", "src": "kc_kt"}], "webNote": "Listed as the site on a directory (Spravbiz). It did not load in our checks on 10 Dec 2026 (no response / 503)."}, {"id": "tkns", "name": "Technokominvest TOO", "bin": "120240000655", "category": "asian", "role": "Importer of Japanese FMCG brands", "city": "Astana", "address": "ul. Charles de Gaulle, 1A, 2nd floor, Almaty district, Astana", "addrSrc": "w_tkns", "approx": true, "pinNote": "Approximate — Nominatim matched building 1 on Charles de Gaulle street, not 1A.", "turn": null, "tax": {"kzt": 139000000.0, "src": "st_tkns"}, "brands": "Official importer of Nissin, Kai and Marukome (Japan); FMCG distributor in food and non-food since 2012; open to Central Asian retailers and distributors.", "brandSrc": "w_tkns", "website": "https://tkns.kz/en/", "webSrc": "w_tkns", "fit": "low", "fitNote": "Shows the Asian-brand import model and supplies key distributors and chains, but today is Japanese-only and very small.", "lat": 51.1419968, "lon": 71.4478491, "contact": {"email": "info@tkns.kz", "kind": "General", "src": "em_tkns", "phone": "+7 (771) 525 57 28"}, "key": [{"name": "Bakytgul Sarsenbayeva", "title": "Registered director of the legal entity", "asof": "SafeDeal registry page, Oct 2026", "src": "kc_tkns"}]}];
+    const a = (id, text) => { const s = SOURCES[id]; return `<a href="${s[1]}" target="_blank" rel="noopener" title="${s[0].replaceAll('"','&quot;')}">${text}</a>`; };
+    const pinUrl = (c) => `https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lon}#map=16/${c.lat}/${c.lon}`;
+    const fmtKzt = (n) => n >= 1e9 ? (n/1e9).toFixed(n >= 1e11 ? 1 : 2) + " bn KZT" : n >= 1e6 ? (n/1e6).toFixed(0) + " m KZT" : Math.round(n).toLocaleString("en-GB") + " KZT";
+    const fmtUsd = (n) => { const u = n / USD_RATE; return u >= 1e9 ? (u/1e9).toFixed(2) + " bn USD" : (u/1e6).toFixed(0) + " m USD"; };
+    const turnVal = (c) => c.turn ? c.turn.kzt : -1;
+    const taxVal = (c) => c.tax ? c.tax.kzt : -1;
+
+    let activeCat = "all", query = "", sortKey = "turn", sortDir = -1, map, markers = {};
+
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        if (![c.name, c.city, c.address, c.brands, c.bin, CATS[c.category].label].join(" ").toLowerCase().includes(q)) return false;
+      }
+      return true;
+    }
+
+    function turnHtml(c) {
+      if (!c.turn) return `<span class="dash">—</span><div class="note">No public turnover found</div>`;
+      const t = c.turn;
+      return `<strong>${fmtKzt(t.kzt)}</strong><div class="note">${fmtUsd(t.kzt)} · ${t.year}</div><div class="note">${t.basis}<br>${a(t.src, "Source")} · ${a(t.src2, "ranking table")}</div>` +
+        (t.note ? `<div class="note">${t.note} ${a(t.noteSrc, "Source")}</div>` : "");
+    }
+    function taxHtml(c) {
+      if (!c.tax) return `<span class="dash">—</span><div class="note">No tax data after 2021</div>`;
+      return `<strong>${fmtKzt(c.tax.kzt)}</strong><div class="note">${c.tax.note ? c.tax.note + "<br>" : ""}${a(c.tax.src, "Source")}</div>`;
+    }
+
+    function emailHtml(c, compact) {
+      const k = c.contact || {};
+      if (k.email) {
+        let h = `<div class="em"><a class="mailto" href="mailto:${k.email}">${k.email}</a><span class="kind">${k.kind} · ${a(k.src, "Source")}</span>`;
+        if (k.alt) h += `<span class="kind">${k.alt} · ${a(k.altSrc, "Source")}</span>`;
+        return h + `</div>`;
+      }
+      let h = `<div class="em"><span class="dash">—</span> <span class="kind" style="display:inline">No email published · <a href="${k.contact}" target="_blank" rel="noopener">Contact page</a> (${a(k.contactSrc, "source")})</span>`;
+      if (k.related) h += `<span class="kind">${k.related.replace(k.relatedEmail, `<a class="mailto" href="mailto:${k.relatedEmail}">${k.relatedEmail}</a>`)} · ${a(k.relatedSrc, "Source")}</span>`;
+      return h + `</div>`;
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const label = ids.length > 1 ? `<b>${c.name.replace(/ TOO| \(AO\)/g, "")}:</b> ` : "<b>Email:</b> ";
+        const pre = ids.length > 1 ? `<b>${c.name.replace(/ TOO| \(AO\)/g, "")}</b>` : "";
+        const web = `<div class="web"><b>Website:</b> ${webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'')}</div>`;
+        const key = `<div class="kc"><b>Key contact:</b> ${keyHtml(c)}</div>`;
+        return `<div>${pre ? pre : ""}${web}<div><b>Email:</b> ${emailHtml(c, true).replace('<div class="em">','').replace(/<\/div>$/,'')}</div>${key}</div>`;
+      }).join("");
+    }
+
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return `<span class="dash">—</span>`;
+      let h = `<div class="web"><a href="${c.website}" target="_blank" rel="noopener">${host(c.website)}</a>`;
+      if (c.webSrc) h += ` <span class="kind" style="font-size:11.5px;color:var(--muted)">(${a(c.webSrc, "source")})</span>`;
+      if (c.webNote) h += `<span class="d" style="display:block;font-size:11.5px;color:var(--muted)">${c.webNote}</span>`;
+      return h + `</div>`;
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return `<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">No named contact found</span></div>`;
+      return ks.map(k => {
+        let h = `<div class="kc"><strong>${k.name}</strong><span class="t">${k.title}</span>`;
+        if (k.email) h += `<span class="d"><a class="mailto" href="mailto:${k.email}">${k.email}</a></span>`;
+        if (k.phone) h += `<span class="d">${k.phone}</span>`;
+        if (k.linkedin) h += `<span class="d"><a href="${k.linkedin}" target="_blank" rel="noopener">LinkedIn</a></span>`;
+        h += `<span class="d">${k.asof} · ${a(k.src, "Source")}${k.src2 ? " · " + a(k.src2, "Source 2") : ""}</span>`;
+        return h + `</div>`;
+      }).join("");
+    }
+    function srcLine(c) {
+      const parts = [
+        `<b>Turnover:</b> ${c.turn ? a(c.turn.src, "Forbes") : "—"}`,
+        `<b>Tax:</b> ${c.tax ? a(c.tax.src, "link") : "—"}`,
+        `<b>Brands:</b> ${a(c.brandSrc, "link")}`,
+        `<b>Address:</b> ${a(c.addrSrc, "link")}`,
+        `<b>Pin:</b> <a href="${pinUrl(c)}" target="_blank" rel="noopener">OSM</a>`,
+        `<b>Email:</b> ${c.contact.email ? a(c.contact.src, "link") : a(c.contact.contactSrc, "contact page")}`,
+        `<b>Key contact:</b> ${(c.key||[]).map(k => a(k.src, "link")).join(", ") || "—"}`,
+        `<b>Site:</b> ${c.website ? `<a href="${c.website}" target="_blank" rel="noopener">${c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a>` : "—"}`
+      ];
+      return `<div class="srcline">${parts.join(" · ")}</div>`;
+    }
+
+    function renderKpis() {
+      const withTurn = COMPANIES.filter(c => c.turn);
+      const top = [...withTurn].sort((x,y)=>y.turn.kzt-x.turn.kzt)[0];
+      const dist = COMPANIES.filter(c => c.category === "general").filter(c => c.turn).sort((x,y)=>y.turn.kzt-x.turn.kzt)[0];
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      document.getElementById("kpis-row").innerHTML = `
+        <div class="kpi"><div class="lbl">Companies mapped</div><div class="val">${COMPANIES.length}</div><div class="sub">${withTurn.length} with a published turnover · ${COMPANIES.length - withTurn.length} show a dash</div></div>
+        <div class="kpi"><div class="lbl">Largest by turnover</div><div class="val">${(top.turn.kzt/1e9).toFixed(1)} bn</div><div class="sub">Magnum Cash&amp;Carry, KZT, ${top.turn.year} (Forbes) · ${a("f847","source")}</div></div>
+        <div class="kpi"><div class="lbl">Largest food distributor</div><div class="val">${(dist.turn.kzt/1e9).toFixed(1)} bn</div><div class="sub">Prima Distribution, KZT, ${dist.turn.year} (Forbes est.) · ${a("f894","source")}</div></div>
+        <div class="kpi"><div class="lbl">Thai / Asian specialists</div><div class="val">2</div><div class="sub">KazThai (Thai, unverified activity) and Technokominvest (Japanese) · ${cities} cities</div></div>`;
+    }
+
+    function filterButtons(el) {
+      const cats = [["all","All"],["general","General food"],["beverages","Beverages"],["asian","Asian / ethnic"],["retail","Retail chains"]];
+      el.innerHTML = cats.map(([id,label]) => `<button data-cat="${id}" class="${id===activeCat?"on":""}">${label}</button>`).join("") +
+        `<input type="search" placeholder="Search name, city, BIN…" value="${query.replaceAll('"','&quot;')}" />`;
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      const inp = el.querySelector("input");
+      inp.addEventListener("input", () => { query = inp.value.trim(); refresh(); });
+    }
+
+    function popupHtml(c) {
+      const approx = c.approx ? ` <span class="badge approx">Approximate</span>` : "";
+      return `<strong>${c.name}</strong><br>
+        <span class="cat ${c.category}">${CATS[c.category].label}</span> · ${c.role}<br>
+        ${c.address} (${a(c.addrSrc,"source")})${approx}<br>
+        <strong>${c.turn ? fmtKzt(c.turn.kzt) + " (" + c.turn.year + ")" : "Turnover: —"}</strong>${c.turn ? " · " + a(c.turn.src,"source") : ""}<br>
+        ${c.tax ? "Tax paid 2025: " + fmtKzt(c.tax.kzt) + " · " + a(c.tax.src,"source") + "<br>" : ""}
+        <span class="badge ${c.fit}">${FIT[c.fit]}</span> ${c.fitNote}<br>
+        Website: ${webHtml(c)}
+        Email: ${emailHtml(c)}
+        Key contact: ${keyHtml(c)}
+        <a href="${pinUrl(c)}" target="_blank" rel="noopener">Pin on OpenStreetMap</a>${c.website ? ` · <a href="${c.website}" target="_blank" rel="noopener">Website</a>` : ""}`;
+    }
+
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView([48.0, 68.0], 4.6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) =>
+        `<span><i class="dot" style="background:${v.color}"></i>${v.label}</span>`).join("") +
+        `<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>Approximate pin</span>`;
+      COMPANIES.forEach(c => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div style="width:16px;height:16px;border-radius:50%;background:${CATS[c.category].color};border:2px solid ${c.approx?"#f3d27a":"#07080c"};box-shadow:0 0 0 1px ${CATS[c.category].color}"></div>`,
+          iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8]
+        });
+        const m = L.marker([c.lat, c.lon], { icon, title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map); markers[c.id] = m;
+      });
+    }
+
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id]; if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((x,y) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[x.category].label : x[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[y.category].label : y[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[x.fit]; bv = FIT_RANK[y.fit]; }
+        else if (sortKey === "turn") { av = turnVal(x); bv = turnVal(y); if (av === bv) { av = taxVal(x); bv = taxVal(y); } }
+        else if (sortKey === "tax") { av = taxVal(x); bv = taxVal(y); }
+        return (av - bv) * sortDir;
+      });
+      document.querySelector("#dir tbody").innerHTML = rows.map(c => {
+        const approx = c.approx ? ` <span class="badge approx">Approx. pin</span>` : "";
+        return `<tr>
+          <td><strong>${c.name}</strong><div class="note">BIN ${c.bin} · ${c.role}<br>${c.address} (${a(c.addrSrc,"source")})${approx}</div>
+            <div class="note" style="margin-top:6px">${c.brands} (${a(c.brandSrc,"source")})</div></td>
+          <td><span class="cat ${c.category}">${CATS[c.category].label}</span></td>
+          <td>${c.city}</td>
+          <td class="num">${turnHtml(c)}</td>
+          <td class="num">${taxHtml(c)}</td>
+          <td><span class="badge ${c.fit}">${FIT[c.fit]}</span><div class="note">${c.fitNote}</div><div class="note">Judgement, no external source</div></td>
+          <td class="webcell">${webHtml(c)}</td>
+          <td class="emcell">${emailHtml(c)}</td>
+          <td class="kccell">${keyHtml(c)}</td>
+          <td>${srcLine(c)}<div class="note">${c.pinNote}</div></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderSources() {
+      document.getElementById("source-list").innerHTML = Object.values(SOURCES).map(s =>
+        `<li>${s[0]} — <a href="${s[1]}" target="_blank" rel="noopener">${s[1]}</a></li>`).join("");
+    }
+
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers(); renderTable();
+    }
+
+    renderKpis();
+    filterButtons(document.getElementById("map-filters"));
+    filterButtons(document.getElementById("table-filters"));
+    initMap();
+    renderSources();
+    document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    refresh();
+  </script>
+
+<!-- IBO-START -->
+<script>window.IBO_TH = {"A public-source shortlist for discussion inside Malee, compiled on 9 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.": "รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 9 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี", "A shortlist for a first conversation, not an approved partner list. Fit ratings are my own judgement from the cited facts (there is no external source for a judgement). No company on this page has been approached.": "รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว ระดับความเหมาะสมเป็นการประเมินจากข้อเท็จจริงที่อ้างถึง (การประเมินไม่มีแหล่งภายนอก) ยังไม่ได้ติดต่อบริษัทใดในหน้านี้", "A true importer with its own supermarkets and regional distributor network; portfolio is alcohol-led, so check beverage focus.": "เป็นผู้นำเข้าจริง มีซูเปอร์มาร์เก็ตของตัวเองและเครือข่ายผู้จัดจำหน่ายระดับภูมิภาค แต่สินค้าเน้นแอลกอฮอล์ จึงควรตรวจว่าสนใจเครื่องดื่มมากแค่ไหน", "A working map of the companies most useful if Malee wants to put Thai juices, coconut water, canned fruit or dairy on Kazakh shelves — national FMCG distributors, beverage importers, an Asian-food importer, the main supermarket chains, and the local juice and soft-drink makers that set the aisle.": "แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย น้ำมะพร้าว ผลไม้กระป๋อง หรือผลิตภัณฑ์นม บนชั้นวางในคาซัคสถาน — ผู้จัดจำหน่ายสินค้าระดับประเทศ ผู้นำเข้าเครื่องดื่ม ผู้นำเข้าอาหารเอเชีย เครือซูเปอร์มาร์เก็ตหลัก และผู้ผลิตน้ำผลไม้และน้ำอัดลมในประเทศที่กำหนดตลาด", "Added 10 December 2026. Each company’s official website is shown in its own column, in map popups and on the shortlist cards. KazThai has no working site of its own: the directory Spravbiz lists kazthai.kz, which did not load when checked. The key contact is one named person per company (two for Anvar), chosen in this order: a purchasing, category or commercial lead if one is published, otherwise the director or first head named in the company registry or a Forbes Kazakhstan ranking. Registry directors are legal representatives and may not handle purchasing. Each contact shows the date or year of its source, because people change jobs. No personal email or phone is shown for these contacts unless the company publishes it, as Anvar does for its category managers on its supplier page.": "เพิ่มเมื่อ 10 ธันวาคม 2026 แสดงเว็บไซต์ทางการของแต่ละบริษัทในคอลัมน์ของตัวเอง ในป๊อปอัปแผนที่ และบนการ์ดรายชื่อแนะนำ KazThai ไม่มีเว็บของตัวเองที่ใช้งานได้ ทำเนียบ Spravbiz ระบุ kazthai.kz ซึ่งโหลดไม่ได้เมื่อตรวจสอบ ผู้ติดต่อหลักคือบุคคลหนึ่งคนต่อบริษัท (Anvar มีสองคน) เลือกตามลำดับนี้: ผู้ดูแลการจัดซื้อ หมวดสินค้า หรือการค้า หากมีการเปิดเผย ไม่เช่นนั้นใช้กรรมการหรือผู้บริหารสูงสุดที่ระบุในทะเบียนบริษัทหรืออันดับของ Forbes Kazakhstan กรรมการในทะเบียนเป็นตัวแทนทางกฎหมาย อาจไม่ได้ดูแลการจัดซื้อ ผู้ติดต่อแต่ละคนแสดงวันที่หรือปีของแหล่งที่มา เพราะคนเปลี่ยนงานได้ ไม่แสดงอีเมลหรือโทรศัพท์ส่วนตัวของผู้ติดต่อ เว้นแต่บริษัทเปิดเผยเอง เช่น Anvar เปิดเผยของผู้จัดการหมวดสินค้าในหน้าซัพพลายเออร์", "Added 9 December 2026 from each company’s own website or contact page where possible, with the source linked next to every address. No address was guessed or constructed. A dash means no email is published; the company’s contact page is linked instead. Emails of named individuals are left out: Anvar’s supplier page lists category managers by name, and SIS Natural’s contact page gives a named person’s mailbox. SAB Import publishes phones only; the Toimart chain it sells through lists a supplier-import address, shown as a related contact.": "เพิ่มเมื่อ 9 ธันวาคม 2026 จากเว็บไซต์หรือหน้าติดต่อของแต่ละบริษัทเท่าที่ทำได้ พร้อมลิงก์แหล่งที่มาข้างทุกอีเมล ไม่มีการเดาหรือสร้างอีเมลขึ้นเอง ขีดหมายถึงไม่มีการเปิดเผยอีเมล จึงลิงก์หน้าติดต่อของบริษัทแทน ไม่ใส่ อีเมลของบุคคล: หน้าซัพพลายเออร์ของ Anvar ระบุชื่อผู้จัดการหมวดสินค้า และหน้าติดต่อของ SIS Natural ให้อีเมลของบุคคลที่ระบุชื่อ SAB Import เปิดเผยเฉพาะเบอร์โทร ส่วนเครือ Toimart ที่ขายผ่าน มีอีเมลติดต่อซัพพลายเออร์นำเข้า ซึ่งแสดงเป็นผู้ติดต่อที่เกี่ยวข้อง", "Address:": "ที่อยู่:", "All": "ทั้งหมด", "Almaty FMCG importer with its own Toimart and Sabyrzhan supermarkets and 10 independent regional distributors; 0.87 bn KZT of tax paid in 2025. Alcohol-led portfolio, so confirm how much it wants in juices.": "ผู้นำเข้าสินค้าอุปโภคบริโภคในอัลมาตี มีซูเปอร์มาร์เก็ต Toimart และ Sabyrzhan ของตัวเอง และผู้จัดจำหน่ายระดับภูมิภาคอิสระ 10 ราย จ่ายภาษี 0.87 พันล้านเทงเจในปี 2025 สินค้าเน้นแอลกอฮอล์ จึงควรยืนยันว่าสนใจน้ำผลไม้มากแค่ไหน", "Almaty supplier of Thai canned fruit, canned corn, coconut milk, noodles and sauces, with a customer list of Almaty chains. The closest category match, but no tax data after 2021 and an undated profile — confirm it is still trading before any contact.": "ผู้จัดหาผลไม้กระป๋องไทย ข้าวโพดกระป๋อง กะทิ บะหมี่ และซอส ในอัลมาตี มีรายชื่อลูกค้าเป็นเครือข่ายในอัลมาตี ตรงหมวดที่สุด แต่ไม่มีข้อมูลภาษีหลังปี 2021 และโปรไฟล์ไม่ระบุวันที่ — ควรยืนยันว่ายังดำเนินกิจการก่อนติดต่อ", "Approx. pin": "หมุดโดยประมาณ", "Approximate": "โดยประมาณ", "Approximate pin": "หมุดโดยประมาณ", "Approximate — Nominatim has no building 1/10; pin is the centre of Auezov district, Almaty.": "โดยประมาณ — Nominatim ไม่มีอาคาร 1/10 หมุดอยู่กลางเขตอาอูเอซอฟ อัลมาตี", "Approximate — Nominatim has the district only; pin is the Al-Farabi district centre, Shymkent.": "โดยประมาณ — Nominatim มีเฉพาะเขต หมุดอยู่กลางเขตอัลฟาราบี ชิมเคนต์", "Approximate — Nominatim has the village (Baiserke) only.": "โดยประมาณ — Nominatim มีเฉพาะหมู่บ้าน (ไบเซอร์เค)", "Approximate — Nominatim matched a Rozybakiyev street building numbered 125/4; the registered number is 4.": "โดยประมาณ — Nominatim จับคู่อาคารเลขที่ 125/4 บนถนน Rozybakiyev แต่เลขที่จดทะเบียนคือ 4", "Approximate — Nominatim matched building 1 on Charles de Gaulle street, not 1A.": "โดยประมาณ — Nominatim จับคู่อาคารเลขที่ 1 บนถนน Charles de Gaulle ไม่ใช่ 1A", "Approximate — Nominatim returned Chernomorskaya street, not 12B.": "โดยประมาณ — Nominatim ให้ถนน Chernomorskaya ไม่ใช่เลขที่ 12B", "Approximate — Nominatim returned Eset Batyr street, not building 107/2.": "โดยประมาณ — Nominatim ให้ถนน Eset Batyr ไม่ใช่อาคาร 107/2", "Approximate — Nominatim returned Gogol street, not 203/73.": "โดยประมาณ — Nominatim ให้ถนน Gogol ไม่ใช่เลขที่ 203/73", "Approximate — Nominatim returned Raiymbek avenue, not 208a.": "โดยประมาณ — Nominatim ให้ถนน Raiymbek ไม่ใช่เลขที่ 208a", "Approximate — Nominatim returned Raiymbek avenue, not 212B.": "โดยประมาณ — Nominatim ให้ถนน Raiymbek ไม่ใช่เลขที่ 212B", "Approximate — Nominatim returned the street (Katayev), not building 189.": "โดยประมาณ — Nominatim ให้ถนน (Katayev) ไม่ใช่อาคาร 189", "Asian / ethnic": "เอเชีย / ชาติพันธุ์", "Best general route: largest food distributor on public rankings, national reach in chains and traditional trade.": "ช่องทางทั่วไปที่ดีที่สุด: ผู้จัดจำหน่ายอาหารรายใหญ่ที่สุดในอันดับสาธารณะ เข้าถึงทั่วประเทศทั้งเครือข่ายและร้านค้าดั้งเดิม", "Best-fit partners": "พาร์ทเนอร์ที่เหมาะที่สุด", "Best-fit partners for Malee": "พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี", "Beverages": "เครื่องดื่ม", "Brands:": "แบรนด์:", "Category": "ประเภท", "Category conflict": "ชนหมวดสินค้า", "Category manager, non-alcoholic beverages (commercial department)": "ผู้จัดการหมวดเครื่องดื่มไม่มีแอลกอฮอล์ (ฝ่ายการค้า)", "City": "เมือง", "Click a column header to sort. USD is converted at the National Bank of Kazakhstan 2024 average of 469.44 KZT per USD (": "กดหัวคอลัมน์เพื่อเรียงลำดับ ดอลลาร์สหรัฐแปลงด้วยอัตราเฉลี่ยปี 2024 ของธนาคารชาติคาซัคสถานที่ 469.44 เทงเจต่อดอลลาร์ (", "Closest category match (Thai canned fruit and coconut milk), but activity is unverified: no tax data after 2021 and the supplier profile is undated. Check it is still trading.": "ตรงหมวดที่สุด (ผลไม้กระป๋องไทยและกะทิ) แต่ยังไม่ยืนยันการดำเนินกิจการ: ไม่มีข้อมูลภาษีหลังปี 2021 และโปรไฟล์ซัพพลายเออร์ไม่ระบุวันที่ ควรตรวจว่ายังดำเนินกิจการอยู่", "Coca-Cola Almaty Bottlers (Piko), RG Brands (DaDa, Gracio, Nektar Solnechny), Galanz Bottlers and the YAN / SIS distributor SIS Natural are mapped because they define the juice and soft-drink aisle, but they are competitors or tied to competing brands. A Thai exporter, SCG International (Siam Signature), is also looking for Central Asian importers for its Thai Coco coconut water, so a rival Thai route to the same distributors is open (": "ปักหมุด Coca-Cola Almaty Bottlers (Piko), RG Brands (DaDa, Gracio, Nektar Solnechny), Galanz Bottlers และ SIS Natural ผู้จัดจำหน่าย YAN / SIS เพราะเป็นผู้กำหนดชั้นน้ำผลไม้และน้ำอัดลม แต่เป็นคู่แข่งหรือผูกกับแบรนด์คู่แข่ง ผู้ส่งออกไทย SCG International (Siam Signature) ก็กำลังมองหาผู้นำเข้าในเอเชียกลางสำหรับน้ำมะพร้าว Thai Coco จึงมีช่องทางไทยคู่แข่งไปยังผู้จัดจำหน่ายกลุ่มเดียวกัน (", "Coca-Cola, Sprite, Fanta, BonAqua, Fuse Tea and Piko juice drinks (Kapital.kz). (": "Coca-Cola, Sprite, Fanta, BonAqua, Fuse Tea และเครื่องดื่มน้ำผลไม้ Piko (Kapital.kz) (", "Commercial director": "ผู้อำนวยการฝ่ายการค้า", "Companies mapped": "บริษัทบนแผนที่", "Company": "บริษัท", "Company contact ·": "ติดต่อบริษัท ·", "Company management page (search index dated May 2026) ·": "หน้าผู้บริหารของบริษัท (ดัชนีค้นหาลงวันที่ พ.ค. 2026) ·", "Company supplier page, undated (checked 10 Dec 2026) ·": "หน้าซัพพลายเออร์ของบริษัท ไม่ระบุวันที่ (ตรวจเมื่อ 10 ธ.ค. 2026) ·", "Compiled 9 December 2026 (Asia/Bangkok). Every row, figure, address, brand list and map pin carries a clickable source link, and the full list is under": "รวบรวมเมื่อ 9 ธันวาคม 2026 (เวลาไทย) ทุกแถว ตัวเลข ที่อยู่ รายชื่อแบรนด์ และหมุดแผนที่ มีลิงก์แหล่งที่มาให้กด และรายการทั้งหมดอยู่ที่", "Confectionery and snack specialist, tied to one supplier group; shown for scale (8th-largest trade taxpayer), not a juice route.": "ผู้เชี่ยวชาญขนมหวานและขนมขบเคี้ยว ผูกกับกลุ่มซัพพลายเออร์เดียว แสดงเพื่อให้เห็นขนาด (ผู้เสียภาษีภาคการค้ารายใหญ่อันดับ 8) ไม่ใช่ช่องทางน้ำผลไม้", "Contact emails.": "อีเมลติดต่อ", "Contact page": "หน้าติดต่อ", "Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 9 December 2026, and every pin links to OpenStreetMap. Pins marked approximate are at street, village or district level. Magnum’s registered address “mkr. Astana 1/10” is in Almaty and is not found by the geocoder, so its pin is the centre of Auezov district.": "พิกัดมาจากตัวค้นหาพิกัด OpenStreetMap Nominatim เมื่อ 9 ธันวาคม 2026 และทุกหมุดลิงก์ไป OpenStreetMap หมุดที่ระบุว่าโดยประมาณอยู่ระดับถนน หมู่บ้าน หรือเขต ที่อยู่จดทะเบียนของ Magnum “mkr. Astana 1/10” อยู่ในอัลมาตีและตัวค้นหาไม่พบ หมุดจึงอยู่กลางเขตอาอูเอซอฟ", "DaDa, Gracio and Nektar Solnechny juices; Piala Ice Tea and Ava lemonade (PepsiCo / Lipton licence); A’su water; Moe milk; Piala tea (Forbes). (": "น้ำผลไม้ DaDa, Gracio และ Nektar Solnechny; ชาเย็น Piala และน้ำมะนาว Ava (ลิขสิทธิ์ PepsiCo / Lipton); น้ำดื่ม A’su; นม Moe; ชา Piala (Forbes) (", "Directory": "รายชื่อบริษัท", "Distributes 20,000+ SKUs (alcohol, food, household chemicals, baby food); offices in Shymkent, Taraz, Kyzylorda, Saryagash, Turkestan, Zhetysai. Also produces juices, soft drinks, confectionery, bakery and fruit/vegetable canning. (": "จัดจำหน่ายสินค้ากว่า 20,000 รายการ (แอลกอฮอล์ อาหาร สารเคมีในบ้าน อาหารเด็ก) มีสำนักงานในชิมเคนต์ ทารัซ คืยซึลออร์ดา ซาร์ยาगाช เตอร์กิสถาน เจตึไซ และผลิตน้ำผลไม้ น้ำอัดลม ขนมหวาน เบเกอรี และผักผลไม้กระป๋องด้วย (", "Email (business contact)": "อีเมล (ติดต่อธุรกิจ)", "Email:": "อีเมล:", "Every link used on this page. Each company row links its own turnover, tax, brand, address and map sources; the numbered list below is the full set.": "ลิงก์ทั้งหมดที่ใช้ในหน้านี้ แต่ละแถวบริษัทลิงก์แหล่งที่มาของยอดขาย ภาษี แบรนด์ ที่อยู่ และแผนที่ของตัวเอง รายการด้านล่างคือชุดเต็ม", "Exclusive agent for competing juice brands; unlikely to take on Malee juices.": "ตัวแทนแต่เพียงผู้เดียวของแบรนด์น้ำผลไม้คู่แข่ง ไม่น่าจะรับน้ำผลไม้มาลี", "Exclusive distributor of YAN premium juices and nectars, SIS economy juices, SIYA and Fruiting drinks, plus Perches and Aidigo spices (since 2010). (": "ผู้จัดจำหน่ายแต่เพียงผู้เดียวของน้ำผลไม้และน้ำหวานพรีเมียม YAN น้ำผลไม้ราคาย่อมเยา SIS เครื่องดื่ม SIYA และ Fruiting รวมเครื่องเทศ Perches และ Aidigo (ตั้งแต่ปี 2010) (", "Fifteen companies. Kazakhstan has no open company-accounts registry like Romania’s, so only four of them have a published turnover figure (Forbes Kazakhstan, 2024 revenue). For every company the table also shows corporate taxes actually paid in 2025, which is the one public size indicator available for all but one of them.": "15 บริษัท คาซัคสถานไม่มีทะเบียนงบการเงินบริษัทแบบเปิดเหมือนโรมาเนีย จึงมีเพียง 4 รายที่เปิดเผยยอดขาย (Forbes Kazakhstan รายได้ปี 2024) ตารางยังแสดงภาษีนิติบุคคลที่จ่ายจริงในปี 2025 ของทุกบริษัท ซึ่งเป็นตัวชี้วัดขนาดสาธารณะที่มีให้เกือบทุกราย", "First head (general director)": "ผู้บริหารสูงสุด (ผู้อำนวยการทั่วไป)", "Food and household-chemical distribution: 34 cities, 38,000+ outlets, 55,000+ SKUs, logistics centre in Almaty and a hub in Vilnius (Forbes). (": "กระจายสินค้าอาหารและสารเคมีในบ้าน: 34 เมือง ร้านค้ากว่า 38,000 แห่ง สินค้ากว่า 55,000 รายการ ศูนย์โลจิสติกส์ในอัลมาตี และศูนย์ในวิลนีอุส (Forbes) (", "Food, household and cosmetics retail in 6 cities (Aktobe, Astana, Atyrau, Aktau, Uralsk, Kyzylorda); own bakery, ready meals and meat production. (": "ค้าปลีกอาหาร ของใช้ในบ้าน และเครื่องสำอางใน 6 เมือง (อักโตเบ อัสตานา อเตเรา อักเตา อูราลสค์ คืยซึลออร์ดา) มีเบเกอรี อาหารพร้อมทาน และการผลิตเนื้อของตัวเอง (", "Forbes Kazakhstan (up 12% on 2023)": "Forbes Kazakhstan (เพิ่ม 12% จากปี 2023)", "Forbes Kazakhstan estimate (Dec 2025 ranking)": "ค่าประมาณของ Forbes Kazakhstan (อันดับ ธ.ค. 2025)", "Forbes Kazakhstan estimate (Dec 2025 ranking, marked *)": "ค่าประมาณของ Forbes Kazakhstan (อันดับ ธ.ค. 2025 มีเครื่องหมาย *)", "Forbes Kazakhstan ranking, Dec 2025 ·": "อันดับ Forbes Kazakhstan, ธ.ค. 2025 ·", "Forbes Kazakhstan ranking, Dec 2026 ·": "อันดับ Forbes Kazakhstan, ธ.ค. 2026 ·", "Forbes Kazakhstan, group revenue (up 2.5% on 2023)": "Forbes Kazakhstan รายได้กลุ่ม (เพิ่ม 2.5% จากปี 2023)", "Forbes methodology": "วิธีจัดอันดับของ Forbes", "Formats Magnum 24/7, Super, Express and Daily; own labels «Всё в дом», Kunde, Pasteroni, Tompi and others (Forbes). (": "รูปแบบร้าน Magnum 24/7, Super, Express และ Daily; แบรนด์ของตัวเอง «Всё в дом», Kunde, Pasteroni, Tompi และอื่น ๆ (Forbes) (", "Gaps.": "ช่องว่างของข้อมูล", "General director": "ผู้อำนวยการทั่วไป", "General food": "อาหารทั่วไป", "General food / FMCG": "อาหารทั่วไป / สินค้าอุปโภคบริโภค", "General office ·": "สำนักงานทั่วไป ·", "General ·": "ทั่วไป ·", "Geocoded to 162/8 Lomov street.": "หาพิกัดที่เลขที่ 162/8 ถนน Lomov", "Geocoded to 18 Nemirovich-Danchenko street.": "หาพิกัดที่เลขที่ 18 ถนน Nemirovich-Danchenko", "Geocoded to 20 Zharokov street.": "หาพิกัดที่เลขที่ 20 ถนน Zharokov", "Geocoded to 34a Sarayshyk street (OpenStreetMap labels the building \"Sensata\").": "หาพิกัดที่เลขที่ 34a ถนน Sarayshyk (OpenStreetMap ระบุชื่ออาคารว่า \"Sensata\")", "Good importer": "ผู้นำเข้าที่น่าสนใจ", "Head of the Food department": "หัวหน้าฝ่ายอาหาร", "Head of the company (registry)": "หัวหน้าบริษัท (ทะเบียน)", "Head office ·": "สำนักงานใหญ่ ·", "Head office: ul. Katayev, 189, Almaty (": "สำนักงานใหญ่: ul. Katayev, 189, Almaty (", "High": "มาก", "High fit": "เหมาะมาก", "High fit · specialist (verify)": "เหมาะมาก · ผู้เชี่ยวชาญ (ต้องตรวจสอบ)", "How firms were chosen.": "เลือกบริษัทอย่างไร", "Imports FMCG: wine and spirits, soft drinks, food from Russia, Ukraine, Belarus, Turkey and the EU. Sells through Toimart and Sabyrzhan supermarkets, SAB Logistic and 10 independent regional distributors. (": "นำเข้าสินค้าอุปโภคบริโภค: ไวน์และสุรา น้ำอัดลม อาหาร จากรัสเซีย ยูเครน เบลารุส ตุรกี และสหภาพยุโรป ขายผ่านซูเปอร์มาร์เก็ต Toimart และ Sabyrzhan, SAB Logistic และผู้จัดจำหน่ายระดับภูมิภาคอิสระ 10 ราย (", "Judgement, no external source": "การประเมิน ไม่มีแหล่งภายนอก", "KazThai (Thai, unverified activity) and Technokominvest (Japanese) · 6 cities": "KazThai (ไทย ยังไม่ยืนยันการดำเนินกิจการ) และ Technokominvest (ญี่ปุ่น) · 6 เมือง", "Kazakhstan Food Importers & Distributors mock-up · compiled 9 December 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion.": "ตัวอย่างหน้าผู้นำเข้าและผู้จัดจำหน่ายอาหารในคาซัคสถาน · รวบรวม 9 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ไม่ใช่คำแนะนำด้านการค้า เครดิต หรือการร่วมธุรกิจ · ใช้คุยภายในมาลี กรุ๊ป", "Kazakhstan food importers & distributors": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในคาซัคสถาน", "Key contact": "ผู้ติดต่อหลัก", "Key contact:": "ผู้ติดต่อหลัก:", "Large national chain with many Almaty stores; useful modern-trade listing target alongside a distributor.": "เครือระดับประเทศขนาดใหญ่ มีหลายสาขาในอัลมาตี เป็นเป้าวางสินค้าในโมเดิร์นเทรดที่ใช้ควบคู่กับผู้จัดจำหน่ายได้", "Largest by turnover": "ใหญ่ที่สุดตามยอดขาย", "Largest food distributor": "ผู้จัดจำหน่ายอาหารรายใหญ่ที่สุด", "Largest local juice maker. Direct competitor; mapped as aisle context. Its 2026 revenue drop is a market signal worth checking.": "ผู้ผลิตน้ำผลไม้ในประเทศรายใหญ่ที่สุด เป็นคู่แข่งโดยตรง ปักหมุดเพื่อให้เห็นภาพชั้นวาง รายได้ที่ลดลงในปี 2026 เป็นสัญญาณตลาดที่ควรตรวจสอบ", "Largest modern-trade buyer. Listing target, not a distributor; the retailer is also a private-label competitor in juices and canned fruit.": "ผู้ซื้อรายใหญ่ที่สุดในโมเดิร์นเทรด เป็นเป้าวางสินค้า ไม่ใช่ผู้จัดจำหน่าย และเป็นคู่แข่งด้านสินค้าแบรนด์ร้านในน้ำผลไม้และผลไม้กระป๋อง", "Latest turnover": "ยอดขายล่าสุด", "Listed as the site on a directory (Spravbiz). It did not load in our checks on 10 Dec 2026 (no response / 503).": "ระบุเป็นเว็บไซต์ในทำเนียบ (Spravbiz) แต่โหลดไม่ได้เมื่อตรวจเมื่อ 10 ธ.ค. 2026 (ไม่ตอบกลับ / 503)", "Listing targets": "เป้าวางสินค้า", "Local soft-drink and juice-drink producer; competitor for shelf space, not a partner.": "ผู้ผลิตน้ำอัดลมและเครื่องดื่มน้ำผลไม้ในประเทศ เป็นคู่แข่งพื้นที่ชั้นวาง ไม่ใช่พาร์ทเนอร์", "Locations": "ที่ตั้ง", "Magnum (453.13 bn KZT, Forbes, 2024) is the largest retail chain; Skif Trade runs Small and SPAR in 14 cities. They are listing targets used alongside a distributor, not instead of one.": "Magnum (453.13 พันล้านเทงเจ, Forbes, 2024) เป็นเครือค้าปลีกใหญ่ที่สุด ส่วน Skif Trade ดำเนินร้าน Small และ SPAR ใน 14 เมือง เป็นเป้าวางสินค้าที่ใช้ควบคู่กับผู้จัดจำหน่าย ไม่ใช่แทนที่", "Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only": "มาลี กรุ๊ป (MALEE.BK) · ฝ่าย AI · ใช้ข้อมูลสาธารณะเท่านั้น", "Malee fit": "เหมาะกับมาลี", "Map": "แผนที่", "Map.": "แผนที่", "Markers are coloured by category. Click a pin for address, turnover and a Malee-fit note, each with its source link. Use the filters to show one category at a time.": "สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ยอดขาย และความเหมาะสมกับมาลี พร้อมลิงก์แหล่งที่มา ใช้ตัวกรองเพื่อดูทีละประเภท", "Maxi tea, Garden, Happy, Daily Fresh, Lime Time, Pervokvas and Sevens water (Forbes). (": "ชา Maxi, Garden, Happy, Daily Fresh, Lime Time, Pervokvas และน้ำดื่ม Sevens (Forbes) (", "Medium": "ปานกลาง", "Methodology": "วิธีทำ", "Methodology and caveats": "วิธีทำและข้อควรรู้", "Mock-up": "ตัวอย่าง", "Niche juice importer": "ผู้นำเข้าน้ำผลไม้เฉพาะกลุ่ม", "No Kazakh juice, coconut-water or canned-fruit importer with a published turnover was found, and no importer of fruit from Thailand other than KazThai. KazThai’s activity is unverified. Anvar and Skif Trade have only old Forbes figures (60.46 bn KZT and 35.74 bn KZT, years unclear or 2017) which are not used. Contact people, phone numbers and buyer emails are not published here. Link check on 9 December 2026: most links return 200. statsnet.co, kapital.kz and small.kz answer plain command-line requests with 403, and yan.kz with a 500, but all four loaded in the research fetch tool; kz.bizorg.su (the only source for KazThai\\u2019s product list) timed out in some checks. Open those in a browser if one does not load.": "ไม่พบผู้นำเข้าน้ำผลไม้ น้ำมะพร้าว หรือผลไม้กระป๋องในคาซัคสถานที่เปิดเผยยอดขาย และไม่พบผู้นำเข้าผลไม้จากไทยนอกจาก KazThai การดำเนินกิจการของ KazThai ยังไม่ยืนยัน Anvar และ Skif Trade มีเพียงตัวเลข Forbes เก่า (60.46 และ 35.74 พันล้านเทงเจ ไม่ชัดว่าปีใดหรือปี 2017) จึงไม่ใช้ ไม่เปิดเผยชื่อผู้ติดต่อ เบอร์โทร หรืออีเมลผู้ซื้อในหน้านี้ ตรวจลิงก์เมื่อ 9 ธันวาคม 2026: ลิงก์ส่วนใหญ่ตอบ 200 ส่วน statsnet.co, kapital.kz และ small.kz ตอบ 403 ต่อการเรียกจากบรรทัดคำสั่ง และ yan.kz ตอบ 500 แต่ทั้งสี่เปิดได้ในเครื่องมือดึงข้อมูลที่ใช้ค้นคว้า ส่วน kz.bizorg.su (แหล่งเดียวของรายการสินค้า KazThai) หมดเวลาในบางครั้ง หากลิงก์ใดไม่โหลด ให้เปิดในเบราว์เซอร์", "No email published ·": "ไม่เปิดเผยอีเมล ·", "No public turnover found": "ไม่พบยอดขายสาธารณะ", "No tax data after 2021": "ไม่มีข้อมูลภาษีหลังปี 2021", "Official distributor of Grante not-from-concentrate and tropical juices (made in Vietnam) and Telli nectars; also cold-pressed oils. Works with 300+ outlets in Almaty, Astana, Karaganda, Shymkent and other cities. (": "ผู้จัดจำหน่ายอย่างเป็นทางการของน้ำผลไม้ไม่คืนรูปและน้ำผลไม้เมืองร้อน Grante (ผลิตในเวียดนาม) และน้ำหวาน Telli รวมน้ำมันสกัดเย็น ทำงานกับร้านค้ากว่า 300 แห่งในอัลมาตี อัสตานา คารากันดา ชิมเคนต์ และเมืองอื่น (", "Official importer of Nissin, Kai and Marukome (Japan); FMCG distributor in food and non-food since 2012; open to Central Asian retailers and distributors. (": "ผู้นำเข้าอย่างเป็นทางการของ Nissin, Kai และ Marukome (ญี่ปุ่น) ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคทั้งอาหารและไม่ใช่อาหารตั้งแต่ปี 2012 เปิดรับผู้ค้าปลีกและผู้จัดจำหน่ายในเอเชียกลาง (", "Only four companies have a published figure: Magnum 453.13 bn, Prima 231.8 bn, RG Brands 196 bn and Galanz 64.55 bn KZT. These are Forbes Kazakhstan estimates in its December 2025 ranking, whose methodology ranks companies on 2024 revenue (": "มีเพียง 4 บริษัทที่เปิดเผยตัวเลข: Magnum 453.13 พันล้าน, Prima 231.8 พันล้าน, RG Brands 196 พันล้าน และ Galanz 64.55 พันล้านเทงเจ เป็นค่าประมาณของ Forbes Kazakhstan ในอันดับเดือนธันวาคม 2025 ซึ่งจัดอันดับตามรายได้ปี 2024 (", "Pin on OpenStreetMap": "หมุดบน OpenStreetMap", "Pin:": "หมุด:", "Premium positioning suits coconut water and imported fruit lines; only two cities.": "ตำแหน่งพรีเมียมเหมาะกับน้ำมะพร้าวและผลไม้ นำเข้า แต่มีเพียงสองเมือง", "Premium supermarket chain owned by Jeti Aspan; Astana and Almaty (Digital Business). (": "เครือซูเปอร์มาร์เก็ตพรีเมียมของ Jeti Aspan ในอัสตานาและอัลมาตี (Digital Business) (", "Published contact (consumer hotline) ·": "ช่องทางติดต่อที่เปิดเผย (สายด่วนผู้บริโภค) ·", "Regional strength": "แข็งในภูมิภาค", "Registered director of the legal entity": "กรรมการที่จดทะเบียนของนิติบุคคล", "Registry lists him as director (director change Aug 2024); Digital Business, 10 Sep 2026 ·": "ทะเบียนระบุว่าเป็นกรรมการ (เปลี่ยนกรรมการ ส.ค. 2024); Digital Business, 10 ก.ย. 2026 ·", "Related Toimart chain, “Suppliers → Import Food/nonfood”:": "เครือ Toimart ที่เกี่ยวข้อง “ซัพพลายเออร์ → อาหาร/สินค้าไม่ใช่อาหารนำเข้า”:", "Retail chains": "เครือค้าปลีก", "SafeDeal registry page, 2026 ·": "หน้าทะเบียน SafeDeal, 2026 ·", "SafeDeal registry page, Dec 2026 ·": "หน้าทะเบียน SafeDeal, ธ.ค. 2026 ·", "SafeDeal registry page, Nov 2026 ·": "หน้าทะเบียน SafeDeal, พ.ย. 2026 ·", "SafeDeal registry page, Oct 2026 ·": "หน้าทะเบียน SafeDeal, ต.ค. 2026 ·", "Search name, city, BIN…": "ค้นหาชื่อ เมือง เลข BIN…", "Secondary": "รอง", "Seller e-mail (customer care) ·": "อีเมลผู้ขาย (ดูแลลูกค้า) ·", "Shows the Asian-brand import model and supplies key distributors and chains, but today is Japanese-only and very small.": "แสดงรูปแบบการนำเข้าแบรนด์เอเชีย และส่งให้ผู้จัดจำหน่ายและเครือข่ายหลัก แต่ปัจจุบันมีเฉพาะสินค้าญี่ปุ่นและเล็กมาก", "Small Almaty importer of Grante tropical juices (made in Vietnam) with 300+ outlets, so the tropical-juice shelf path exists. Tiny scale; a niche route for premium lines.": "ผู้นำเข้าน้ำผลไม้เมืองร้อน Grante (ผลิตในเวียดนาม) รายเล็กในอัลมาตี มีร้านค้ากว่า 300 แห่ง จึงมีช่องทางชั้นวางน้ำผลไม้เมืองร้อน ขนาดเล็กมาก เป็นช่องทางเฉพาะกลุ่มสำหรับสินค้าระดับพรีเมียม", "Small but real juice and tropical-fruit importer with chain contracts; a niche partner for premium lines, not national.": "ผู้นำเข้าน้ำผลไม้และผลไม้เมืองร้อนรายเล็กแต่มีจริง มีสัญญากับเครือข่าย เป็นพาร์ทเนอร์เฉพาะกลุ่มสำหรับสินค้าระดับพรีเมียม ไม่ใช่ระดับประเทศ", "Small supermarkets and the SPAR franchise in Kazakhstan; 14 cities, own bakery, meat and ready meals (Digital Business; small.kz). Last Forbes revenue (35.74 bn KZT) is from 2017 and is not used. (": "ซูเปอร์มาร์เก็ต Small และแฟรนไชส์ SPAR ในคาซัคสถาน 14 เมือง มีเบเกอรี เนื้อ และอาหารพร้อมทานของตัวเอง (Digital Business; small.kz) รายได้ Forbes ล่าสุด (35.74 พันล้านเทงเจ) เป็นของปี 2017 จึงไม่ใช้ (", "Snapshot": "ภาพรวม", "Source": "แหล่งที่มา", "Source 2": "แหล่งที่มา 2", "Sources": "แหล่งที่มา", "Sources by field": "แหล่งที่มาแยกตามข้อมูล", "Southern Kazakhstan distributor since 1992 with 20,000+ SKUs and offices in Shymkent, Taraz, Kyzylorda and Turkestan; 2.9 bn KZT of tax paid in 2025. It also makes its own juices and canned fruit, so raise that conflict first.": "ผู้จัดจำหน่ายในภาคใต้ของคาซัคสถานตั้งแต่ปี 1992 มีสินค้ากว่า 20,000 รายการ และสำนักงานในชิมเคนต์ ทารัซ คืยซึลออร์ดา และเตอร์กิสถาน จ่ายภาษี 2.9 พันล้านเทงเจในปี 2025 ผลิตน้ำผลไม้และผลไม้กระป๋องของตัวเองด้วย จึงควรคุยเรื่องข้อขัดแย้งนี้ก่อน", "Statsnet publishes an “estimated annual revenue” for each company, but it is always exactly the tax figure divided by 0.0161. It is far above Forbes where both exist (for example RG Brands Kazakhstan about 1,077 bn KZT on Statsnet against 196 bn KZT at Forbes), and it would rank Anvar and Skif Trade above Magnum. So it is not shown as turnover. Taxes paid (the underlying observed figure) are shown instead, from Statsnet, SafeDeal or Finprom/Kapital, each linked in the row. Taxes include VAT, excise and payroll-type taxes, so they are a rough size signal only and are not comparable across business types.": "Statsnet เผยแพร่ “รายได้ต่อปีโดยประมาณ” ของแต่ละบริษัท แต่ตัวเลขนี้เท่ากับยอดภาษีหาร 0.0161 เสมอ และสูงกว่า Forbes มากเมื่อมีทั้งสองแหล่ง (เช่น RG Brands Kazakhstan ราว 1,077 พันล้านเทงเจบน Statsnet เทียบกับ 196 พันล้านเทงเจของ Forbes) และจะทำให้ Anvar และ Skif Trade อยู่อันดับเหนือ Magnum จึงไม่แสดงเป็นยอดขาย แต่แสดงภาษีที่จ่าย (ตัวเลขที่สังเกตได้จริง) จาก Statsnet, SafeDeal หรือ Finprom/Kapital โดยลิงก์ในแต่ละแถว ภาษีรวม VAT ภาษีสรรพสามิต และภาษีแบบเงินเดือน จึงเป็นเพียงสัญญาณขนาดคร่าว ๆ และเทียบข้ามประเภทธุรกิจไม่ได้", "Strong in southern Kazakhstan, but makes its own juices and canned fruit — a partial conflict to discuss up front.": "แข็งในภาคใต้ของคาซัคสถาน แต่ผลิตน้ำผลไม้และผลไม้กระป๋องของตัวเอง — มีข้อขัดแย้งบางส่วนที่ควรคุยกันตั้งแต่แรก", "Subsidiary RG Brands Kazakhstan TOO, unaudited KASE filing: revenue 84.9 bn KZT for 9M 2026 vs 143.7 bn KZT for 9M 2025, with a 13.2 bn KZT loss for 9M 2026.": "บริษัทย่อย RG Brands Kazakhstan TOO งบที่ยื่นต่อ KASE ยังไม่ตรวจสอบ: รายได้ 84.9 พันล้านเทงเจใน 9 เดือนปี 2026 เทียบกับ 143.7 พันล้านเทงเจใน 9 เดือนปี 2025 และขาดทุน 13.2 พันล้านเทงเจใน 9 เดือนปี 2026", "Supplier proposals ·": "ข้อเสนอจากซัพพลายเออร์ ·", "Supplier route: category managers by extension or the form on the supplier page (named staff, not listed here) ·": "ช่องทางซัพพลายเออร์: ผู้จัดการหมวดสินค้าตามเบอร์ต่อ หรือแบบฟอร์มในหน้าซัพพลายเออร์ (มีชื่อพนักงาน แต่ไม่แสดงที่นี่) ·", "Support / general ·": "สนับสนุน / ทั่วไป ·", "Tax:": "ภาษี:", "Taxes paid 2025": "ภาษีที่จ่ายปี 2025", "Thai / Asian specialists": "ผู้เชี่ยวชาญไทย / เอเชีย", "Thai canned fruit, canned corn, coconut milk, instant noodles, sauces and steamed rice. Profile says listed at Ramstore, Inter Food, Esentai Gourmet, Dastarkhan, AlmaStore, Galmart and others (undated). (": "ผลไม้กระป๋องไทย ข้าวโพดกระป๋อง กะทิ บะหมี่กึ่งสำเร็จรูป ซอส และข้าวสวย โปรไฟล์ระบุว่าวางขายที่ Ramstore, Inter Food, Esentai Gourmet, Dastarkhan, AlmaStore, Galmart และอื่น ๆ (ไม่ระบุวันที่) (", "The largest food and household distributor on public rankings: 231.8 bn KZT (Forbes estimate, 2024), 34 cities, 38,000+ outlets and 55,000+ SKUs, with a hub in Vilnius for European flows. Best general route into chains and traditional trade.": "ผู้จัดจำหน่ายอาหารและของใช้ในบ้านรายใหญ่ที่สุดในอันดับสาธารณะ: 231.8 พันล้านเทงเจ (ค่าประมาณ Forbes, 2024) 34 เมือง ร้านค้ากว่า 38,000 แห่ง สินค้ากว่า 55,000 รายการ มีศูนย์ในวิลนีอุสสำหรับสินค้าจากยุโรป ช่องทางทั่วไปที่ดีที่สุดในการเข้าเครือข่ายและร้านค้าดั้งเดิม", "The largest food distributor on the Forbes Kazakhstan list (Prima); the largest food retail chains with public data (Magnum, Small / SPAR, Anvar, Galmart); distributors and importers found through company sites and registry searches with food, beverage or Thai/Asian focus (Firkan, KDV, SAB Import, Mark Trade DC, KazThai, Technokominvest); and the biggest local juice, soft-drink and exclusive-juice-brand players (Coca-Cola Almaty Bottlers, RG Brands, Galanz Bottlers, SIS Natural). The INFOLine database of 100 largest Kazakh food distributors is paid and was not accessed, so this is not a complete ranking (": "ผู้จัดจำหน่ายอาหารรายใหญ่ที่สุดในรายชื่อ Forbes Kazakhstan (Prima); เครือค้าปลีกอาหารใหญ่ที่สุดที่มีข้อมูลสาธารณะ (Magnum, Small / SPAR, Anvar, Galmart); ผู้จัดจำหน่ายและผู้นำเข้าที่พบจากเว็บบริษัทและการค้นทะเบียน ซึ่งเน้นอาหาร เครื่องดื่ม หรือสินค้าไทย/เอเชีย (Firkan, KDV, SAB Import, Mark Trade DC, KazThai, Technokominvest); และผู้เล่นรายใหญ่ในประเทศด้านน้ำผลไม้ น้ำอัดลม และแบรนด์น้ำผลไม้แบบเอกสิทธิ์ (Coca-Cola Almaty Bottlers, RG Brands, Galanz Bottlers, SIS Natural) ฐานข้อมูล INFOLine ของผู้จัดจำหน่ายอาหารรายใหญ่ 100 อันดับของคาซัคสถานเป็นแบบเสียเงินและไม่ได้เข้าถึง จึงไม่ใช่อันดับที่ครบถ้วน (", "Third-largest trade-sector taxpayer; Piko is a direct juice competitor. Context for the aisle, not a partner.": "ผู้เสียภาษีภาคการค้ารายใหญ่อันดับสาม Piko เป็นคู่แข่งน้ำผลไม้โดยตรง เป็นข้อมูลประกอบของชั้นวาง ไม่ใช่พาร์ทเนอร์", "Turnover.": "ยอดขาย", "Turnover:": "ยอดขาย:", "Turnover: —": "ยอดขาย: —", "Website": "เว็บไซต์", "Website and key contact.": "เว็บไซต์และผู้ติดต่อหลัก", "Website:": "เว็บไซต์:", "Western Kazakhstan anchor retailer — a regional listing route, not a national one.": "ผู้ค้าปลีกหลักในภาคตะวันตกของคาซัคสถาน — เป็นช่องทางวางสินค้าระดับภูมิภาค ไม่ใช่ระดับประเทศ", "What this is.": "หน้านี้คืออะไร", "Why Statsnet “estimated revenue” is not used.": "ทำไมไม่ใช้ “รายได้โดยประมาณ” ของ Statsnet", "Working address: ul. Chernomorskaya, 12B, office 1, Almaty. Registered: Boraldai, ul. Akzholtai, 10a. (": "ที่อยู่ที่ทำการ: ul. Chernomorskaya, 12B, office 1, Almaty ที่จดทะเบียน: Boraldai, ul. Akzholtai, 10a (", "Yashkino biscuits, Mini Free snacks, Fruktovichi sweets (kdvonline.kz). Official distributor of Russia’s KDV Group. (": "บิสกิต Yashkino ขนมขบเคี้ยว Mini Free ขนมหวาน Fruktovichi (kdvonline.kz) ผู้จัดจำหน่ายอย่างเป็นทางการของกลุ่ม KDV ของรัสเซีย (", "contact page": "หน้าติดต่อ", "link": "ลิงก์", "means the pin is at street, village or district level, not the door.": "หมายถึงหมุดอยู่ระดับถนน หมู่บ้าน หรือเขต ไม่ใช่หน้าอาคาร", "operating company RG Brands Kazakhstan TOO": "บริษัทผู้ดำเนินงาน RG Brands Kazakhstan TOO", "prg.kz, checked 8 Nov 2026 ·": "prg.kz ตรวจเมื่อ 8 พ.ย. 2026 ·", "ranking table": "ตารางอันดับ", "source": "แหล่งที่มา", "4 with a published turnover · 11 show a dash": "4 รายเปิดเผยยอดขาย · 11 รายแสดงขีด", "). The asterisk on Prima’s figure appears on the Forbes page without an explanation, so it is shown as an estimate. They are not audited accounts. For all other companies no turnover was found, so the cell is a dash.": ") เครื่องหมายดอกจันบนตัวเลขของ Prima ปรากฏในหน้า Forbes โดยไม่มีคำอธิบาย จึงแสดงเป็นค่าประมาณ ไม่ใช่งบที่ตรวจสอบบัญชี บริษัทอื่นไม่พบยอดขาย จึงแสดงขีด", ") and is illustrative. A dash means no turnover figure was found. Each cell links to its own source.": ") และเป็นตัวเลขประกอบ ขีดหมายถึงไม่พบยอดขาย แต่ละช่องลิงก์แหล่งที่มาของตัวเอง", "· Exclusive juice-brand distributor (YAN, SIS)": "· ผู้จัดจำหน่ายแบรนด์น้ำผลไม้แบบเอกสิทธิ์ (YAN, SIS)", "· Premium supermarket chain": "· เครือซูเปอร์มาร์เก็ตพรีเมียม", "· Regional distributor + own beverage / canning producer": "· ผู้จัดจำหน่ายระดับภูมิภาค + ผู้ผลิตเครื่องดื่ม / อาหารกระป๋องของตัวเอง", "· Supermarket / hypermarket chain": "· เครือซูเปอร์มาร์เก็ต / ไฮเปอร์มาร์เก็ต", ". Where a figure was not found it shows a dash.": "หากไม่พบตัวเลขจะแสดงขีด", "Bottler (Coca-Cola system)": "ผู้บรรจุขวด (ระบบ Coca-Cola)", "Juice, tea, water & milk producer": "ผู้ผลิตน้ำผลไม้ ชา น้ำดื่ม และนม", "Supermarket chain (Small, SPAR franchise)": "เครือซูเปอร์มาร์เก็ต (Small, แฟรนไชส์ SPAR)", "Distributor of KDV Group (confectionery & snacks)": "ผู้จัดจำหน่ายของกลุ่ม KDV (ขนมหวานและขนมขบเคี้ยว)", "Soft-drink & tea producer": "ผู้ผลิตน้ำอัดลมและชา", "National FMCG & household-chemicals distributor": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคและสารเคมีในบ้านระดับประเทศ", "Supermarket chain (200+ stores, 14 cities)": "เครือซูเปอร์มาร์เก็ต (กว่า 200 สาขา, 14 เมือง)", "Exclusive juice-brand distributor (YAN, SIS)": "ผู้จัดจำหน่ายแบรนด์น้ำผลไม้แบบเอกสิทธิ์ (YAN, SIS)", "Importer of Japanese FMCG brands": "ผู้นำเข้าแบรนด์สินค้าอุปโภคบริโภคจากญี่ปุ่น", "Premium supermarket chain": "เครือซูเปอร์มาร์เก็ตพรีเมียม", "Thai food supplier": "ผู้จัดหาอาหารไทย", "FMCG importer (beverages, wine, food)": "ผู้นำเข้าสินค้าอุปโภคบริโภค (เครื่องดื่ม ไวน์ อาหาร)", "Juice importer / distributor (Grante, Telli)": "ผู้นำเข้า / ผู้จัดจำหน่ายน้ำผลไม้ (Grante, Telli)", "Supermarket / hypermarket chain": "เครือซูเปอร์มาร์เก็ต / ไฮเปอร์มาร์เก็ต", "Regional distributor + own beverage / canning producer": "ผู้จัดจำหน่ายระดับภูมิภาค + ผู้ผลิตเครื่องดื่ม / อาหารกระป๋องของตัวเอง", "Tax paid 2025:": "ภาษีที่จ่ายปี 2025:", "Site:": "เว็บ:", "Source:": "แหล่งที่มา:", "(Forbes est.)": "(ค่าประมาณ Forbes)", "Forbes est.": "ค่าประมาณ Forbes"};</script>
+<script>window.IBO_TH_PREFIX = []; window.IBO_TITLE = {"en": "Kazakhstan Food Importers & Distributors — Malee Group (mock-up)", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในคาซัคสถาน — มาลี กรุ๊ป (ตัวอย่าง)"};</script>
+<script>
+// International Business Ops: embedded-tab helper (added 18 December 2026).
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  var cur = "en";
+  var TX = window.IBO_TH || null;
+  var PREFIX = window.IBO_TH_PREFIX || [];
+  var SUFFIX = window.IBO_TH_SUFFIX || [];
+
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+
+  function lookup(key) {
+    if (TX[key] !== undefined) return TX[key];
+    var i, p, rest;
+    for (i = 0; i < PREFIX.length; i++) {
+      p = PREFIX[i];
+      if (key.indexOf(p[0]) === 0 && key.length > p[0].length) {
+        rest = key.slice(p[0].length);
+        var rt = rest.replace(/^\s+|\s+$/g, "");
+        return p[1] + rest.slice(0, rest.length - rest.replace(/^\s+/, "").length) + (TX[rt] !== undefined ? TX[rt] : rt) + rest.slice(rest.replace(/\s+$/, "").length);
+      }
+    }
+    for (i = 0; i < SUFFIX.length; i++) {
+      p = SUFFIX[i];
+      if (key.length > p[0].length && key.slice(-p[0].length) === p[0]) {
+        rest = key.slice(0, -p[0].length);
+        var r2 = rest.replace(/^\s+|\s+$/g, "");
+        return (TX[r2] !== undefined ? TX[r2] : r2) + rest.slice(rest.replace(/\s+$/, "").length) + p[1];
+      }
+    }
+    var m = key.match(/^(CUI|BIN) (.+?) · (.+)$/);
+    if (m && TX[m[3]] !== undefined) return m[1] + " " + m[2] + " · " + TX[m[3]];
+    m = key.match(/^· (.+)$/);
+    if (m && TX[m[1]] !== undefined) return "· " + TX[m[1]];
+    m = key.match(/^· ([\d.,]+ (?:m|bn) EUR) · (\d[\d,]*) staff \(2025\)$/);
+    if (m) return "· " + m[1] + " · พนักงาน " + m[2] + " คน (2025)";
+    m = key.match(/^Tax paid 2025: (.+?) ·$/);
+    if (m) return "ภาษีที่จ่ายปี 2025: " + m[1] + " ·";
+    return undefined;
+  }
+
+  function translateNode(root) {
+    if (!TX) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (n.parentElement && ["SCRIPT", "STYLE"].indexOf(n.parentElement.tagName) >= 0) continue;
+      var raw = n.nodeValue;
+      var key = raw.replace(/\s+/g, " ").trim();
+      if (!key) continue;
+      if (n.__en === undefined) n.__en = raw;
+      if (cur === "th") {
+        var th = lookup(key);
+        if (th !== undefined) {
+          var lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+          if (n.nodeValue !== lead + th + tail) n.nodeValue = lead + th + tail;
+        }
+      } else if (n.nodeValue !== n.__en) {
+        n.nodeValue = n.__en;
+      }
+    }
+    var inputs = root.querySelectorAll ? root.querySelectorAll("input[placeholder]") : [];
+    for (var k = 0; k < inputs.length; k++) {
+      var inp = inputs[k];
+      if (inp.__en === undefined) inp.__en = inp.getAttribute("placeholder");
+      var pk = inp.__en.replace(/\s+/g, " ").trim();
+      inp.setAttribute("placeholder", cur === "th" && TX[pk] !== undefined ? TX[pk] : inp.__en);
+    }
+  }
+  var busy = false;
+  function applyDict() {
+    if (!TX) return;
+    busy = true;
+    translateNode(document.body);
+    document.documentElement.lang = cur;
+    if (window.IBO_TITLE) document.title = cur === "th" ? window.IBO_TITLE.th : window.IBO_TITLE.en;
+    busy = false;
+  }
+  if (TX) {
+    new MutationObserver(function () { if (!busy && cur === "th") applyDict(); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    cur = l;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    } else {
+      applyDict();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  // Leaflet maps inside a hidden tab can start with zero size; fix when shown or resized.
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  window.addEventListener("resize", function () {});
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+</body>
+</html>

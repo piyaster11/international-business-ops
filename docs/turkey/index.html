@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Turkey Food Importers &amp; Distributors — Malee Group (mock-up)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --bg-2: #0d0f15;
+      --card: #14161e;
+      --card-2: #1a1d27;
+      --ink: #eceae3;
+      --muted: #9a978c;
+      --line: #2a2d38;
+      --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14);
+      --green: #5ecf9a;
+      --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8;
+      --blue-soft: rgba(122,166,232,.14);
+      --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14);
+      --red: #e08a7a;
+      --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button, .rangebar button {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px;
+    }
+    .controls button.on, .rangebar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    @media (max-width: 700px) {
+      #map { height: 420px; }
+      .kpi .val { font-size: 22px; }
+    }
+
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.webcell a, .web a { white-space: nowrap; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ฝ่าย AI · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only</div>
+      <h1 data-en="Turkey food importers &amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในตุรกี">Turkey food importers &amp; distributors</h1>
+      <p data-en="A working map of the companies most useful if Malee wants to put Thai juices, Malee Coco coconut water, canned fruit or other shelf-stable drinks on Turkish shelves — national FMCG distributors, imported-food specialists, beverage importers, Asian-food suppliers and food-service (HoReCa) distributors, mostly in Istanbul." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย น้ำมะพร้าวมาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ บนชั้นวางในตุรกี — ผู้จัดจำหน่ายสินค้าระดับประเทศ ผู้เชี่ยวชาญอาหารนำเข้า ผู้นำเข้าเครื่องดื่ม ผู้จัดหาอาหารเอเชีย และผู้จัดจำหน่ายให้โรงแรม/ร้านอาหาร ส่วนใหญ่อยู่ในอิสตันบูล">A working map of the companies most useful if Malee wants to put Thai juices, Malee Coco coconut water, canned fruit or other shelf-stable drinks on Turkish shelves — national FMCG distributors, imported-food specialists, beverage importers, Asian-food suppliers and food-service (HoReCa) distributors, mostly in Istanbul.</p>
+      <p><span class="badge mock" data-en="Mock-up" data-th="ตัวอย่าง">Mock-up</span> <span data-en="Compiled 18 December 2026 (Asia/Bangkok). The 15 Turkish companies here do not publish sales, so there is no turnover figure. Instead each row shows size facts the company states itself (sales points, brands, warehouses, founding year), each with its source. Pins are placed from the published office; " data-th="รวบรวมเมื่อ 18 ธันวาคม 2026 (เวลาไทย) บริษัทตุรกีทั้ง 15 รายในหน้านี้ไม่เปิดเผยยอดขาย จึงไม่มียอดขาย แต่ละแถวแสดงข้อมูลขนาดที่บริษัทแจ้งเอง (จุดขาย แบรนด์ คลังสินค้า ปีก่อตั้ง) พร้อมแหล่งที่มา หมุดวางตามที่ตั้งสำนักงานที่เปิดเผย ">Compiled 18 December 2026 (Asia/Bangkok). The 15 Turkish companies here do not publish sales, so there is no turnover figure. Instead each row shows size facts the company states itself (sales points, brands, warehouses, founding year), each with its source. Pins are placed from the published office; </span> <span class="badge approx" data-en="Approximate" data-th="โดยประมาณ">Approximate</span> <span data-en="means the pin is at street, neighbourhood or city level, not the door. All 15 pins here are approximate." data-th="หมายถึงหมุดอยู่ระดับถนน ย่าน หรือเมือง ไม่ใช่หน้าอาคาร หมุดทั้ง 15 จุดในหน้านี้เป็นแบบโดยประมาณ">means the pin is at street, neighbourhood or city level, not the door. All 15 pins here are approximate.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <p class="lead" data-en="Fifteen companies. None publishes sales, so the page ranks by Malee fit and shows size facts the companies state themselves. Large chains such as Migros, Şok, BİM and A101 are not plotted, so retail size does not crowd out distributors." data-th="15 บริษัท ไม่มีรายใดเปิดเผยยอดขาย จึงเรียงตามความเหมาะสมกับมาลี และแสดงข้อมูลขนาดที่บริษัทแจ้งเอง ไม่ปักหมุดเครือข่ายใหญ่ เช่น Migros, Şok, BİM และ A101 เพื่อไม่ให้ขนาดค้าปลีกกลบผู้จัดจำหน่าย">Fifteen companies. None publishes sales, so the page ranks by Malee fit and shows size facts the companies state themselves. Large chains such as Migros, Şok, BİM and A101 are not plotted, so retail size does not crowd out distributors.</p>
+      <p class="lead" data-en="Fifteen companies. None publishes sales, so the page ranks by Malee fit and shows size facts the companies state themselves. Supermarket chains such as Hypermax, Safeway and Cozmo also import directly — they are named under Methodology, not plotted, so retail sales do not crowd out distributors." data-th="15 บริษัท ไม่มีรายใดเปิดเผยยอดขาย จึงเรียงตามความเหมาะสมกับมาลี และแสดงข้อมูลขนาดที่บริษัทแจ้งเอง เครือซูเปอร์มาร์เก็ตอย่าง Hypermax, Safeway และ Cozmo ก็นำเข้าเอง — กล่าวถึงในหัวข้อวิธีทำ แต่ไม่ปักหมุด เพื่อไม่ให้ยอดค้าปลีกกลบผู้จัดจำหน่าย">Fifteen companies. None publishes sales, so the page ranks by Malee fit and shows size facts the companies state themselves. Supermarket chains such as Hypermax, Safeway and Cozmo also import directly — they are named under Methodology, not plotted, so retail sales do not crowd out distributors.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning is based only on public reach, category fit and the absence of an obvious juice-aisle conflict. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลมาจากข้อมูลสาธารณะเรื่องการเข้าถึงตลาด ความเข้ากันของสินค้า และไม่มีคู่แข่งน้ำผลไม้ชัดเจน ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning is based only on public reach, category fit and the absence of an obvious juice-aisle conflict. No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>Koza Gıda Dağıtım</h3>
+          <div class="cardemail" data-ids="koza"></div>
+          <p data-en="Imported-food distributor since 1994 with 900 products of nearly 100 brands from 16 countries, its own BRC-certified warehouses in Istanbul (8,000 m²) and Antalya, and customers in hotels, cafés, restaurants and retail. Its range includes drinks. Strong first door for food service and gourmet retail." data-th="ผู้จัดจำหน่ายอาหารนำเข้าตั้งแต่ปี 1994 มีสินค้า 900 รายการจากเกือบ 100 แบรนด์ 16 ประเทศ มีคลังมาตรฐาน BRC ของตัวเองในอิสตันบูล (8,000 ตร.ม.) และอันตัลยา ลูกค้าเป็นโรงแรม คาเฟ่ ร้านอาหาร และร้านค้าปลีก มีเครื่องดื่มในสินค้า เหมาะเป็นประตูแรกของฟู้ดเซอร์วิสและร้านค้ากูร์เม">Imported-food distributor since 1994 with 900 products of nearly 100 brands from 16 countries, its own BRC-certified warehouses in Istanbul (8,000 m²) and Antalya, and customers in hotels, cafés, restaurants and retail. Its range includes drinks. Strong first door for food service and gourmet retail.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>Natür Gıda</h3>
+          <div class="cardemail" data-ids="natur"></div>
+          <p data-en="Importer of premium foods since 1992. It says it reaches 100,000+ sales points through national chain markets, local shops and HoReCa, with distribution in all 81 provinces. Its brands (Balocco, Olitalia, EMCO) are biscuits and pantry foods, not juices." data-th="ผู้นำเข้าอาหารพรีเมียมตั้งแต่ปี 1992 ระบุว่าเข้าถึงจุดขายกว่า 100,000 แห่ง ผ่านห้างค้าปลีกระดับประเทศ ร้านท้องถิ่น และโรงแรม/ร้านอาหาร กระจายสินค้าครบ 81 จังหวัด แบรนด์ (Balocco, Olitalia, EMCO) เป็นบิสกิตและอาหารแห้ง ไม่ใช่น้ำผลไม้">Importer of premium foods since 1992. It says it reaches 100,000+ sales points through national chain markets, local shops and HoReCa, with distribution in all 81 provinces. Its brands (Balocco, Olitalia, EMCO) are biscuits and pantry foods, not juices.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit · national reach" data-th="เหมาะมาก · ทั่วประเทศ">High fit · national reach</div>
+          <h3>Düzey A.Ş. (Koç Group)</h3>
+          <div class="cardemail" data-ids="duzey"></div>
+          <p data-en="Koç Holding&#x27;s FMCG sales and distribution company since 1975, which calls itself Turkey&#x27;s largest. 7 regional directorates, 42 sub-distributors and 180,000 sales points. Widest reach on this list; a big company may ask for big volumes. Its management page names the CEO." data-th="บริษัทขายและกระจายสินค้าอุปโภคบริโภคของโคช โฮลดิ้ง ตั้งแต่ปี 1975 ซึ่งเรียกตัวเองว่าใหญ่ที่สุดของตุรกี มีสำนักงานภาค 7 แห่ง ตัวแทนย่อย 42 ราย และจุดขาย 180,000 แห่ง เข้าถึงกว้างที่สุดในรายการนี้ บริษัทใหญ่อาจต้องการยอดมาก หน้าผู้บริหารระบุชื่อซีอีโอ">Koç Holding's FMCG sales and distribution company since 1975, which calls itself Turkey's largest. 7 regional directorates, 42 sub-distributors and 180,000 sales points. Widest reach on this list; a big company may ask for big volumes. Its management page names the CEO.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit · HoReCa" data-th="เหมาะมาก · โรงแรม/ร้านอาหาร">High fit · HoReCa</div>
+          <h3>Ekol Food</h3>
+          <div class="cardemail" data-ids="ekol"></div>
+          <p data-en="Importer of world-cuisine foods for professional kitchens since 2003: about 1,500 products from 22 countries, centres in 7 cities, 42 sub-dealers and 4 warehouses (12,000 pallets), serving all 81 provinces. Canned foods are already in its range." data-th="ผู้นำเข้าอาหารครัวโลกสำหรับครัวมืออาชีพตั้งแต่ปี 2003 มีสินค้าเกือบ 1,500 รายการจาก 22 ประเทศ ศูนย์ใน 7 เมือง ตัวแทนย่อย 42 ราย และคลัง 4 แห่ง (12,000 พาเลท) ส่งครบ 81 จังหวัด มีอาหารกระป๋องในสินค้าอยู่แล้ว">Importer of world-cuisine foods for professional kitchens since 2003: about 1,500 products from 22 countries, centres in 7 cities, 42 sub-dealers and 4 warehouses (12,000 pallets), serving all 81 provinces. Canned foods are already in its range.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit · HoReCa" data-th="เหมาะมาก · โรงแรม/ร้านอาหาร">High fit · HoReCa</div>
+          <h3>Bidfood Türkiye</h3>
+          <div class="cardemail" data-ids="bidfood"></div>
+          <p data-en="Food-service distributor in the Bidcorp group with 8,000+ customers, 24,000 m² of distribution centres and warehouses in 7 places. Its exclusive brands include premium drinks such as Fever-Tree, S.Pellegrino and Perrier." data-th="ผู้จัดจำหน่ายฟู้ดเซอร์วิสในกลุ่ม Bidcorp มีลูกค้ากว่า 8,000 ราย ศูนย์กระจายสินค้ารวม 24,000 ตร.ม. และคลัง 7 แห่ง แบรนด์เอกสิทธิ์รวมเครื่องดื่มพรีเมียม เช่น Fever-Tree, S.Pellegrino และ Perrier">Food-service distributor in the Bidcorp group with 8,000+ customers, 24,000 m² of distribution centres and warehouses in 7 places. Its exclusive brands include premium drinks such as Fever-Tree, S.Pellegrino and Perrier.</p>
+        </article>
+        <article class="card">
+          <div class="badge conflict" data-en="Category conflict · Thai link" data-th="ชนหมวดสินค้า · เชื่อมกับไทย">Category conflict · Thai link</div>
+          <h3>Dolfin Gıda</h3>
+          <div class="cardemail" data-ids="dolfin"></div>
+          <p data-en="Importer and distributor of international food brands in food since 1995, with 34 brands including six Thai brands (Crying Thaiger, Suree, Sunlee, TAS Brand, Teptip, Three Star Elephant). But it also sells Kara 100% coconut water, a direct rival to Malee Coco, so it is flagged as a category conflict." data-th="ผู้นำเข้าและจัดจำหน่ายแบรนด์อาหารต่างประเทศ ทำธุรกิจอาหารตั้งแต่ปี 1995 มี 34 แบรนด์ รวมแบรนด์ไทย 6 แบรนด์ (Crying Thaiger, Suree, Sunlee, TAS Brand, Teptip, Three Star Elephant) แต่ขายน้ำมะพร้าว Kara 100% ซึ่งแข่งตรงกับมาลี โคโค่ จึงระบุว่าชนหมวดสินค้า">Importer and distributor of international food brands in food since 1995, with 34 brands including six Thai brands (Crying Thaiger, Suree, Sunlee, TAS Brand, Teptip, Three Star Elephant). But it also sells Kara 100% coconut water, a direct rival to Malee Coco, so it is flagged as a category conflict.</p>
+        </article>
+      </div>
+      <p data-en="Dolfin Gıda already imports Thai food brands but sells Kara 100% coconut water, so it is marked as a category conflict. ARMA Dağıtım (about 420,000 points, all 81 provinces) and SOHE Gıda (about 10,000 points) are national distribution networks worth a look as distribution partners. NETA Gıda imports Dr Pepper and Canada Dry, Interbrands (Hakay Group) imports premium foods for chains and traditional shops, and Great Wall Gıda in Adana sells Thai ingredients. Serko, Tadco, Doa Gurme and Big Brands are smaller or more specialised options." data-th="ดอลฟิน กือดา นำเข้าแบรนด์อาหารไทยอยู่แล้ว แต่ขายน้ำมะพร้าว Kara 100% จึงระบุว่าชนหมวดสินค้า อาร์มา ดาอือตึม (ราว 420,000 จุด ครบ 81 จังหวัด) และโซเฮ กือดา (ราว 10,000 จุด) เป็นเครือข่ายกระจายสินค้าระดับประเทศที่น่าดูในฐานะคู่กระจายสินค้า เนตา กือดา นำเข้า Dr Pepper และ Canada Dry อินเตอร์แบรนด์ส (กลุ่มฮาคาย) นำเข้าอาหารพรีเมียมให้เชนและร้านค้าดั้งเดิม และเกรต วอลล์ กือดา ในอาดานาขายวัตถุดิบไทย เซอร์โก แทดโก โดอา กูร์เม และบิก แบรนด์ส เป็นตัวเลือกที่เล็กกว่าหรือเฉพาะทางกว่า">Dolfin Gıda already imports Thai food brands but sells Kara 100% coconut water, so it is marked as a category conflict. ARMA Dağıtım (about 420,000 points, all 81 provinces) and SOHE Gıda (about 10,000 points) are national distribution networks worth a look as distribution partners. NETA Gıda imports Dr Pepper and Canada Dry, Interbrands (Hakay Group) imports premium foods for chains and traditional shops, and Great Wall Gıda in Adana sells Thai ingredients. Serko, Tadco, Doa Gurme and Big Brands are smaller or more specialised options.</p>
+    </section>
+
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Sales are not shown because none of these companies publishes them on the pages checked. “Size facts” are what each company says about itself on public pages." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ ไม่แสดงยอดขาย เพราะไม่มีบริษัทใดเปิดเผยในหน้าที่ตรวจ “ข้อมูลขนาด” คือสิ่งที่แต่ละบริษัทบอกเกี่ยวกับตัวเองในหน้าสาธารณะ">Click a column header to sort. Sales are not shown because none of these companies publishes them on the pages checked. “Size facts” are what each company says about itself on public pages.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 18 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 18 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 18 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="How firms were chosen." data-th="เลือกบริษัทอย่างไร">How firms were chosen.</strong> <span data-en="Importers and distributors of international food brands that describe this on their own sites (Dolfin, Koza, Natür, Interbrands, NETA); national FMCG sales and distribution companies (Düzey, ARMA, SOHE); food-service importers (Ekol Food, Bidfood, Tadco, Doa Gurme); Asian and Japanese food specialists (Great Wall, Serko); and one FMCG trade company (Big Brands). The USDA FAS Exporter Guide for Türkiye (January 2026) notes that exporters usually work through local importers or agents." data-th="ผู้นำเข้าและจัดจำหน่ายแบรนด์อาหารต่างประเทศที่ระบุไว้บนเว็บของตัวเอง (ดอลฟิน, โคซา, นาตูร์, อินเตอร์แบรนด์ส, เนตา); บริษัทขายและกระจายสินค้าอุปโภคบริโภคระดับประเทศ (ดูเซย์, อาร์มา, โซเฮ); ผู้นำเข้าสำหรับฟู้ดเซอร์วิส (เอคอล ฟู้ด, บิดฟู้ด, แทดโก, โดอา กูร์เม); ผู้เชี่ยวชาญอาหารเอเชียและญี่ปุ่น (เกรต วอลล์, เซอร์โก); และบริษัทค้าสินค้าอุปโภคบริโภค 1 ราย (บิก แบรนด์ส) รายงาน USDA FAS Exporter Guide ของตุรกี (มกราคม 2026) ระบุว่าผู้ส่งออกมักทำงานผ่านผู้นำเข้าหรือตัวแทนในประเทศ">Importers and distributors of international food brands that describe this on their own sites (Dolfin, Koza, Natür, Interbrands, NETA); national FMCG sales and distribution companies (Düzey, ARMA, SOHE); food-service importers (Ekol Food, Bidfood, Tadco, Doa Gurme); Asian and Japanese food specialists (Great Wall, Serko); and one FMCG trade company (Big Brands). The USDA FAS Exporter Guide for Türkiye (January 2026) notes that exporters usually work through local importers or agents.</span></li>
+        <li><strong data-en="What was left out, on purpose." data-th="อะไรที่ตั้งใจไม่ใส่">What was left out, on purpose.</strong> <span data-en="Cihan Gıda (its site did not respond on 18 December 2026) and ASY Gıda (site temporarily unavailable), so their details could not be checked. Yaşar Birleşik Pazarlama mainly distributes its own group&#x27;s brands (Pınar). Bekiroğlu Pazarlama is a regional distributor that carries Coca-Cola. Halıtlar mainly exports Turkish FMCG. Weitnauer Türkiye and LEMARS focus on alcohol. LUMA Gıda and Erdağ Gıda are wholesalers. Shaku makes fresh sushi, Bimak supplies its own restaurant group, and Eykim sells food ingredients. Enderer Gıda&#x27;s sites were under construction or blocked when checked." data-th="ซีฮาน กือดา (เว็บไม่ตอบกลับเมื่อ 18 ธันวาคม 2026) และ ASY กือดา (เว็บปิดชั่วคราว) จึงตรวจข้อมูลไม่ได้ ยาชาร์ บีร์เลชิก ปาซาร์ลามา เน้นกระจายแบรนด์ในกลุ่มตัวเอง (Pınar) เบคิรออลู ปาซาร์ลามา เป็นผู้จัดจำหน่ายระดับภูมิภาคที่ขายโค้ก ฮาลึตลาร์ เน้นส่งออกสินค้าตุรกี Weitnauer Türkiye และ LEMARS เน้นเครื่องดื่มแอลกอฮอล์ LUMA กือดา และแอร์ดา กือดา เป็นผู้ค้าส่ง Shaku ผลิตซูชิสด Bimak ส่งให้กลุ่มร้านอาหารของตัวเอง และ Eykim ขายวัตถุดิบอาหาร เว็บของ Enderer กือดา อยู่ระหว่างสร้างหรือถูกบล็อกเมื่อตรวจสอบ">Cihan Gıda (its site did not respond on 18 December 2026) and ASY Gıda (site temporarily unavailable), so their details could not be checked. Yaşar Birleşik Pazarlama mainly distributes its own group's brands (Pınar). Bekiroğlu Pazarlama is a regional distributor that carries Coca-Cola. Halıtlar mainly exports Turkish FMCG. Weitnauer Türkiye and LEMARS focus on alcohol. LUMA Gıda and Erdağ Gıda are wholesalers. Shaku makes fresh sushi, Bimak supplies its own restaurant group, and Eykim sells food ingredients. Enderer Gıda's sites were under construction or blocked when checked.</span></li>
+        <li><strong data-en="Figures." data-th="ตัวเลข">Figures.</strong> <span data-en="No turnover is shown. None of the 15 companies publishes sales on the pages checked, and no public filing site was used. Size facts (sales points, brands, warehouses, founding year) are copied from each company&#x27;s own public pages, and each has a source link. They are company claims, not audited numbers, and the pages are often undated. A dash means not publicly stated. The Staff column is empty because none of the 15 states a staff number." data-th="ไม่แสดงยอดขาย ไม่มีบริษัทใดใน 15 รายเปิดเผยยอดขายในหน้าที่ตรวจ และไม่ได้ใช้เว็บเปิดเผยงบสาธารณะ ข้อมูลขนาด (จุดขาย แบรนด์ คลังสินค้า ปีก่อตั้ง) คัดจากหน้าสาธารณะของแต่ละบริษัท พร้อมลิงก์แหล่งที่มา เป็นข้อมูลที่บริษัทแจ้งเอง ไม่ใช่ตัวเลขที่ตรวจสอบบัญชี และหน้าเว็บมักไม่ระบุวันที่ ขีดหมายถึงไม่มีการเปิดเผย คอลัมน์พนักงานว่าง เพราะไม่มีบริษัทใดใน 15 รายระบุจำนวนพนักงาน">No turnover is shown. None of the 15 companies publishes sales on the pages checked, and no public filing site was used. Size facts (sales points, brands, warehouses, founding year) are copied from each company's own public pages, and each has a source link. They are company claims, not audited numbers, and the pages are often undated. A dash means not publicly stated. The Staff column is empty because none of the 15 states a staff number.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 18 December 2026. Every pin is approximate: street or neighbourhood level, or city level where no street address is published (Interbrands, Doa Gurme). SOHE&#x27;s district is not stated on its site; the pin uses the Pendik neighbourhood that matches its street name." data-th="พิกัดมาจากตัวค้นหาพิกัด OpenStreetMap Nominatim เมื่อ 18 ธันวาคม 2026 หมุดทุกจุดเป็นแบบโดยประมาณ ระดับถนนหรือย่าน หรือระดับเมืองหากไม่มีการระบุที่อยู่ (อินเตอร์แบรนด์ส, โดอา กูร์เม) เว็บของโซเฮไม่ระบุเขต หมุดใช้ย่านในเพนดิคที่ตรงกับชื่อซอย">Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 18 December 2026. Every pin is approximate: street or neighbourhood level, or city level where no street address is published (Interbrands, Doa Gurme). SOHE's district is not stated on its site; the pin uses the Pendik neighbourhood that matches its street name.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken from each company&#x27;s own website or contact page, with the source linked next to every address. No address was guessed or built. Koza lists only a phone number, and Interbrands (Hakay Group) has only a contact form, so their email shows a dash. Düzey&#x27;s address is its corporate communications inbox." data-th="นำมาจากเว็บไซต์หรือหน้าติดต่อของแต่ละบริษัท พร้อมลิงก์แหล่งที่มาข้างทุกอีเมล ไม่มีการเดาหรือสร้างอีเมลขึ้นเอง โคซาระบุเพียงเบอร์โทร และอินเตอร์แบรนด์ส (กลุ่มฮาคาย) มีเฉพาะแบบฟอร์มติดต่อ จึงแสดงขีด อีเมลของดูเซย์เป็นกล่องสื่อสารองค์กร">Taken from each company's own website or contact page, with the source linked next to every address. No address was guessed or built. Koza lists only a phone number, and Interbrands (Hakay Group) has only a contact form, so their email shows a dash. Düzey's address is its corporate communications inbox.</span></li>
+        <li><strong data-en="Website and key contact." data-th="เว็บไซต์และผู้ติดต่อหลัก">Website and key contact.</strong> <span data-en="Every website was checked on 18 December 2026 and opened. Interbrands has no site of its own that we found, so the Hakay Group page is shown. NETA&#x27;s home page loops on redirect, so its About page is linked. A key contact is a named person with a role found on the company&#x27;s own public page: Düzey&#x27;s management page, Big Brands&#x27; board page, and the founder named on Ekol Food&#x27;s and Great Wall&#x27;s pages. Where no public page names a leader, the row says “Not publicly listed”. LinkedIn and paid contact databases were not used." data-th="ตรวจเว็บไซต์ทุกแห่งเมื่อ 18 ธันวาคม 2026 และเปิดได้ อินเตอร์แบรนด์สไม่พบเว็บของตัวเอง จึงแสดงหน้ากลุ่มฮาคาย หน้าแรกของเนตาวนเปลี่ยนเส้นทาง จึงลิงก์หน้าเกี่ยวกับเรา ผู้ติดต่อหลักคือบุคคลที่มีชื่อและบทบาทบนหน้าสาธารณะของบริษัทเอง: หน้าผู้บริหารของดูเซย์ หน้าคณะกรรมการของบิก แบรนด์ส และชื่อผู้ก่อตั้งบนหน้าของเอคอล ฟู้ดและเกรต วอลล์ หากไม่มีหน้าสาธารณะระบุชื่อผู้บริหาร จะแสดงว่า “ไม่เปิดเผยต่อสาธารณะ” ไม่ได้ใช้ LinkedIn หรือฐานข้อมูลผู้ติดต่อแบบเสียเงิน">Every website was checked on 18 December 2026 and opened. Interbrands has no site of its own that we found, so the Hakay Group page is shown. NETA's home page loops on redirect, so its About page is linked. A key contact is a named person with a role found on the company's own public page: Düzey's management page, Big Brands' board page, and the founder named on Ekol Food's and Great Wall's pages. Where no public page names a leader, the row says “Not publicly listed”. LinkedIn and paid contact databases were not used.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons at the top to switch language. Company names, addresses and email addresses stay as published." data-th="ใช้ปุ่ม EN / ไทย ด้านบนเพื่อเปลี่ยนภาษา ชื่อบริษัท ที่อยู่ และอีเมล คงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons at the top to switch language. Company names, addresses and email addresses stay as published.</span></li>
+        <li><strong data-en="Gaps." data-th="ช่องว่างของข้อมูล">Gaps.</strong> <span data-en="No public sales or revenue, and no staff numbers, for any company. Named people were found for only 4 of 15 companies, and two of them are founders, not confirmed current managers. Brand lists are only those named on a company site, and are not complete catalogues. No Turkish distributor of Tipco juice was found, but that is not confirmed either way. Imported packaged food usually needs a Turkish-language label, which can be a sticker (USDA), which a partner would handle." data-th="ไม่มียอดขาย รายได้ หรือจำนวนพนักงานสาธารณะของบริษัทใด พบชื่อบุคคลเพียง 4 จาก 15 บริษัท และสองคนเป็นผู้ก่อตั้ง ไม่ยืนยันว่าเป็นผู้บริหารปัจจุบัน รายชื่อแบรนด์มีเฉพาะที่ระบุบนเว็บบริษัท ไม่ใช่แคตตาล็อกครบ ไม่พบผู้จัดจำหน่ายน้ำผลไม้ Tipco ในตุรกี แต่ยังยืนยันไม่ได้ทั้งสองทาง อาหารแปรรูปนำเข้ามักต้องมีฉลากภาษาตุรกี ซึ่งใช้สติกเกอร์ได้ (USDA) และพาร์ทเนอร์จะเป็นผู้จัดการ">No public sales or revenue, and no staff numbers, for any company. Named people were found for only 4 of 15 companies, and two of them are founders, not confirmed current managers. Brand lists are only those named on a company site, and are not complete catalogues. No Turkish distributor of Tipco juice was found, but that is not confirmed either way. Imported packaged food usually needs a Turkish-language label, which can be a sticker (USDA), which a partner would handle.</span></li>
+      </ul>
+    </section>
+
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+  </main>
+  <footer>
+    <div data-en="Turkey Food Importers &amp; Distributors mock-up · compiled 18 December 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion." data-th="ตัวอย่างหน้าผู้นำเข้าและผู้จัดจำหน่ายอาหารในตุรกี · รวบรวม 18 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ไม่ใช่คำแนะนำด้านการค้า เครดิต หรือการร่วมธุรกิจ · ใช้คุยภายในมาลี กรุ๊ป">Turkey Food Importers &amp; Distributors mock-up · compiled 18 December 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const SRC = {
+  dolfin_about: ["Dolfin Gıda — Dolfin Dünyası (about, business model, channels)", "https://dolfin.com.tr/dolfin-dunyasi"],
+  dolfin_brands: ["Dolfin Gıda — Brands (34 brands)", "https://dolfin.com.tr/markalar"],
+  dolfin_kara: ["Dolfin Gıda — Kara 100% Coconut Water product page", "https://dolfin.com.tr/en/product/100-coconut-water-328-04-001"],
+  dolfin_contact: ["Dolfin Gıda — Contact (office and warehouse)", "https://dolfin.com.tr/iletisim"],
+  koza_about: ["Koza Gıda Dağıtım — About Us (English)", "https://www.kozagida.com.tr/"],
+  koza_contact: ["Koza Gıda Dağıtım — Contact (head office and warehouses)", "https://www.kozagida.com.tr/"],
+  duzey_about: ["Düzey — About Us", "https://duzey.com.tr/en/about-us/"],
+  duzey_mgmt: ["Düzey — Management", "https://duzey.com.tr/en/about-us/management/"],
+  duzey_partners: ["Düzey — Our Business Partners", "https://duzey.com.tr/en/our-business-partners/"],
+  arma_home: ["ARMA Dağıtım Gıda — home page", "https://armadagitim.com"],
+  arma_about: ["ARMA Dağıtım Gıda — Corporate", "https://armadagitim.com/kurumsal"],
+  arma_partners: ["ARMA Dağıtım Gıda — Business partners / brands", "https://armadagitim.com/is-ortaklarimiz"],
+  sohe_home: ["SOHE Gıda — home page", "https://www.sohe.com.tr/"],
+  sohe_contact: ["SOHE Gıda — Contact", "https://www.sohe.com.tr/iletisim/"],
+  ekol_home: ["Ekol Food — home page", "https://www.ekolfood.com/"],
+  ekol_about: ["Ekol Food — About us", "https://www.ekolfood.com/hakkimizda/"],
+  ekol_brands: ["Ekol Food — Our brands", "https://www.ekolfood.com/markalarimiz/"],
+  bidfood_home: ["Bidfood Türkiye — home page", "https://www.bidfood.com.tr"],
+  bidfood_about: ["Bidfood Türkiye — About", "https://www.bidfood.com.tr/about"],
+  bidfood_tr: ["Bidfood Türkiye — company page", "https://www.bidfood.com.tr/bidfood-turkey"],
+  bidfood_brands: ["Bidfood Türkiye — Exclusive Brands", "https://www.bidfood.com.tr/exclusive-brands"],
+  bidfood_contact: ["Bidfood Türkiye — Our Contact Info", "https://www.bidfood.com.tr/contact"],
+  gw_home: ["Great Wall Gıda — home page", "https://greatwallgida.com/"],
+  gw_thai: ["Great Wall Gıda — Thai cuisine products", "https://greatwallgida.com/tayland-mutfagi/"],
+  gw_contact: ["Great Wall Gıda — Contact", "https://greatwallgida.com/iletisim/"],
+  neta_about: ["NETA Gıda — About us", "https://netagida.com/hakkimizda/"],
+  neta_contact: ["NETA Gıda — Contact", "https://netagida.com/iletisim/"],
+  interbrands: ["Hakay Group — Interbrands (English)", "https://hakaygroup.com/en/our-companies/interbrands/"],
+  hakay_contact: ["Hakay Group — Contact (form only)", "https://hakaygroup.com/iletisim/"],
+  serko_home: ["Serko Gıda — home page / about", "https://www.serkogida.com"],
+  natur_home: ["Natür Gıda — home page", "https://naturgida.com.tr/"],
+  natur_about: ["Natür Gıda — About us", "https://naturgida.com.tr/hakkimizda/"],
+  natur_contact: ["Natür Gıda — Contact", "https://naturgida.com.tr/iletisim/"],
+  tadco_home: ["Tadco Food — home page", "https://www.tadcofood.com/"],
+  doa_home: ["Doa Gurme — home page / about", "https://doagurme.com/"],
+  bb_home: ["Big Brands Turkey — home page", "https://bigbrands.com.tr/"],
+  bb_about: ["Big Brands Turkey — About us", "https://bigbrands.com.tr/hakkimizda/"],
+  bb_contact: ["Big Brands Turkey — Contact", "https://bigbrands.com.tr/iletisim/"],
+  bb_board: ["Big Brands Turkey — Board of directors", "https://bigbrands.com.tr/yonetim-kurulu/"],
+  usda: ["USDA FAS — Exporter Guide Annual: Türkiye (TU2025-0068, 21 Jan 2026, PDF)", "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Exporter+Guide+Annual_Ankara_Turkiye_TU2025-0068.pdf"],
+  osm: ["OpenStreetMap Nominatim geocoder", "https://nominatim.openstreetmap.org/"]
+};
+// Company data for the Turkey tab. Every fact links to a source id in SRC.
+const COMPANIES = [
+  {
+    id: "koza", name: "Koza Gıda Dağıtım", nameTh: "โคซา กือดา",
+    category: "horeca", role: {en:"Importer & distributor of world-cuisine foods and drinks", th:"ผู้นำเข้าและจัดจำหน่ายอาหารและเครื่องดื่มจากครัวโลก"},
+    city: "Istanbul", area: {en:"Kağıthane (HQ); warehouses in Yassıören and Antalya", th:"คายือทาเน (สำนักงานใหญ่) คลังที่ยัสซือเออเรนและอันตัลยา"},
+    address: "Yeşilce Mah. Çelik Cad. No: 49, Kağıthane, Istanbul",
+    lat: 41.0973411, lon: 29.0036943, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Çelik Caddesi, Kağıthane.", th:"โดยประมาณ — หมุดอยู่บนถนนเชลิก เขตคายือทาเน"},
+    founded: 1994,
+    scale: [
+      {v:{en:"900 products of nearly 100 brands from 16 countries", th:"สินค้า 900 รายการ จากเกือบ 100 แบรนด์ 16 ประเทศ"}, src:"koza_about"},
+      {v:{en:"Istanbul warehouse 8,000 m² / 6,000 pallets; Antalya warehouse 1,000 m² / 600 pallets", th:"คลังอิสตันบูล 8,000 ตร.ม. / 6,000 พาเลท คลังอันตัลยา 1,000 ตร.ม. / 600 พาเลท"}, src:"koza_about"},
+      {v:{en:"BRC certified; top score again in 2025", th:"ได้มาตรฐาน BRC และได้คะแนนสูงสุดอีกครั้งในปี 2025"}, src:"koza_about"}
+    ],
+    staff: null,
+    brands: {en:"Nearly 100 brands from 16 countries across American, Mexican, Asian and European cuisines; also drinks, bakery and ice cream.", th:"เกือบ 100 แบรนด์จาก 16 ประเทศ ทั้งครัวอเมริกัน เม็กซิกัน เอเชีย และยุโรป รวมเครื่องดื่ม เบเกอรี และไอศกรีม"},
+    channels: {en:"Hotels, cafés, restaurants and retail.", th:"โรงแรม คาเฟ่ ร้านอาหาร และร้านค้าปลีก"},
+    website: "https://www.kozagida.com.tr/",
+    fit: "high",
+    fitNote: {en:"Imported-food specialist for hotels, cafés, restaurants and retail since 1994, with a drinks range and its own BRC warehouses. No juice or coconut-water brand named on its pages.", th:"ผู้เชี่ยวชาญอาหารนำเข้าสำหรับโรงแรม คาเฟ่ ร้านอาหาร และร้านค้าปลีก ตั้งแต่ปี 1994 มีหมวดเครื่องดื่มและคลังมาตรฐาน BRC ของตัวเอง หน้าเว็บไม่ระบุแบรนด์น้ำผลไม้หรือน้ำมะพร้าว"},
+    source: "koza_about",
+    phone: "+90 212 332 20 40",
+    contact: {},
+    key: []
+  },
+  {
+    id: "natur", name: "Natür Gıda", nameTh: "นาตูร์ กือดา",
+    category: "general", role: {en:"Importer & distributor of premium imported foods", th:"ผู้นำเข้าและจัดจำหน่ายอาหารนำเข้าระดับพรีเมียม"},
+    city: "Istanbul", area: {en:"Bahçeşehir, Başakşehir", th:"บาห์เชเชฮีร์ เขตบาชักเชฮีร์"},
+    address: "Bahçeşehir 2. Kısım, Aldemir Sk. No: 1 Kat 3 Ofis 41, 34488 Başakşehir, Istanbul",
+    lat: 41.0664773, lon: 28.6780738, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the centre of Bahçeşehir 2. Kısım neighbourhood.", th:"โดยประมาณ — หมุดอยู่กลางย่านบาห์เชเชฮีร์ 2. คือซึม"},
+    founded: 1992,
+    scale: [
+      {v:{en:"100,000+ sales points (company site)", th:"จุดขายกว่า 100,000 แห่ง (เว็บบริษัท)"}, src:"natur_home"},
+      {v:{en:"20+ global brands; distribution in 81 provinces", th:"กว่า 20 แบรนด์ต่างประเทศ กระจายสินค้า 81 จังหวัด"}, src:"natur_about"}
+    ],
+    staff: null,
+    brands: {en:"Balocco, Belluci, TortaDolce, EMCO, Pop Buster, Olitalia, Huxol.", th:"Balocco, Belluci, TortaDolce, EMCO, Pop Buster, Olitalia, Huxol"},
+    channels: {en:"National chain markets, local shops and HoReCa.", th:"ห้างค้าปลีกระดับประเทศ ร้านค้าท้องถิ่น และโรงแรม/ร้านอาหาร"},
+    website: "https://naturgida.com.tr/",
+    fit: "high",
+    fitNote: {en:"Imported-food distributor since 1992 that says it reaches 100,000+ sales points across national chains, local shops and HoReCa in all 81 provinces. Its brands are biscuits, olive oil and sweeteners, not juices.", th:"ผู้จัดจำหน่ายอาหารนำเข้าตั้งแต่ปี 1992 ระบุว่าเข้าถึงจุดขายกว่า 100,000 แห่ง ทั้งห้างระดับประเทศ ร้านท้องถิ่น และโรงแรม/ร้านอาหาร ครบ 81 จังหวัด แบรนด์เป็นบิสกิต น้ำมันมะกอก และสารให้ความหวาน ไม่ใช่น้ำผลไม้"},
+    source: "natur_about",
+    phone: "+90 212 858 25 58",
+    contact: {email:"info@naturgida.com.tr", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"natur_contact"},
+    key: []
+  },
+  {
+    id: "dolfin", name: "Dolfin Gıda", nameTh: "ดอลฟิน กือดา",
+    category: "asian", role: {en:"Importer & distributor of international food brands", th:"ผู้นำเข้าและจัดจำหน่ายแบรนด์อาหารต่างประเทศ"},
+    city: "Istanbul", area: {en:"Eyüpsultan (office); warehouse in Beylikdüzü", th:"เอยุปสุลต่าน (สำนักงาน) คลังที่เบย์ลิกดูซือ"},
+    address: "Defterdar Mah. Otakçılar Cad. Kar Plaza Kat 1 No: 80/9, 34050 Eyüpsultan, Istanbul",
+    lat: 41.0385991, lon: 28.9356139, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Otakçılar Caddesi, Eyüpsultan.", th:"โดยประมาณ — หมุดอยู่บนถนนโอตักชือลาร์ เขตเอยุปสุลต่าน"},
+    founded: 1959,
+    scale: [
+      {v:{en:"In food since 1995", th:"ทำธุรกิจอาหารตั้งแต่ปี 1995"}, src:"dolfin_about"},
+      {v:{en:"34 brands", th:"34 แบรนด์"}, src:"dolfin_brands"}
+    ],
+    staff: null,
+    brands: {en:"34 brands, including Thai brands Crying Thaiger, Suree, Sunlee, TAS Brand, Teptip and Three Star Elephant, plus Kara 100% coconut water.", th:"34 แบรนด์ รวมแบรนด์ไทย Crying Thaiger, Suree, Sunlee, TAS Brand, Teptip และ Three Star Elephant และน้ำมะพร้าว Kara 100%"},
+    channels: {en:"Professional kitchens and retail.", th:"ครัวมืออาชีพ และร้านค้าปลีก"},
+    website: "https://dolfin.com.tr/",
+    fit: "conflict",
+    fitNote: {en:"Already imports Thai food brands, so it knows the category. But it sells Kara 100% coconut water, which competes directly with Malee Coco. Category conflict — worth a talk only if Kara is not exclusive or can sit beside Malee.", th:"นำเข้าแบรนด์อาหารไทยอยู่แล้ว จึงรู้จักหมวดนี้ แต่ขายน้ำมะพร้าว Kara 100% ซึ่งแข่งตรงกับมาลี โคโค่ ถือว่าชนหมวดสินค้า — คุยได้หาก Kara ไม่ใช่ตัวแทนแต่เพียงผู้เดียว หรือวางคู่กับมาลีได้"},
+    source: "dolfin_about",
+    phone: "+90 (212) 612 47 00",
+    contact: {email:"info@dolfin.com.tr", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"dolfin_contact"},
+    key: []
+  },
+  {
+    id: "duzey", name: "Düzey A.Ş. (Koç Group)", nameTh: "ดูเซย์ (กลุ่มโคช)",
+    category: "general", role: {en:"National FMCG sales & distribution company", th:"บริษัทขายและกระจายสินค้าอุปโภคบริโภคระดับประเทศ"},
+    city: "Istanbul", area: {en:"Taşdelen, Çekmeköy", th:"ทาชเดเลน เขตเชกเมเคอย"},
+    address: "Taşdelen Mah. Sırrı Çelik Bulvarı No: 7, 34788 Çekmeköy, Istanbul",
+    lat: 41.0299111, lon: 29.2328854, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Sırrı Çelik Bulvarı, Çekmeköy.", th:"โดยประมาณ — หมุดอยู่บนถนนเซอร์รี เชลิก เขตเชกเมเคอย"},
+    founded: 1975,
+    scale: [
+      {v:{en:"7 regional directorates, 42 sub-distributors, 38 mobile dealers", th:"สำนักงานภาค 7 แห่ง ตัวแทนจำหน่ายย่อย 42 ราย ตัวแทนเคลื่อนที่ 38 ราย"}, src:"duzey_about"},
+      {v:{en:"180,000 sales points", th:"จุดขาย 180,000 แห่ง"}, src:"duzey_about"}
+    ],
+    staff: null,
+    brands: {en:"Leading national and international FMCG brands; its brand page shows logos only, so brand names were not read.", th:"แบรนด์สินค้าอุปโภคบริโภคชั้นนำทั้งในและต่างประเทศ หน้าแบรนด์แสดงเฉพาะโลโก้ จึงไม่ได้อ่านชื่อแบรนด์"},
+    channels: {en:"Nationwide sales and distribution; also out-of-home (OoH).", th:"ขายและกระจายสินค้าทั่วประเทศ รวมช่องทางนอกบ้าน (OoH)"},
+    website: "https://duzey.com.tr/",
+    fit: "high",
+    fitNote: {en:"Koç Holding's FMCG company, calls itself Turkey's largest sales and distribution company, with 180,000 sales points. Biggest reach on this list, but a large company may want big volumes.", th:"บริษัทสินค้าอุปโภคบริโภคของโคช โฮลดิ้ง เรียกตัวเองว่าบริษัทขายและกระจายสินค้าที่ใหญ่ที่สุดของตุรกี มีจุดขาย 180,000 แห่ง เข้าถึงตลาดกว้างที่สุดในรายการนี้ แต่บริษัทใหญ่อาจต้องการยอดสั่งซื้อมาก"},
+    source: "duzey_about",
+    phone: "0216 430 02 00",
+    contact: {email:"kurumsaliletisim@duzey.com.tr", kind:{en:"Corporate communications", th:"สื่อสารองค์กร"}, src:"duzey_about"},
+    key: [
+      {name:"Arif Varolan", title:{en:"CEO", th:"ประธานเจ้าหน้าที่บริหาร"}, asof:{en:"Listed on management page, checked 18 Dec 2026", th:"ระบุในหน้าผู้บริหาร ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"duzey_mgmt"},
+      {name:"Hasan Aydın", title:{en:"Sales Director (Out of Home)", th:"ผู้อำนวยการฝ่ายขายนอกบ้าน"}, asof:{en:"Listed on management page, checked 18 Dec 2026", th:"ระบุในหน้าผู้บริหาร ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"duzey_mgmt"}
+    ]
+  },
+  {
+    id: "ekol", name: "Ekol Food", nameTh: "เอคอล ฟู้ด",
+    category: "horeca", role: {en:"Importer of world-cuisine foods for professional kitchens", th:"ผู้นำเข้าอาหารครัวโลกสำหรับครัวมืออาชีพ"},
+    city: "Istanbul", area: {en:"Eyüpsultan; centres in 7 cities", th:"เอยุปสุลต่าน มีศูนย์ใน 7 เมือง"},
+    address: "Mimar Sinan Mah. Sarı Lale Sok. No: 8, Eyüp, Istanbul",
+    lat: 41.1590621, lon: 28.9146365, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the centre of Mimar Sinan neighbourhood, Eyüpsultan.", th:"โดยประมาณ — หมุดอยู่กลางย่านมิมาร์ ซินาน เขตเอยุปสุลต่าน"},
+    founded: 2003,
+    scale: [
+      {v:{en:"About 1,500 products from 22 countries", th:"สินค้าเกือบ 1,500 รายการจาก 22 ประเทศ"}, src:"ekol_about"},
+      {v:{en:"Centres in Istanbul, Ankara, Izmir, Antalya, Bodrum, Bursa, Adana + 42 sub-dealers", th:"ศูนย์ในอิสตันบูล อังการา อิซเมียร์ อันตัลยา บอดรัม บูร์ซา อาดานา + ตัวแทนย่อย 42 ราย"}, src:"ekol_about"},
+      {v:{en:"4 warehouses, 12,000 pallet capacity; serves 81 provinces and Cyprus", th:"คลัง 4 แห่ง จุ 12,000 พาเลท ส่งครบ 81 จังหวัดและไซปรัส"}, src:"ekol_about"}
+    ],
+    staff: null,
+    brands: {en:"World-cuisine foods: cheeses, spices, rice, canned foods, pasta, vinegars, sauces, pickles, mushrooms.", th:"อาหารครัวโลก: ชีส เครื่องเทศ ข้าว อาหารกระป๋อง พาสต้า น้ำส้มสายชู ซอส ผักดอง เห็ด"},
+    channels: {en:"Professional kitchens: Turkish and foreign chefs, hotels and restaurants.", th:"ครัวมืออาชีพ: เชฟตุรกีและเชฟต่างชาติ โรงแรมและร้านอาหาร"},
+    website: "https://www.ekolfood.com/",
+    fit: "high",
+    fitNote: {en:"Food-service importer with centres in 7 cities and 42 sub-dealers, serving all 81 provinces. Canned foods are already in its range, so Malee's canned fruit fits. Best route into hotel and restaurant kitchens.", th:"ผู้นำเข้าสำหรับฟู้ดเซอร์วิส มีศูนย์ใน 7 เมืองและตัวแทนย่อย 42 ราย ส่งครบ 81 จังหวัด มีอาหารกระป๋องในสินค้าอยู่แล้ว ผลไม้กระป๋องของมาลีจึงเข้ากัน เหมาะเป็นช่องทางเข้าครัวโรงแรมและร้านอาหาร"},
+    source: "ekol_about",
+    phone: "0 (212) 321 31 71",
+    contact: {email:"info@ekolfood.com.tr", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"ekol_about"},
+    key: [
+      {name:"Önder Bilen", title:{en:"Founder (founded Ekol Food in 2003, per its about page)", th:"ผู้ก่อตั้ง (ก่อตั้งเอคอล ฟู้ดในปี 2003 ตามหน้าเกี่ยวกับเรา)"}, asof:{en:"About page, checked 18 Dec 2026", th:"หน้าเกี่ยวกับเรา ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"ekol_about"}
+    ]
+  },
+  {
+    id: "bidfood", name: "Bidfood Türkiye", nameTh: "บิดฟู้ด ตุรกี",
+    category: "horeca", role: {en:"Food-service distributor of imported food & beverage brands (Bidcorp group)", th:"ผู้จัดจำหน่ายแบรนด์อาหารและเครื่องดื่มนำเข้าสำหรับฟู้ดเซอร์วิส (กลุ่ม Bidcorp)"},
+    city: "Istanbul", area: {en:"Maslak, Sarıyer", th:"มัสลัก เขตซารือเยร์"},
+    address: "Maslak Mah. Dereboyu Cad. Meydan Sok. Beybi Giz Plaza No: 1 Kat 30, 34485 Sarıyer, Istanbul",
+    lat: 41.1099991, lon: 29.0205910, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the centre of Maslak neighbourhood.", th:"โดยประมาณ — หมุดอยู่กลางย่านมัสลัก"},
+    founded: null,
+    scale: [
+      {v:{en:"8,000+ HoReCa, chain, retail and office customers", th:"ลูกค้ากว่า 8,000 ราย ทั้งโรงแรม/ร้านอาหาร เชน ร้านค้า และสำนักงาน"}, src:"bidfood_tr"},
+      {v:{en:"24,000 m² of distribution centres", th:"ศูนย์กระจายสินค้ารวม 24,000 ตร.ม."}, src:"bidfood_tr"},
+      {v:{en:"Warehouses in Istanbul, Antalya, Ankara, Izmir, Bursa, Trakya, Bodrum", th:"คลังในอิสตันบูล อันตัลยา อังการา อิซเมียร์ บูร์ซา ทราคยา บอดรัม"}, src:"bidfood_about"}
+    ],
+    staff: null,
+    brands: {en:"Exclusive brands: illy, Monin, Bridor, Monbana, Fever-Tree, S.Pellegrino, Perrier.", th:"แบรนด์เอกสิทธิ์: illy, Monin, Bridor, Monbana, Fever-Tree, S.Pellegrino, Perrier"},
+    channels: {en:"Food service: hotels, restaurants, cafés, chains and offices.", th:"ฟู้ดเซอร์วิส: โรงแรม ร้านอาหาร คาเฟ่ เชน และสำนักงาน"},
+    website: "https://www.bidfood.com.tr/",
+    fit: "high",
+    fitNote: {en:"Leading food-service distributor, part of Bidcorp, with 8,000+ customers and warehouses in 7 places. Already sells premium drinks (Fever-Tree, S.Pellegrino, Perrier). Strong for juices and Malee Coco in hotels and restaurants.", th:"ผู้จัดจำหน่ายฟู้ดเซอร์วิสชั้นนำ ในกลุ่ม Bidcorp มีลูกค้ากว่า 8,000 ราย คลัง 7 แห่ง ขายเครื่องดื่มพรีเมียมอยู่แล้ว (Fever-Tree, S.Pellegrino, Perrier) เหมาะกับน้ำผลไม้และมาลี โคโค่ในโรงแรมและร้านอาหาร"},
+    source: "bidfood_about",
+    phone: "+90 850 850 50 50",
+    contact: {email:"dm@bidfood.com.tr", kind:{en:"Head office", th:"สำนักงานใหญ่"}, src:"bidfood_contact"},
+    key: []
+  },
+  {
+    id: "arma", name: "ARMA Dağıtım Gıda A.Ş.", nameTh: "อาร์มา ดาอือตึม",
+    category: "general", role: {en:"National FMCG sales & distribution network", th:"เครือข่ายขายและกระจายสินค้าอุปโภคบริโภคระดับประเทศ"},
+    city: "Istanbul", area: {en:"Yenibosna, Bahçelievler", th:"เยนิบอสนา เขตบาห์เชลิเอฟเลร์"},
+    address: "Yenibosna Merkez Mah. Cemal Ulusoy Cad. No: 23/1, Bahçelievler, Istanbul",
+    lat: 41.0179219, lon: 28.8119284, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Cemal Ulusoy Caddesi, Yenibosna.", th:"โดยประมาณ — หมุดอยู่บนถนนเจมาล อูลูซอย เยนิบอสนา"},
+    founded: null, foundedNote: {en:"25+ years in FMCG (company site)", th:"อยู่ในธุรกิจสินค้าอุปโภคบริโภคกว่า 25 ปี (เว็บบริษัท)"},
+    scale: [
+      {v:{en:"Active in all 81 provinces", th:"ดำเนินงานครบ 81 จังหวัด"}, src:"arma_about"},
+      {v:{en:"About 420,000 sales and consumption points", th:"จุดขายและจุดบริโภคราว 420,000 แห่ง"}, src:"arma_about"}
+    ],
+    staff: null,
+    brands: {en:"Says it is the official Turkish distributor of well-known international brands; food & beverage is among its categories.", th:"ระบุว่าเป็นผู้จัดจำหน่ายอย่างเป็นทางการในตุรกีของแบรนด์ต่างประเทศที่มีชื่อเสียง มีหมวดอาหารและเครื่องดื่ม"},
+    channels: {en:"Modern retail, traditional channel, HoReCa, fuel stations, e-commerce.", th:"ค้าปลีกสมัยใหม่ ร้านค้าดั้งเดิม โรงแรม/ร้านอาหาร ปั๊มน้ำมัน อีคอมเมิร์ซ"},
+    website: "https://armadagitim.com/",
+    fit: "medium",
+    fitNote: {en:"Very wide national reach (about 420,000 points) across every channel, but it describes itself as a distribution operator rather than an importer. Could be a distribution partner behind an importer.", th:"เข้าถึงทั่วประเทศกว้างมาก (ราว 420,000 จุด) ครบทุกช่องทาง แต่ระบุว่าเป็นผู้ให้บริการกระจายสินค้ามากกว่าผู้นำเข้า อาจเป็นคู่กระจายสินค้าให้ผู้นำเข้า"},
+    source: "arma_about",
+    phone: "+90 212 809 26 07",
+    contact: {email:"arma@armadagitim.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"arma_about"},
+    key: []
+  },
+  {
+    id: "sohe", name: "SOHE Gıda A.Ş.", nameTh: "โซเฮ กือดา",
+    category: "general", role: {en:"FMCG sales & distribution company", th:"บริษัทขายและกระจายสินค้าอุปโภคบริโภค"},
+    city: "Istanbul", area: {en:"Yenişehir, Pendik", th:"เยนิเชฮีร์ เขตเพนดิค"},
+    address: "Yenişehir Mah. Mustafa Akyol Sok. Arwen Merlis Sitesi A Blok No: 7A D: 39, Pendik, Istanbul",
+    lat: 40.9306050, lon: 29.3044984, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Mustafa Akyol Sokak, Pendik.", th:"โดยประมาณ — หมุดอยู่บนซอยมุสตาฟา อักยอล เพนดิค"},
+    founded: 2015,
+    scale: [
+      {v:{en:"7 regional directorates, 70 sub-distributors, 40 mobile dealers", th:"สำนักงานภาค 7 แห่ง ตัวแทนจำหน่ายย่อย 70 ราย ตัวแทนเคลื่อนที่ 40 ราย"}, src:"sohe_home"},
+      {v:{en:"About 10,000 points", th:"ราว 10,000 จุด"}, src:"sohe_home"}
+    ],
+    staff: null,
+    brands: {en:"National and international FMCG brands (not named on the pages read).", th:"แบรนด์สินค้าอุปโภคบริโภคในและต่างประเทศ (หน้าที่อ่านไม่ได้ระบุชื่อ)"},
+    channels: {en:"Petrol stations, grocery and deli shops, hotels, canteens, cafés, beaches and more.", th:"ปั๊มน้ำมัน ร้านขายของชำและร้านอาหารสำเร็จ โรงแรม โรงอาหาร คาเฟ่ ชายหาด และอื่น ๆ"},
+    website: "https://www.sohe.com.tr/",
+    fit: "medium",
+    fitNote: {en:"National FMCG distributor since 2015 with about 10,000 points, strong in traditional outlets and petrol stations. Smaller reach than Düzey or ARMA.", th:"ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคระดับประเทศตั้งแต่ปี 2015 มีราว 10,000 จุด แข็งในร้านค้าดั้งเดิมและปั๊มน้ำมัน เข้าถึงน้อยกว่าดูเซย์หรืออาร์มา"},
+    source: "sohe_home",
+    phone: "0216 466 26 02",
+    contact: {email:"info@sohe.com.tr", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"sohe_contact"},
+    key: []
+  },
+  {
+    id: "neta", name: "NETA Gıda (Neta Pazarlama Gıda A.Ş.)", nameTh: "เนตา กือดา",
+    category: "beverages", role: {en:"Imported food & beverage distributor", th:"ผู้จัดจำหน่ายอาหารและเครื่องดื่มนำเข้า"},
+    city: "Istanbul", area: {en:"Güzelyalı, Pendik", th:"กูเซลยาลือ เขตเพนดิค"},
+    address: "Güzelyalı Mah. Sahilyolu Bulvarı No: 70/6, Pendik, Istanbul",
+    lat: 40.8605709, lon: 29.2821813, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the centre of Güzelyalı neighbourhood, Pendik.", th:"โดยประมาณ — หมุดอยู่กลางย่านกูเซลยาลือ เพนดิค"},
+    founded: null, foundedNote: {en:"Dr Pepper & Canada Dry importer since 2019", th:"นำเข้า Dr Pepper และ Canada Dry ตั้งแต่ปี 2019"},
+    scale: [],
+    staff: null,
+    brands: {en:"Dr Pepper and Canada Dry soft drinks (Orangina Schweppes Europe), imported and distributed in Turkey since 2019.", th:"น้ำอัดลม Dr Pepper และ Canada Dry (Orangina Schweppes Europe) นำเข้าและจัดจำหน่ายในตุรกีตั้งแต่ปี 2019"},
+    channels: {en:"Retail shelves, through distribution partners.", th:"ชั้นวางร้านค้าปลีก ผ่านพันธมิตรกระจายสินค้า"},
+    website: "https://netagida.com/hakkimizda/",
+    webNote: {en:"About page; the home page loops on redirect", th:"หน้าเกี่ยวกับเรา เพราะหน้าแรกวนเปลี่ยนเส้นทาง"},
+    fit: "medium",
+    fitNote: {en:"Beverage importer that already handles imported soft drinks. Good drinks know-how, but no public size facts and it may compete for shelf space with its own sodas.", th:"ผู้นำเข้าเครื่องดื่มที่นำเข้าน้ำอัดลมอยู่แล้ว รู้เรื่องเครื่องดื่มดี แต่ไม่มีข้อมูลขนาดสาธารณะ และอาจแข่งพื้นที่ชั้นวางกับน้ำอัดลมของตัวเอง"},
+    source: "neta_about",
+    phone: "+90 850 242 66 40",
+    contact: {email:"bilgi@netagida.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"neta_contact", alt:true, altEmail:"satis@netagida.com", altSrc:"neta_contact"},
+    key: []
+  },
+  {
+    id: "interbrands", name: "Interbrands Dış Ticaret A.Ş. (Hakay Group)", nameTh: "อินเตอร์แบรนด์ส (กลุ่มฮาคาย)",
+    category: "general", role: {en:"Importer, distributor & marketer of premium imported foods", th:"ผู้นำเข้า จัดจำหน่าย และทำการตลาดอาหารนำเข้าพรีเมียม"},
+    city: "Istanbul", area: {en:"Address not published; pin is Istanbul city level", th:"ไม่ระบุที่อยู่ หมุดระดับเมืองอิสตันบูล"},
+    address: "Istanbul (street address not published on the group site)",
+    lat: 41.0063810, lon: 28.9758715, coordNote: "approximate",
+    coordLabel: {en:"City-level pin — no street address published.", th:"หมุดระดับเมือง — ไม่มีการระบุที่อยู่"},
+    founded: 2002,
+    scale: [
+      {v:{en:"20+ years in the sector", th:"อยู่ในวงการกว่า 20 ปี"}, src:"interbrands"}
+    ],
+    staff: null,
+    brands: {en:"Premium imported food products (brands not named on the page).", th:"อาหารนำเข้าพรีเมียม (หน้าเว็บไม่ได้ระบุชื่อแบรนด์)"},
+    channels: {en:"Chain supermarkets, traditional retailers, petrol stations and local outlets.", th:"ซูเปอร์มาร์เก็ตเชน ร้านค้าดั้งเดิม ปั๊มน้ำมัน และร้านค้าท้องถิ่น"},
+    website: "https://hakaygroup.com/en/our-companies/interbrands/",
+    webNote: {en:"Group page", th:"หน้าของกลุ่มบริษัท"},
+    fit: "medium",
+    fitNote: {en:"Premium imported-food importer since 2002 with chain supermarket and traditional retail reach. Few public details; contact is a web form only.", th:"ผู้นำเข้าอาหารพรีเมียมตั้งแต่ปี 2002 เข้าถึงซูเปอร์มาร์เก็ตเชนและร้านค้าดั้งเดิม ข้อมูลสาธารณะน้อย ติดต่อได้ทางแบบฟอร์มเว็บเท่านั้น"},
+    source: "interbrands",
+    contact: {},
+    key: []
+  },
+  {
+    id: "greatwall", name: "Great Wall Gıda", nameTh: "เกรต วอลล์ กือดา",
+    category: "asian", role: {en:"Far East & world-cuisine food supplier", th:"ผู้จัดหาอาหารเอเชียตะวันออกและครัวโลก"},
+    city: "Adana", area: {en:"Seyhan", th:"เซย์ฮาน"},
+    address: "Onur Mah. 4. Cadde Sema Toplu İş Merkezi No: 16/A, Seyhan, Adana",
+    lat: 36.9918536, lon: 35.2655826, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the centre of Onur neighbourhood, Seyhan.", th:"โดยประมาณ — หมุดอยู่กลางย่านโอนูร์ เซย์ฮาน"},
+    founded: 2002,
+    scale: [
+      {v:{en:"3,000 m² indoor area and 3 warehouses", th:"พื้นที่ในร่ม 3,000 ตร.ม. และคลัง 3 แห่ง"}, src:"gw_home"},
+      {v:{en:"1,000+ Far East cuisine products imported and distributed", th:"นำเข้าและจัดจำหน่ายสินค้าครัวเอเชียตะวันออกกว่า 1,000 รายการ"}, src:"gw_home"}
+    ],
+    staff: null,
+    brands: {en:"Japanese, Chinese, Korean and Thai ingredients; has a Thai cuisine product section.", th:"วัตถุดิบญี่ปุ่น จีน เกาหลี และไทย มีหมวดสินค้าครัวไทย"},
+    channels: {en:"Restaurants, hotels and shops using Asian ingredients.", th:"ร้านอาหาร โรงแรม และร้านค้าที่ใช้วัตถุดิบเอเชีย"},
+    website: "https://greatwallgida.com/",
+    fit: "medium",
+    fitNote: {en:"Asian-food specialist outside Istanbul that already sells Thai ingredients. Useful for the south of Turkey and Asian restaurants; mainly ingredients, not drinks.", th:"ผู้เชี่ยวชาญอาหารเอเชียนอกอิสตันบูล ขายวัตถุดิบไทยอยู่แล้ว มีประโยชน์สำหรับภาคใต้ของตุรกีและร้านอาหารเอเชีย เน้นวัตถุดิบ ไม่ใช่เครื่องดื่ม"},
+    source: "gw_home",
+    phone: "0322 429 10 30",
+    contact: {email:"satis@greatwall.com.tr", kind:{en:"Sales", th:"ฝ่ายขาย"}, src:"gw_contact"},
+    key: [
+      {name:"Hüseyin Azboy", title:{en:"Founder (founded Great Wall Gıda in 2002)", th:"ผู้ก่อตั้ง (ก่อตั้งเกรต วอลล์ กือดาในปี 2002)"}, asof:{en:"Home page timeline, checked 18 Dec 2026", th:"ไทม์ไลน์หน้าแรก ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"gw_home"}
+    ]
+  },
+  {
+    id: "serko", name: "Serko Gıda", nameTh: "เซอร์โก กือดา",
+    category: "asian", role: {en:"Importer of original Japanese foods", th:"ผู้นำเข้าอาหารญี่ปุ่นแท้"},
+    city: "Istanbul", area: {en:"Kuştepe, Şişli", th:"คุชเทเป เขตชิชลี"},
+    address: "Tomurcuk Sok. İzmen Sitesi B Blok D. 69, Kuştepe Mah., Şişli, Istanbul",
+    lat: 41.0719821, lon: 28.9909667, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is the centre of Kuştepe neighbourhood, Şişli.", th:"โดยประมาณ — หมุดอยู่กลางย่านคุชเทเป ชิชลี"},
+    founded: 1982,
+    scale: [
+      {v:{en:"35+ years in Japanese food imports", th:"นำเข้าอาหารญี่ปุ่นมากว่า 35 ปี"}, src:"serko_home"}
+    ],
+    staff: null,
+    brands: {en:"Original Japanese food products.", th:"อาหารญี่ปุ่นแท้"},
+    channels: {en:"Top Japanese and Far East restaurants, bars, cafés, resorts and 5-star hotels; Japanese corporate clients.", th:"ร้านอาหารญี่ปุ่นและเอเชียตะวันออกชั้นนำ บาร์ คาเฟ่ รีสอร์ต และโรงแรม 5 ดาว รวมลูกค้าองค์กรญี่ปุ่น"},
+    website: "https://www.serkogida.com/",
+    fit: "low",
+    fitNote: {en:"Niche Japanese-food importer for high-end Asian restaurants and hotels. Small, specialist reach.", th:"ผู้นำเข้าอาหารญี่ปุ่นเฉพาะกลุ่ม สำหรับร้านอาหารเอเชียและโรงแรมระดับสูง เข้าถึงตลาดแคบ"},
+    source: "serko_home",
+    contact: {email:"bilgi@serkogida.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"serko_home"},
+    key: []
+  },
+  {
+    id: "tadco", name: "Tadco Food", nameTh: "แทดโก ฟู้ด",
+    category: "horeca", role: {en:"Supplier of world-cuisine foods to professionals", th:"ผู้จัดหาอาหารครัวโลกสำหรับมืออาชีพ"},
+    city: "Istanbul", area: {en:"Maslak", th:"มัสลัก"},
+    address: "Ahi Evran Cad. Olive Plaza No: 11 Kat: 4, 34485 Maslak, Istanbul",
+    lat: 41.1132380, lon: 29.0215661, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is on Ahi Evran Caddesi, Maslak.", th:"โดยประมาณ — หมุดอยู่บนถนนอาฮี เอฟราน มัสลัก"},
+    founded: 1990,
+    scale: [],
+    staff: null,
+    brands: {en:"Asian sauces, sushi rice, cheeses, creams, and fruit purées (passion fruit, pineapple, mango, lychee, coconut cream).", th:"ซอสเอเชีย ข้าวซูชิ ชีส ครีม และพิวเร่ผลไม้ (เสาวรส สับปะรด มะม่วง ลิ้นจี่ ครีมมะพร้าว)"},
+    channels: {en:"Professional kitchens and food lovers (gastronomy).", th:"ครัวมืออาชีพและผู้รักการทำอาหาร"},
+    website: "https://www.tadcofood.com/",
+    fit: "medium",
+    fitNote: {en:"Food-service supplier since 1990 with Asian products and fruit purées. Could suit Malee fruit products for kitchens; no public size facts.", th:"ผู้จัดหาสำหรับฟู้ดเซอร์วิสตั้งแต่ปี 1990 มีสินค้าเอเชียและพิวเร่ผลไม้ อาจเหมาะกับสินค้าผลไม้ของมาลีสำหรับครัว ไม่มีข้อมูลขนาดสาธารณะ"},
+    source: "tadco_home",
+    phone: "0212 210 93 10",
+    contact: {email:"info@tadcofood.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"tadco_home"},
+    key: []
+  },
+  {
+    id: "doa", name: "Doa Gurme (Doa Gourmet)", nameTh: "โดอา กูร์เม",
+    category: "asian", role: {en:"Supplier of local & imported gourmet foods, Asian cuisine pioneer", th:"ผู้จัดหาอาหารกูร์เมในและต่างประเทศ ผู้บุกเบิกครัวเอเชีย"},
+    city: "Istanbul", area: {en:"Address not published on its site; pin is Istanbul city level", th:"เว็บไม่ระบุที่อยู่ หมุดระดับเมืองอิสตันบูล"},
+    address: "Istanbul (street address not published on its site)",
+    lat: 41.0707456, lon: 29.0509414, coordNote: "approximate",
+    coordLabel: {en:"City-level pin — no street address published on its site.", th:"หมุดระดับเมือง — เว็บไม่ระบุที่อยู่"},
+    founded: null, foundedNote: {en:"Started in the early 2000s", th:"เริ่มกิจการช่วงต้นทศวรรษ 2000"},
+    scale: [
+      {v:{en:"Serves Istanbul, Ankara, Izmir and Antalya", th:"ให้บริการอิสตันบูล อังการา อิซเมียร์ และอันตัลยา"}, src:"doa_home"}
+    ],
+    staff: null,
+    brands: {en:"Kikkoman, Mizkan, Tassya, De Cecco, Ocean Spray and others; also exports Turkish wild mushrooms.", th:"Kikkoman, Mizkan, Tassya, De Cecco, Ocean Spray และอื่น ๆ และส่งออกเห็ดป่าตุรกี"},
+    channels: {en:"Prestigious hotels, restaurants and cafés.", th:"โรงแรม ร้านอาหาร และคาเฟ่ระดับสูง"},
+    website: "https://doagurme.com/",
+    fit: "low",
+    fitNote: {en:"Gourmet and Asian supplier to top hotels and restaurants. Niche; sells Ocean Spray juice, so some drink overlap.", th:"ผู้จัดหาอาหารกูร์เมและเอเชียให้โรงแรมและร้านอาหารระดับสูง เฉพาะกลุ่ม ขายน้ำผลไม้ Ocean Spray จึงมีเครื่องดื่มทับซ้อนบ้าง"},
+    source: "doa_home",
+    contact: {email:"info@doagurme.com", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"doa_home"},
+    key: []
+  },
+  {
+    id: "bigbrands", name: "Big Brands Turkey", nameTh: "บิก แบรนด์ส ตุรกี",
+    category: "general", role: {en:"FMCG import, export & transit trader", th:"ผู้ค้าส่งออก นำเข้า และผ่านแดนสินค้าอุปโภคบริโภค"},
+    city: "Gaziantep", area: {en:"Başpınar OSB, Şehitkamil; Istanbul office in Esenyurt", th:"นิคมบาชปึนาร์ เชฮิตคามิล มีสำนักงานอิสตันบูลที่ย่านเอเซนยูร์ต"},
+    address: "5. Organize Sanayi Bölgesi 83551 Nolu Cad. No: 10, Başpınar, Şehitkamil, Gaziantep",
+    lat: 37.1668252, lon: 37.3345379, coordNote: "approximate",
+    coordLabel: {en:"Approximate — pin is in Başpınar organised industrial zone.", th:"โดยประมาณ — หมุดอยู่ในนิคมอุตสาหกรรมบาชปึนาร์"},
+    founded: 2014,
+    scale: [
+      {v:{en:"20,000+ FMCG products imported and exported", th:"นำเข้าและส่งออกสินค้าอุปโภคบริโภคกว่า 20,000 รายการ"}, src:"bb_home"},
+      {v:{en:"Works with 500+ international brands", th:"ทำงานกับกว่า 500 แบรนด์ต่างประเทศ"}, src:"bb_home"}
+    ],
+    staff: null,
+    brands: {en:"Food and drink, tea and coffee, snacks, plus home and personal care.", th:"อาหารและเครื่องดื่ม ชาและกาแฟ ขนมขบเคี้ยว รวมของใช้ในบ้านและของใช้ส่วนตัว"},
+    channels: {en:"Trade with suppliers and supermarket chains, in Turkey and abroad.", th:"ค้าขายกับซัพพลายเออร์และซูเปอร์มาร์เก็ตเชน ทั้งในและต่างประเทศ"},
+    website: "https://bigbrands.com.tr/",
+    fit: "low",
+    fitNote: {en:"FMCG trader founded in 2014 that imports and exports, rather than a distributor with its own sales force. Could be a trading route; two managers are named publicly.", th:"ผู้ค้าสินค้าอุปโภคบริโภค ก่อตั้งปี 2014 ทำทั้งนำเข้าและส่งออก ไม่ใช่ผู้จัดจำหน่ายที่มีทีมขายของตัวเอง อาจเป็นช่องทางค้าขาย มีชื่อผู้จัดการ 2 คนเปิดเผยต่อสาธารณะ"},
+    source: "bb_about",
+    phone: "+90 (850) 622 84 54",
+    contact: {email:"info@bigbrands.com.tr", kind:{en:"General", th:"อีเมลทั่วไป"}, src:"bb_contact"},
+    key: [
+      {name:"Efe Özger", title:{en:"Manager (Müdür)", th:"ผู้จัดการ"}, email:"efe.ozger@bigbrands.com.tr", asof:{en:"Board page, checked 18 Dec 2026", th:"หน้าคณะกรรมการ ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"bb_board"},
+      {name:"Muhammed Devvud", title:{en:"Manager (Müdür)", th:"ผู้จัดการ"}, email:"mohamed.daoudo@bigbrands.com.tr", asof:{en:"Board page, checked 18 Dec 2026", th:"หน้าคณะกรรมการ ตรวจเมื่อ 18 ธ.ค. 2026"}, src:"bb_board"}
+    ]
+  }
+];
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + (c.id === "koza" ? ' · ' + (LANG==="th" ? "หน้าติดต่อมีโทรศัพท์เท่านั้น · " : "contact page lists phone only · ") + ea("koza_contact", t(UI.source)) : c.id === "interbrands" ? ' · ' + (LANG==="th" ? "มีเฉพาะแบบฟอร์มติดต่อ · " : "contact form only · ") + ea("hakay_contact", t(UI.source)) : '') + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (k.alt) h += '<span class="kind">' + (LANG === "th" ? "มีอีกอีเมล: " : "Also listed: ") + ml(k.altEmail) + ' · ' + ea(k.altSrc, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + (k.src2 ? " · " + ea(k.src2, t(UI.source)) : "") + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = {
+      high: {en:"High", th:"เหมาะมาก"},
+      medium: {en:"Medium", th:"ปานกลาง"},
+      low: {en:"Secondary", th:"รอง"},
+      conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"}
+    };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+
+    let activeCat = "all";
+    let query = "";
+    let sortKey = "fitRank";
+    let sortDir = 1;
+    let map, markers = {};
+
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ไม่มียอดขายสาธารณะ · แสดงข้อมูลขนาดแทน" : "No public sales figures · size facts shown instead") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + COMPANIES.filter(c => c.fit === "high").map(c => c.name.split(" (")[0]).join(", ") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ทุกอีเมลมีแหล่งที่มา" : "From each company's own site · every address sourced") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      const inp = el.querySelector("input");
+      inp.addEventListener("input", () => { query = inp.value.trim(); refresh(); });
+    }
+
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = c.scale.map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br>' +
+        '<span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' +
+        scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) +
+        t(UI.email) + ': ' + emailHtml(c) +
+        t(UI.key) + ': ' + keyHtml(c);
+    }
+
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView([39.0, 33.0], 6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map);
+        markers[c.id] = m;
+      });
+      const b = L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon]));
+      map.fitBounds(b, { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({
+        className: "",
+        html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>',
+        iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8]
+      });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) =>
+        '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>'
+      ).join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id];
+        if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) { map.removeLayer(m); }
+      });
+    }
+
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      const tb = document.querySelector("#dir tbody");
+      tb.innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr>' +
+          '<td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td>' +
+          '<td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td>' +
+          '<td class="emcell">' + emailHtml(c) + '</td>' +
+          '<td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัด: OpenStreetMap Nominatim, 18 ธันวาคม 2026 แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Coordinates: OpenStreetMap Nominatim, 18 December 2026. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในตุรกี — มาลี กรุ๊ป (ตัวอย่าง)" : "Turkey Food Importers & Distributors — Malee Group (mock-up)";
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers();
+      renderTable();
+    }
+
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang();
+    refresh();
+  </script>
+
+<!-- IBO-START -->
+<script>
+// International Business Ops: embedded-tab helper (added 18 December 2026).
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  var cur = "en";
+  var TX = window.IBO_TH || null;
+  var PREFIX = window.IBO_TH_PREFIX || [];
+  var SUFFIX = window.IBO_TH_SUFFIX || [];
+
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+
+  function lookup(key) {
+    if (TX[key] !== undefined) return TX[key];
+    var i, p, rest;
+    for (i = 0; i < PREFIX.length; i++) {
+      p = PREFIX[i];
+      if (key.indexOf(p[0]) === 0 && key.length > p[0].length) {
+        rest = key.slice(p[0].length);
+        var rt = rest.replace(/^\s+|\s+$/g, "");
+        return p[1] + rest.slice(0, rest.length - rest.replace(/^\s+/, "").length) + (TX[rt] !== undefined ? TX[rt] : rt) + rest.slice(rest.replace(/\s+$/, "").length);
+      }
+    }
+    for (i = 0; i < SUFFIX.length; i++) {
+      p = SUFFIX[i];
+      if (key.length > p[0].length && key.slice(-p[0].length) === p[0]) {
+        rest = key.slice(0, -p[0].length);
+        var r2 = rest.replace(/^\s+|\s+$/g, "");
+        return (TX[r2] !== undefined ? TX[r2] : r2) + rest.slice(rest.replace(/\s+$/, "").length) + p[1];
+      }
+    }
+    var m = key.match(/^(CUI|BIN) (.+?) · (.+)$/);
+    if (m && TX[m[3]] !== undefined) return m[1] + " " + m[2] + " · " + TX[m[3]];
+    m = key.match(/^· (.+)$/);
+    if (m && TX[m[1]] !== undefined) return "· " + TX[m[1]];
+    m = key.match(/^· ([\d.,]+ (?:m|bn) EUR) · (\d[\d,]*) staff \(2025\)$/);
+    if (m) return "· " + m[1] + " · พนักงาน " + m[2] + " คน (2025)";
+    m = key.match(/^Tax paid 2025: (.+?) ·$/);
+    if (m) return "ภาษีที่จ่ายปี 2025: " + m[1] + " ·";
+    return undefined;
+  }
+
+  function translateNode(root) {
+    if (!TX) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (n.parentElement && ["SCRIPT", "STYLE"].indexOf(n.parentElement.tagName) >= 0) continue;
+      var raw = n.nodeValue;
+      var key = raw.replace(/\s+/g, " ").trim();
+      if (!key) continue;
+      if (n.__en === undefined) n.__en = raw;
+      if (cur === "th") {
+        var th = lookup(key);
+        if (th !== undefined) {
+          var lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+          if (n.nodeValue !== lead + th + tail) n.nodeValue = lead + th + tail;
+        }
+      } else if (n.nodeValue !== n.__en) {
+        n.nodeValue = n.__en;
+      }
+    }
+    var inputs = root.querySelectorAll ? root.querySelectorAll("input[placeholder]") : [];
+    for (var k = 0; k < inputs.length; k++) {
+      var inp = inputs[k];
+      if (inp.__en === undefined) inp.__en = inp.getAttribute("placeholder");
+      var pk = inp.__en.replace(/\s+/g, " ").trim();
+      inp.setAttribute("placeholder", cur === "th" && TX[pk] !== undefined ? TX[pk] : inp.__en);
+    }
+  }
+  var busy = false;
+  function applyDict() {
+    if (!TX) return;
+    busy = true;
+    translateNode(document.body);
+    document.documentElement.lang = cur;
+    if (window.IBO_TITLE) document.title = cur === "th" ? window.IBO_TITLE.th : window.IBO_TITLE.en;
+    busy = false;
+  }
+  if (TX) {
+    new MutationObserver(function () { if (!busy && cur === "th") applyDict(); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    cur = l;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    } else {
+      applyDict();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  // Leaflet maps inside a hidden tab can start with zero size; fix when shown or resized.
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  window.addEventListener("resize", function () {});
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>International Business Ops — Malee Group</title>
+  <meta name="description" content="Malee Group international business ops: food importers and distributors in Romania, Kazakhstan, Jordan and Turkey." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#07080c; --card:#14161e; --ink:#eceae3; --muted:#9a978c; --line:#2a2d38; --gold:#d4b06a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    html[lang=th] body { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .top { position: sticky; top: 0; z-index: 50; background: rgba(7,8,12,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top .wrap { max-width: 1240px; margin: 0 auto; padding: 14px 20px 0; }
+    .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .kicker { color: var(--gold); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 28px; margin: 4px 0 2px; }
+    html[lang=th] h1 { font-family: "Noto Sans Thai", sans-serif; }
+    .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; }
+    .langbar { display: flex; gap: 6px; flex: none; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .tabs { display: flex; gap: 4px; overflow-x: auto; }
+    .tabs button { appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 15px; font-weight: 500; padding: 10px 16px; cursor: pointer; white-space: nowrap; }
+    .tabs button:hover { color: var(--ink); }
+    .tabs button.on { color: var(--ink); border-bottom-color: var(--gold); }
+    .tabs button .n { color: var(--muted); font-size: 12px; margin-left: 6px; }
+    .frames { position: relative; }
+    iframe.country { display: none; width: 100%; border: 0; height: calc(100vh - 130px); min-height: 600px; background: var(--bg); }
+    iframe.country.on { display: block; }
+    .foot { max-width: 1240px; margin: 0 auto; padding: 10px 20px 16px; color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    .foot a { color: var(--muted); }
+    @media (max-width: 640px) { h1 { font-size: 22px; } .tabs button { padding: 10px 12px; font-size: 14px; } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
+          <h1 data-en="International Business Ops" data-th="International Business Ops · งานธุรกิจต่างประเทศ">International Business Ops</h1>
+          <p class="sub" data-en="Food importers and distributors by country. Pick a tab: Romania, Kazakhstan, Jordan or Turkey." data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหาร แยกตามประเทศ เลือกแท็บ: โรมาเนีย คาซัคสถาน จอร์แดน หรือตุรกี">Food importers and distributors by country. Pick a tab: Romania, Kazakhstan, Jordan or Turkey.</p>
+        </div>
+        <div class="langbar" role="group" aria-label="Language">
+          <button type="button" data-lang="en" class="on">EN</button>
+          <button type="button" data-lang="th">ไทย</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-c="romania" data-en="Romania" data-th="โรมาเนีย">Romania</button>
+        <button type="button" role="tab" data-c="kazakhstan" data-en="Kazakhstan" data-th="คาซัคสถาน">Kazakhstan</button>
+        <button type="button" role="tab" data-c="jordan" data-en="Jordan" data-th="จอร์แดน">Jordan</button>
+        <button type="button" role="tab" data-c="turkey" data-en="Turkey" data-th="ตุรกี">Turkey</button>
+      </div>
+    </div>
+  </div>
+  <div class="frames">
+    <iframe class="country" data-c="romania" title="Romania" loading="eager"></iframe>
+    <iframe class="country" data-c="kazakhstan" title="Kazakhstan" loading="eager"></iframe>
+    <iframe class="country" data-c="jordan" title="Jordan" loading="eager"></iframe>
+    <iframe class="country" data-c="turkey" title="Turkey" loading="eager"></iframe>
+  </div>
+  <div class="foot">
+    <span data-en="Original country pages:" data-th="หน้าเดิมของแต่ละประเทศ:">Original country pages:</span>
+    <a href="https://piyaster11.github.io/malee-romania-importers/" target="_blank" rel="noopener" data-en="Romania" data-th="โรมาเนีย">Romania</a>
+    <a href="https://piyaster11.github.io/malee-kazakhstan-importers/" target="_blank" rel="noopener" data-en="Kazakhstan" data-th="คาซัคสถาน">Kazakhstan</a>
+    <a href="https://piyaster11.github.io/malee-jordan-importers/" target="_blank" rel="noopener" data-en="Jordan" data-th="จอร์แดน">Jordan</a>
+    <a href="https://piyaster11.github.io/malee.html" target="_blank" rel="noopener" data-en="Malee hub" data-th="หน้าหลักมาลี">Malee hub</a>
+  </div>
+  <script>
+    const COUNTRIES = ["romania", "kazakhstan", "jordan", "turkey"];
+    let LANG = "en";
+    try { const s = localStorage.getItem("ibo-lang"); if (s === "th" || s === "en") LANG = s; } catch (e) {}
+    const frames = {};
+    document.querySelectorAll("iframe.country").forEach(f => { frames[f.dataset.c] = f; });
+    let current = "romania";
+
+    function hashCountry() {
+      const h = (location.hash || "").replace("#", "").toLowerCase();
+      return COUNTRIES.includes(h) ? h : null;
+    }
+    function sendLang(c) {
+      const f = frames[c];
+      try { if (f.contentWindow) f.contentWindow.postMessage({ ibo: "lang", lang: LANG }, "*"); } catch (e) {}
+    }
+    function show(c, push) {
+      current = c;
+      COUNTRIES.forEach(k => {
+        const f = frames[k];
+        const on = k === c;
+        if (on && !f.getAttribute("src")) f.setAttribute("src", k + "/?embed=1&lang=" + LANG);
+        f.classList.toggle("on", on);
+      });
+      document.querySelectorAll(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.c === c); b.setAttribute("aria-selected", b.dataset.c === c ? "true" : "false"); });
+      if (push && location.hash !== "#" + c) history.replaceState(null, "", "#" + c);
+      sendLang(c);
+      try { frames[c].contentWindow.dispatchEvent(new Event("resize")); } catch (e) {}
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.textContent = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? "International Business Ops — มาลี กรุ๊ป" : "International Business Ops — Malee Group";
+      COUNTRIES.forEach(sendLang);
+    }
+    document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.c, true));
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.setItem("ibo-lang", LANG); } catch (e) {} applyLang(); });
+    window.addEventListener("hashchange", () => { const c = hashCountry(); if (c && c !== current) show(c, false); });
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.ibo === "ready") { COUNTRIES.forEach(k => { if (frames[k].contentWindow === ev.source) sendLang(k); }); }
+    });
+    applyLang();
+    show(hashCountry() || "romania", false);
+  </script>
+</body>
+</html>

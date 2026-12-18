@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Romania Food Importers &amp; Distributors — Malee Group (mock-up)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --bg-2: #0d0f15;
+      --card: #14161e;
+      --card-2: #1a1d27;
+      --ink: #eceae3;
+      --muted: #9a978c;
+      --line: #2a2d38;
+      --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14);
+      --green: #5ecf9a;
+      --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8;
+      --blue-soft: rgba(122,166,232,.14);
+      --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14);
+      --red: #e08a7a;
+      --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.retail { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button, .rangebar button {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px;
+    }
+    .controls button.on, .rangebar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    @media (max-width: 700px) {
+      #map { height: 420px; }
+      .kpi .val { font-size: 22px; }
+    }
+
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.webcell a, .web a { white-space: nowrap; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="app">
+    <div class="wrap">
+      <div class="kicker">Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only</div>
+      <h1>Romania food importers &amp; distributors</h1>
+      <p>A working map of the companies most useful if Malee wants to put Thai juices, coconut water, canned fruit or plant milk on Romanian shelves — national FMCG distributors, beverage specialists, Asian/ethnic importers, and the two cash-and-carry chains that supply HoReCa and independent shops.</p>
+      <p><span class="badge mock">Mock-up</span> Compiled 17 November 2026 (Asia/Bangkok). Every turnover and headcount is from 2025 annual accounts republished from Ministry of Finance filings. Pins are geocoded from the registered or published office; <span class="badge approx">Approximate</span> means the pin is at street, village or town level, not the door.</p>
+      <nav class="toc">
+        <a href="#kpis">Snapshot</a>
+        <a href="#map-sec">Map</a>
+        <a href="#shortlist">Best-fit partners</a>
+        <a href="#table">Directory</a>
+        <a href="#method">Methodology</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2>Snapshot</h2>
+      <p class="lead">Fifteen companies, all with a 2025 filed turnover. Grocery multiples such as Lidl and Kaufland also import directly — they are described under Methodology, not plotted, so retail sales do not crowd out distributors.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+
+    <section class="block" id="map-sec">
+      <h2>Locations</h2>
+      <p class="lead">Markers are coloured by category. Click a pin for address, 2025 turnover and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+
+    <section class="block" id="shortlist">
+      <h2>Best-fit partners for Malee</h2>
+      <p class="lead">A shortlist for a first conversation, not an approved partner list. Reasoning is based only on public reach, category fit and the absence of an obvious juice-aisle conflict. No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card">
+          <div class="badge high">High fit</div>
+          <h3>Aquila Part Prod Com</h3>
+          <div class="cardemail" data-ids="aquila"></div>
+          <p>Listed national FMCG distributor in Ploiești, with organised trade, traditional trade, foodservice and vending. 2025 legal-entity turnover was 3.08 bn RON and the group preliminarily reported nearly 3.5 bn RON including recent acquisitions. It already carries food brands of its own and is not a competing juice manufacturer. Best general route into stores and HoReCa.</p>
+        </article>
+        <article class="card">
+          <div class="badge high">High fit</div>
+          <h3>Interbrands Orbico</h3>
+          <div class="cardemail" data-ids="orbico"></div>
+          <p>The largest FMCG distributor in the KeysFin retail/HoReCa ranking: 7.53 bn RON in 2025, about 2,300 employees, 200-plus brands and national coverage of hypermarkets, independents, petrol and HoReCa. Reach is excellent; Malee would be one principal among many, including tobacco and beauty. Worth a conversation for scale.</p>
+        </article>
+        <article class="card">
+          <div class="badge high">High fit · specialist</div>
+          <h3>Belfoods Impex</h3>
+          <div class="cardemail" data-ids="belfoods"></div>
+          <p>A much smaller importer (16.4 m RON, 11 staff) that already brings in Asian groceries, including from Thailand, and says it is listed in Carrefour, Kaufland, Auchan and Mega Image. The closest public category match for coconut water, canned fruit and Asian grocery, if Malee wants a specialist rather than a giant generalist.</p>
+        </article>
+        <article class="card">
+          <div class="badge medium">Good specialist</div>
+          <h3>Everbio Distribution</h3>
+          <div class="cardemail" data-ids="everbio"></div>
+          <p>Organic and health-food importer in Arad county (9.3 m RON). Its public catalogue already includes Thai Coco coconut drinks, so the coconut-water listing path is proven, even if the company is small and regional. A complementary partner, not a national exclusive.</p>
+        </article>
+        <article class="card">
+          <div class="badge medium">Good for HoReCa</div>
+          <h3>Marathon Distribution Group</h3>
+          <div class="cardemail" data-ids="marathon"></div>
+          <p>A 1.21 bn RON food and foodservice distributor in Bucharest, with a large SKU book for retail and HoReCa. Useful if the first Malee volumes are aimed at hotels, restaurants and cash-and-carry rather than a full supermarket rollout. The pin is the registered office, which may not be the warehouse.</p>
+        </article>
+        <article class="card">
+          <div class="badge medium">Listing targets</div>
+          <h3>METRO and Selgros</h3>
+          <div class="cardemail" data-ids="metro,selgros"></div>
+          <p>The two cash-and-carry chains (11.91 bn and 4.46 bn RON) are not exclusive distributors, but they are the wholesale shelves used by HoReCa and independent grocers. A listing here sits alongside a distributor relationship, not instead of one. USDA also notes that the large grocery multiples import directly.</p>
+        </article>
+      </div>
+      <p class="note">Coca-Cola HBC, Maspex (Tymbark) and Quadrant-Amroq (PepsiCo) are mapped because they dominate the juice and soft-drink aisle, but they are manufacturer-bottlers and are treated as category competitors, not candidate partners. Cyrom is the exclusive Pfanner importer — a juice specialist with the same conflict. Macromex (frozen/foodservice) and DRIM Daniel (traditional-trade FMCG, Żabka group) are credible second-wave options. Maresi is a branded frozen-food broker; Yamato Express is a small Japanese/Asian HoReCa importer.</p>
+    </section>
+
+    <section class="block" id="table">
+      <h2>Directory</h2>
+      <p class="lead">Click a column header to sort. EUR figures are converted at the BNR 2025 annual average of 1 EUR = 5.0415 RON, and are illustrative, not a company-reported euro account.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <thead>
+            <tr>
+              <th data-key="name">Company</th>
+              <th data-key="category">Category</th>
+              <th data-key="city">City</th>
+              <th class="num" data-key="ron">2025 turnover</th>
+              <th class="num" data-key="employees">Staff</th>
+              <th data-key="fitRank">Malee fit</th>
+              <th>Website</th>
+              <th>Email (business contact)</th>
+              <th>Key contact</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="method">
+      <h2>Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong>What this is.</strong> A public-source shortlist for discussion inside Malee, compiled on 17 November 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</li>
+        <li><strong>How firms were chosen.</strong> National FMCG distributors named in the 2025 KeysFin / Modern Buyer and Ziarul Financiar rankings (Interbrands Orbico, Aquila, DRIM Daniel, plus Marathon and Macromex); the two cash-and-carry wholesalers (METRO, Selgros); the three large beverage bottlers by 2025 CAEN 1107 turnover (Coca-Cola HBC, Quadrant-Amroq, Maspex) and the Pfanner importer Cyrom; specialist importers with a published Asian, Thai or coconut-water offer (Belfoods, Everbio, Yamato); and Maresi Foodbroker as a mid-size international brand broker.</li>
+        <li><strong>What was left out, on purpose.</strong> Tobacco-heavy names that appear in some FMCG distributor rankings — notably Luzan Logistic (1.52 bn RON, 2025) and Punctual Comimpex (1.39 bn RON, 2025) — because their core business is tobacco, not food. Grocery multiples (Lidl, Kaufland, Profi, Carrefour, Mega Image, Penny, Auchan) often import directly, as the USDA FAS Romania Exporter Guide 2026 states; their retail turnover would dominate the map, so they are not plotted. Rauch Romania SRL was struck off in 2024 and is omitted. A trading site, Asian Share, offers Foco juices and Thai ingredients, but a matching legal entity was not confirmed in the registry extracts used, so it is not in the table.</li>
+        <li><strong>Figures.</strong> Turnover is <em>cifra de afaceri</em> for calendar 2025 from annual accounts, as republished by Verti / Risco from Ministry of Finance and ONRC data (registry extracts checked in mid-November 2026). Employee counts are the average number of employees reported for 2025. For Aquila, the legal-entity figure (3,080,897,206 RON) is shown; the group’s preliminary 2025 revenue, including acquired companies, was “nearly RON 3.5 billion” in a Bucharest Stock Exchange report. Euro amounts are converted at the BNR 2025 annual average of 5.0415 RON/EUR (as published on cursbnr.ro) and labelled as conversions.</li>
+        <li><strong>Map.</strong> Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 17 November 2026. Pins marked approximate are at street, village or town level when the exact building was not found. Marathon’s pin is its registered office (an address that may be administrative rather than a warehouse). Belfoods is geocoded to building number 256 on Bulevardul Basarabia; OpenStreetMap labels a school at that number, so the pin may be the plot rather than a dedicated office.</li>
+        <li><strong>Contact emails.</strong> Added 9 December 2026, taken from each company&rsquo;s own website or contact page, with the source linked next to every address and listed under Main sources. No address was guessed or constructed. Where a second published address exists (supplier enquiries, orders, clients) it is shown underneath. Yamato Express&rsquo;s site showed &ldquo;temporarily unavailable&rdquo; on 9 December 2026, so its email is sourced to an archived copy of its contact page (10 May 2026).</li>
+        <li><strong>Website and key contact.</strong> Added 10 December 2026. Quadrant-Amroq Beverages and DRIM had no website in the data; PepsiCo Romania (whose contact page lists Quadrant-Amroq as its beverages division) and DRIM FMCG (whose about page says the group works through DRIM Daniel SRL and DRIM Daniel Distribuție FMCG SRL) are now shown. The key contact is one named person per company: a CEO, managing or general director named in the press where one was found, otherwise an administrator listed in the trade-register data (Verti, ONRC updated 8 October 2026). Administrators are legal representatives and may not handle purchasing. Each contact shows the date of its source. Maspex Romania lists several administrators and no public source names one lead, so it shows a dash.</li>
+        <li><strong>Gaps.</strong> A large, independently verified fresh-produce importer was not confirmed to the same standard, so the “fresh” category is empty. Brand lists are only those named on a company site or in a cited article — they are not complete catalogues. Contact people and buyer emails are not published here. DRIM Daniel reported a net loss and negative equity in 2025; Interbrands Orbico and Selgros also reported a 2025 net loss. Those facts are on the filings and should be checked before any commercial commitment.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="sources">
+      <h2>Main sources</h2>
+      <ul class="plain">
+        <li>Ministry of Finance / ONRC filings for 2025, as republished on Verti and Risco company pages (linked on each row). Extracts consulted mid-November 2026.</li>
+        <li>KeysFin analysis for Modern Buyer, “Retail &amp; Horeca Distribution,” on 2025 distributor rankings (Interbrands Orbico 7.5 bn RON, Aquila nearly 3.1 bn RON, DRIM Daniel third). <a href="https://modernbuyer.ro/studiu-keysfin-si-modern-buyer-contextul-de-piata-dificil-a-redus-puternic-profitabilitatea-distribuitorilor-din-retailul-fmcg-si-horeca/" target="_blank" rel="noopener">Modern Buyer article</a>.</li>
+        <li>Ziarul Financiar, “Cei mai mari jucători din economie 2026 — Distribuitori FMCG,” citing Ministry of Finance figures for Interbrands Orbico, Aquila and Luzan. <a href="https://www.zf.ro/cei-mai-mari-jucatori-din-economie-2026/anuarul-cei-mai-mari-jucatori-din-economie-2026-distribuitori-fmcg-23191541" target="_blank" rel="noopener">ZF article</a>.</li>
+        <li>USDA FAS, Romania Exporter Guide Annual, report RO2026-0003, 3 July 2026 — retail-chain landscape and the advice to work with local importers/distributors. <a href="https://fas-prod.azureedge.us/data/gain-report/2026/07/Exporter%20Guide%20Annual_Bucharest_Romania_RO2026-0003.pdf" target="_blank" rel="noopener">GAIN PDF</a>.</li>
+        <li>Aquila 2025 preliminary financial report, Bucharest Stock Exchange, 26 February 2026 (group revenue “nearly RON 3.5 billion”). Company and brand pages linked in the table.</li>
+        <li>BNR 2025 annual average FX, 1 EUR = 5.0415 RON, as published on <a href="https://www.cursbnr.ro/curs-valutar-mediu" target="_blank" rel="noopener">cursbnr.ro</a>.</li>
+        <li>Coordinates: OpenStreetMap Nominatim, 17 November 2026. Map tiles © OpenStreetMap contributors.</li>
+        <li>Contact email — METRO Romania — “Listare Furnizori” (supplier-listing) page, contact: <a href="https://www.metro.ro/listare-furnizori" target="_blank" rel="noopener">https://www.metro.ro/listare-furnizori</a></li>
+        <li>Contact email — Orbico Romania — contact page (general queries): <a href="https://www.orbico.com/ro/en/site/contact" target="_blank" rel="noopener">https://www.orbico.com/ro/en/site/contact</a></li>
+        <li>Contact email — Selgros Romania — contact page: <a href="https://www.selgros.ro/contact" target="_blank" rel="noopener">https://www.selgros.ro/contact</a></li>
+        <li>Contact email — Coca-Cola HBC — contact us (Romania; group Supplier Enquiries): <a href="https://www.coca-colahellenic.com/en/contact-us" target="_blank" rel="noopener">https://www.coca-colahellenic.com/en/contact-us</a></li>
+        <li>Contact email — Aquila — company site footer: <a href="https://www.aquila.ro" target="_blank" rel="noopener">https://www.aquila.ro</a></li>
+        <li>Contact email — Quadrant-Amroq Beverages — privacy policy (PDF), “Cum ne puteți contacta”: <a href="https://www.pepsi.ro/assets/docs/confidentialitate.pdf" target="_blank" rel="noopener">https://www.pepsi.ro/assets/docs/confidentialitate.pdf</a></li>
+        <li>Contact email — Maspex Romania — contact page: <a href="https://www.maspex.ro/contact" target="_blank" rel="noopener">https://www.maspex.ro/contact</a></li>
+        <li>Contact email — Marathon Distribution Group — company site: <a href="https://marathon.com.ro" target="_blank" rel="noopener">https://marathon.com.ro</a></li>
+        <li>Contact email — Macromex — company site footer: <a href="https://www.macromex.com" target="_blank" rel="noopener">https://www.macromex.com</a></li>
+        <li>Contact email — DRIM FMCG — contact page (central office, Argeș): <a href="https://drimfmcg.ro/contact/" target="_blank" rel="noopener">https://drimfmcg.ro/contact/</a></li>
+        <li>Contact email — Maresi Foodbroker — contact page: <a href="https://www.maresi.ro/contact" target="_blank" rel="noopener">https://www.maresi.ro/contact</a></li>
+        <li>Contact email — Cyrom Romania — contact page: <a href="https://www.cyromromania.ro/contact" target="_blank" rel="noopener">https://www.cyromromania.ro/contact</a></li>
+        <li>Contact email — Belfoods Asia — contact page: <a href="https://belfoodsasia.ro/contact" target="_blank" rel="noopener">https://belfoodsasia.ro/contact</a></li>
+        <li>Contact email — Everbio — contact page: <a href="https://www.everbio.ro/contact" target="_blank" rel="noopener">https://www.everbio.ro/contact</a></li>
+        <li>Contact email — Yamato Express — contact page, archived 10 May 2026 (live site says “temporarily unavailable” on 9 Dec 2026): <a href="https://web.archive.org/web/20260510202123/https://www.yamatoexpress.ro/contacte/" target="_blank" rel="noopener">https://web.archive.org/web/20260510202123/https://www.yamatoexpress.ro/contacte/</a></li>
+              <li>Key contact / website — Ziarul Financiar, 26 Nov 2026 — Karan Khurana, CEO, METRO România: <a href="https://www.zf.ro/zf-supliment-aniversar-28-ani/zf-28-de-ani-20-de-ani-de-ue-karan-khurana-ceo-metro-romania-23287401" target="_blank" rel="noopener">https://www.zf.ro/zf-supliment-aniversar-28-ani/zf-28-de-ani-20-de-ani-de-ue-karan-khurana-ceo-metro-romania-23287401</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): METRO Cash & Carry Romania: <a href="https://verti.ro/firma/8119423/metro-cash-carry-romania-srl" target="_blank" rel="noopener">https://verti.ro/firma/8119423/metro-cash-carry-romania-srl</a></li>
+        <li>Key contact / website — Progresiv, 19 Jan 2026 — Laurențiu Lăcătușu numit la conducerea Interbrands Orbico România: <a href="https://revistaprogresiv.ro/stiri/logistica/laurentiu-lacatusu-numit-la-conducerea-interbrands-orbico-romania/" target="_blank" rel="noopener">https://revistaprogresiv.ro/stiri/logistica/laurentiu-lacatusu-numit-la-conducerea-interbrands-orbico-romania/</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Interbrands Orbico: <a href="https://verti.ro/firma/3786280/interbrands-orbico-srl" target="_blank" rel="noopener">https://verti.ro/firma/3786280/interbrands-orbico-srl</a></li>
+        <li>Key contact / website — Romania Insider — headline: Selgros Romania CEO leaves to manage the group’s operations in Germany: <a href="https://www.romania-insider.com/society/selgros-romania-ceo-germany" target="_blank" rel="noopener">https://www.romania-insider.com/society/selgros-romania-ceo-germany</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Selgros Cash & Carry: <a href="https://verti.ro/firma/11805367/selgros-cash-carry-srl" target="_blank" rel="noopener">https://verti.ro/firma/11805367/selgros-cash-carry-srl</a></li>
+        <li>Key contact / website — ZF Corporate, 2026 — Cornel Cărămizaru, General Manager, Coca-Cola HBC România (interview): <a href="https://www.zfcorporate.ro/retail-agrobusiness/cornel-caramizaru-general-manager-coca-cola-hbc-romania-noua-23188700" target="_blank" rel="noopener">https://www.zfcorporate.ro/retail-agrobusiness/cornel-caramizaru-general-manager-coca-cola-hbc-romania-noua-23188700</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Coca-Cola HBC Romania: <a href="https://verti.ro/firma/474152/coca-cola-hbc-romania-srl" target="_blank" rel="noopener">https://verti.ro/firma/474152/coca-cola-hbc-romania-srl</a></li>
+        <li>Key contact / website — Revista Piața, 16 Nov 2026 — Cătălin Vasile, CEO Aquila: <a href="https://revista-piata.ro/lazi/stiri/catalin-vasile-ceo-aquila-ne-propunem-sa-ajungem-la-venituri-de-aproximativ-55-miliarde-lei-pana-in-2031" target="_blank" rel="noopener">https://revista-piata.ro/lazi/stiri/catalin-vasile-ceo-aquila-ne-propunem-sa-ajungem-la-venituri-de-aproximativ-55-miliarde-lei-pana-in-2031</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Aquila Part Prod Com: <a href="https://verti.ro/firma/6484554/aquila-part-prod-com-sa" target="_blank" rel="noopener">https://verti.ro/firma/6484554/aquila-part-prod-com-sa</a></li>
+        <li>Key contact / website — The Diplomat Bucharest, 2 Jul 2026 — PepsiCo leadership changes: Radu Berevoescu promoted to GM East Europe: <a href="https://www.thediplomat.ro/2026/07/02/pepsico-announces-leadership-changes-mihaela-hristea-appointed-general-manager-east-balkans-radu-berevoescu-promoted-to-general-manager-east-europe/" target="_blank" rel="noopener">https://www.thediplomat.ro/2026/07/02/pepsico-announces-leadership-changes-mihaela-hristea-appointed-general-manager-east-balkans-radu-berevoescu-promoted-to-general-manager-east-europe/</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Quadrant-Amroq Beverages: <a href="https://verti.ro/firma/6811508/quadrant-amroq-beverages-srl" target="_blank" rel="noopener">https://verti.ro/firma/6811508/quadrant-amroq-beverages-srl</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Marathon Distribution Group: <a href="https://verti.ro/firma/3379619/marathon-distribution-group-srl" target="_blank" rel="noopener">https://verti.ro/firma/3379619/marathon-distribution-group-srl</a></li>
+        <li>Key contact / website — Revista Cariere, 20 Apr 2026 — Albert Davidoglu, CEO Macromex: <a href="https://www.revistacariere.ro/leadership/longevitate-in-cariera-albert-davidoglu-ceo-macromex-motivatia-mea-vine-din-constructie-din-ideea-ca-ceea-ce" target="_blank" rel="noopener">https://www.revistacariere.ro/leadership/longevitate-in-cariera-albert-davidoglu-ceo-macromex-motivatia-mea-vine-din-constructie-din-ideea-ca-ceea-ce</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Macromex: <a href="https://verti.ro/firma/5052558/macromex-srl" target="_blank" rel="noopener">https://verti.ro/firma/5052558/macromex-srl</a></li>
+        <li>Key contact / website — Club Antreprenor, 6 Jun 2025 — Claudiu Dorcioman se alătură DRIM Daniel Distribuție FMCG (director general adjunct): <a href="https://www.clubantreprenor.ro/2025/06/06/claudiu-dorcioman-se-alatura-echipei-drim-daniel-distributie-fmcg/" target="_blank" rel="noopener">https://www.clubantreprenor.ro/2025/06/06/claudiu-dorcioman-se-alatura-echipei-drim-daniel-distributie-fmcg/</a></li>
+        <li>Key contact / website — Revista Biz, 2 Mar 2026 — Harald Bock, Maresi Foodbroker: <a href="https://www.revistabiz.ro/harald-bock-maresi-foodbroker-dezvoltare-cu-impact-regional/" target="_blank" rel="noopener">https://www.revistabiz.ro/harald-bock-maresi-foodbroker-dezvoltare-cu-impact-regional/</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Maresi Foodbroker: <a href="https://verti.ro/firma/7010354/maresi-foodbroker-srl" target="_blank" rel="noopener">https://verti.ro/firma/7010354/maresi-foodbroker-srl</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Cyrom Romania: <a href="https://verti.ro/firma/14792768/cyrom-romania-srl" target="_blank" rel="noopener">https://verti.ro/firma/14792768/cyrom-romania-srl</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Belfoods Impex: <a href="https://verti.ro/firma/17236384/belfoods-impex-srl" target="_blank" rel="noopener">https://verti.ro/firma/17236384/belfoods-impex-srl</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Everbio Distribution: <a href="https://verti.ro/firma/23986682/everbio-distribution-srl" target="_blank" rel="noopener">https://verti.ro/firma/23986682/everbio-distribution-srl</a></li>
+        <li>Key contact / website — Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Yamato Express: <a href="https://verti.ro/firma/38566962/yamato-express-srl" target="_blank" rel="noopener">https://verti.ro/firma/38566962/yamato-express-srl</a></li>
+        <li>Key contact / website — PepsiCo Romania — contact page (lists Quadrant-Amroq Beverages SRL as the beverages division): <a href="https://www.pepsico.ro/contact" target="_blank" rel="noopener">https://www.pepsico.ro/contact</a></li>
+        <li>Key contact / website — DRIM FMCG — about us (says the group works through DRIM Daniel SRL and DRIM Daniel Distribuție FMCG SRL): <a href="https://drimfmcg.ro/despre-noi/" target="_blank" rel="noopener">https://drimfmcg.ro/despre-noi/</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">Romania Food Importers &amp; Distributors mock-up · compiled 17 November 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion.</div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+
+    const ESRC = {"em_metro": ["METRO Romania — “Listare Furnizori” (supplier-listing) page, contact", "https://www.metro.ro/listare-furnizori"], "em_orbico": ["Orbico Romania — contact page (general queries)", "https://www.orbico.com/ro/en/site/contact"], "em_selgros": ["Selgros Romania — contact page", "https://www.selgros.ro/contact"], "em_cchbc": ["Coca-Cola HBC — contact us (Romania; group Supplier Enquiries)", "https://www.coca-colahellenic.com/en/contact-us"], "em_aquila": ["Aquila — company site footer", "https://www.aquila.ro"], "em_qab": ["Quadrant-Amroq Beverages — privacy policy (PDF), “Cum ne puteți contacta”", "https://www.pepsi.ro/assets/docs/confidentialitate.pdf"], "em_maspex": ["Maspex Romania — contact page", "https://www.maspex.ro/contact"], "em_marathon": ["Marathon Distribution Group — company site", "https://marathon.com.ro"], "em_macromex": ["Macromex — company site footer", "https://www.macromex.com"], "em_drim": ["DRIM FMCG — contact page (central office, Argeș)", "https://drimfmcg.ro/contact/"], "em_maresi": ["Maresi Foodbroker — contact page", "https://www.maresi.ro/contact"], "em_cyrom": ["Cyrom Romania — contact page", "https://www.cyromromania.ro/contact"], "em_belfoods": ["Belfoods Asia — contact page", "https://belfoodsasia.ro/contact"], "em_everbio": ["Everbio — contact page", "https://www.everbio.ro/contact"], "em_yamato": ["Yamato Express — contact page, archived 10 May 2026 (live site says “temporarily unavailable” on 9 Dec 2026)", "https://web.archive.org/web/20260510202123/https://www.yamatoexpress.ro/contacte/"], "kc_metro": ["Ziarul Financiar, 26 Nov 2026 — Karan Khurana, CEO, METRO România", "https://www.zf.ro/zf-supliment-aniversar-28-ani/zf-28-de-ani-20-de-ani-de-ue-karan-khurana-ceo-metro-romania-23287401"], "kc_metro_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): METRO Cash & Carry Romania", "https://verti.ro/firma/8119423/metro-cash-carry-romania-srl"], "kc_orbico": ["Progresiv, 19 Jan 2026 — Laurențiu Lăcătușu numit la conducerea Interbrands Orbico România", "https://revistaprogresiv.ro/stiri/logistica/laurentiu-lacatusu-numit-la-conducerea-interbrands-orbico-romania/"], "kc_orbico_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Interbrands Orbico", "https://verti.ro/firma/3786280/interbrands-orbico-srl"], "kc_selgros": ["Romania Insider — headline: Selgros Romania CEO leaves to manage the group’s operations in Germany", "https://www.romania-insider.com/society/selgros-romania-ceo-germany"], "kc_selgros_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Selgros Cash & Carry", "https://verti.ro/firma/11805367/selgros-cash-carry-srl"], "kc_cchbc": ["ZF Corporate, 2026 — Cornel Cărămizaru, General Manager, Coca-Cola HBC România (interview)", "https://www.zfcorporate.ro/retail-agrobusiness/cornel-caramizaru-general-manager-coca-cola-hbc-romania-noua-23188700"], "kc_cchbc_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Coca-Cola HBC Romania", "https://verti.ro/firma/474152/coca-cola-hbc-romania-srl"], "kc_aquila": ["Revista Piața, 16 Nov 2026 — Cătălin Vasile, CEO Aquila", "https://revista-piata.ro/lazi/stiri/catalin-vasile-ceo-aquila-ne-propunem-sa-ajungem-la-venituri-de-aproximativ-55-miliarde-lei-pana-in-2031"], "kc_aquila_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Aquila Part Prod Com", "https://verti.ro/firma/6484554/aquila-part-prod-com-sa"], "kc_qab": ["The Diplomat Bucharest, 2 Jul 2026 — PepsiCo leadership changes: Radu Berevoescu promoted to GM East Europe", "https://www.thediplomat.ro/2026/07/02/pepsico-announces-leadership-changes-mihaela-hristea-appointed-general-manager-east-balkans-radu-berevoescu-promoted-to-general-manager-east-europe/"], "kc_qab_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Quadrant-Amroq Beverages", "https://verti.ro/firma/6811508/quadrant-amroq-beverages-srl"], "kc_marathon_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Marathon Distribution Group", "https://verti.ro/firma/3379619/marathon-distribution-group-srl"], "kc_macromex": ["Revista Cariere, 20 Apr 2026 — Albert Davidoglu, CEO Macromex", "https://www.revistacariere.ro/leadership/longevitate-in-cariera-albert-davidoglu-ceo-macromex-motivatia-mea-vine-din-constructie-din-ideea-ca-ceea-ce"], "kc_macromex_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Macromex", "https://verti.ro/firma/5052558/macromex-srl"], "kc_drim": ["Club Antreprenor, 6 Jun 2025 — Claudiu Dorcioman se alătură DRIM Daniel Distribuție FMCG (director general adjunct)", "https://www.clubantreprenor.ro/2025/06/06/claudiu-dorcioman-se-alatura-echipei-drim-daniel-distributie-fmcg/"], "kc_maresi": ["Revista Biz, 2 Mar 2026 — Harald Bock, Maresi Foodbroker", "https://www.revistabiz.ro/harald-bock-maresi-foodbroker-dezvoltare-cu-impact-regional/"], "kc_maresi_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Maresi Foodbroker", "https://verti.ro/firma/7010354/maresi-foodbroker-srl"], "kc_cyrom_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Cyrom Romania", "https://verti.ro/firma/14792768/cyrom-romania-srl"], "kc_belfoods_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Belfoods Impex", "https://verti.ro/firma/17236384/belfoods-impex-srl"], "kc_everbio_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Everbio Distribution", "https://verti.ro/firma/23986682/everbio-distribution-srl"], "kc_yamato_v": ["Verti — company page, “Reprezentanți” (ONRC data updated 8 Oct 2026): Yamato Express", "https://verti.ro/firma/38566962/yamato-express-srl"], "w_pepsico": ["PepsiCo Romania — contact page (lists Quadrant-Amroq Beverages SRL as the beverages division)", "https://www.pepsico.ro/contact"], "w_drim": ["DRIM FMCG — about us (says the group works through DRIM Daniel SRL and DRIM Daniel Distribuție FMCG SRL)", "https://drimfmcg.ro/despre-noi/"]};
+    const ea = (id, text) => `<a href="${ESRC[id][1]}" target="_blank" rel="noopener" title="${ESRC[id][0].replaceAll('"','&quot;')}">${text}</a>`;
+    const ml = (e) => `<a class="mailto" href="mailto:${e}">${e}</a>`;
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return `<div class="em"><span class="dash">—</span></div>`;
+      let h = `<div class="em">${ml(k.email)}<span class="kind">${k.kind} · ${ea(k.src, "Source")}</span>`;
+      if (k.alt) h += `<span class="kind">${k.alt.replace(k.altEmail, ml(k.altEmail))} · ${ea(k.altSrc, "Source")}</span>`;
+      return h + `</div>`;
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const pre = ids.length > 1 ? `<b>${c.name.replace(/ (SRL|SA)$/, "")}</b>` : "";
+        const web = `<div class="web"><b>Website:</b> ${webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'')}</div>`;
+        const key = `<div class="kc"><b>Key contact:</b> ${keyHtml(c)}</div>`;
+        return `<div>${pre}${web}<div><b>Email:</b> ${emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'')}</div>${key}</div>`;
+      }).join("");
+    }
+
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return `<span class="dash">—</span>`;
+      let h = `<div class="web"><a href="${c.website}" target="_blank" rel="noopener">${host(c.website)}</a>`;
+      if (c.webSrc) h += ` <span style="font-size:11.5px;color:var(--muted)">(${ea(c.webSrc, "source")})</span>`;
+      return h + `</div>`;
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return `<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">No single named contact confirmed</span></div>`;
+      return ks.map(k => {
+        let h = `<div class="kc"><strong>${k.name}</strong><span class="t">${k.title}</span>`;
+        if (k.email) h += `<span class="d"><a class="mailto" href="mailto:${k.email}">${k.email}</a></span>`;
+        if (k.phone) h += `<span class="d">${k.phone}</span>`;
+        h += `<span class="d">${k.asof} · ${ea(k.src, "Source")}${k.src2 ? " · " + ea(k.src2, "Registry") : ""}</span>`;
+        return h + `</div>`;
+      }).join("");
+    }
+    const EUR_RATE = 5.0415; // BNR 2025 annual average, RON per EUR
+    const CATS = {
+      general: { label: "General food", color: "#5ecf9a" },
+      beverages: { label: "Beverages", color: "#7aa6e8" },
+      asian: { label: "Asian / ethnic", color: "#d4b06a" },
+      retail: { label: "Retail-linked", color: "#c9a0ff" }
+    };
+    const FIT = {
+      high: "High",
+      medium: "Medium",
+      low: "Secondary",
+      conflict: "Category conflict"
+    };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+
+    const COMPANIES = [
+      {
+        id: "metro", name: "METRO Cash & Carry Romania SRL", cui: "8119423",
+        category: "retail", role: "Cash & carry", city: "Bucharest",
+        address: "Bd. Theodor Pallady nr. 51 N, Clădirea C6, Corp A, Sector 3, Bucharest",
+        lat: 44.4104856, lon: 26.1795758, coordNote: "approximate",
+        coordLabel: "Approximate — Nominatim returned the boulevard, not building 51N.",
+        ron: 11914547569, employees: 3900, year: 2025,
+        brands: "Cash-and-carry grocery and non-food for traders and HoReCa, including METRO own-label.",
+        website: "https://www.metro.ro",
+        fit: "medium",
+        fitNote: "A listing target for HoReCa and independent shops, not an exclusive distributor. Use alongside a distributor, not instead of one.",
+        source: "https://verti.ro/firma/8119423/metro-cash-carry-romania-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "info.online@metro.ro", "kind": "Published contact (customer relations)", "src": "em_metro", "phone": "0374 115 555"},
+        key: [{"name": "Karan Khurana", "title": "CEO, METRO Romania", "asof": "Ziarul Financiar, 26 Nov 2026; also listed as administrator in the ONRC data (Verti, Oct 2026)", "src": "kc_metro", "src2": "kc_metro_v"}]
+      },
+      {
+        id: "orbico", name: "Interbrands Orbico SRL", cui: "3786280",
+        category: "general", role: "National FMCG distributor", city: "Bucharest",
+        address: "Str. Sergent Nuțu Ion nr. 44, Corp A, etaj 3, One Cotroceni Park, Sector 5, 050762 Bucharest",
+        lat: 44.4268889, lon: 26.0631450, coordNote: "building",
+        coordLabel: "Geocoded to no. 44, Str. Sergent Ion Nuțu (One Cotroceni Park area).",
+        ron: 7525307341, employees: 2298, year: 2025,
+        brands: "More than 200 brands and about 12,000 SKUs across tobacco, food, non-food, beauty and style (company / trade press). National coverage of modern trade, independents, pharmacies, petrol, drugstores and HoReCa.",
+        website: "https://www.orbico.com/ro/",
+        fit: "high",
+        fitNote: "Largest FMCG distributor by 2025 turnover. Excellent reach; Malee would be one principal in a very broad portfolio that also includes tobacco and beauty. 2025 filing shows a net loss of 38.2 m RON.",
+        source: "https://verti.ro/firma/3786280/interbrands-orbico-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "info.ro@orbico.com", "kind": "General queries", "src": "em_orbico", "phone": "+40 21 336 19 15"},
+        key: [{"name": "Laurențiu Lăcătușu", "title": "Managing Director, Interbrands Orbico Romania", "asof": "Progresiv, 19 Jan 2026 (appointed); also administrator in the ONRC data (Verti, Oct 2026)", "src": "kc_orbico", "src2": "kc_orbico_v"}]
+      },
+      {
+        id: "selgros", name: "Selgros Cash & Carry SRL", cui: "11805367",
+        category: "retail", role: "Cash & carry (Transgourmet)", city: "Brașov",
+        address: "Calea București nr. 231, Brașov",
+        lat: 45.6260431, lon: 25.6461385, coordNote: "building",
+        coordLabel: "Geocoded to the Selgros site at 231 Calea București.",
+        ron: 4460634728, employees: 4822, year: 2025,
+        brands: "Cash-and-carry grocery for HoReCa and traders; part of Transgourmet / Coop. 23–24 stores noted in the USDA 2026 exporter guide.",
+        website: "https://www.selgros.ro",
+        fit: "medium",
+        fitNote: "Same role as METRO: a wholesale listing target, not a dedicated brand distributor. 2025 filing shows a net loss of 47.3 m RON.",
+        source: "https://verti.ro/firma/11805367/selgros-cash-carry-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "contact@selgros.ro", "kind": "General", "src": "em_selgros"},
+        key: [{"name": "Robert Hellwagner", "title": "Administrator (registry); named CEO of Selgros Romania in the press", "asof": "ONRC data via Verti, Oct 2026. A Romania Insider headline (Oct 2026) says the Selgros Romania CEO left for Germany — confirm before outreach", "src": "kc_selgros_v", "src2": "kc_selgros"}]
+      },
+      {
+        id: "cchbc", name: "Coca-Cola HBC Romania SRL", cui: "474152",
+        category: "beverages", role: "Manufacturer-bottler", city: "Bucharest",
+        address: "Published HQ: Globalworth Campus, Building B, Str. Ing. George Constantinescu 2–4 / 4B, Sector 2, Bucharest (Pipera). The registry extract used lists the street without a number.",
+        lat: 44.4800376, lon: 26.1164898, coordNote: "building",
+        coordLabel: "Published office geocoded to Globalworth Campus B on Str. George Constantinescu.",
+        ron: 3917728007, employees: 1515, year: 2025,
+        brands: "Coca-Cola system soft drinks and juices bottled or distributed in Romania, including Coca-Cola, Fanta, Sprite and Cappy (company communications).",
+        website: "https://ro.coca-colahellenic.com",
+        fit: "conflict",
+        fitNote: "Dominates the soft-drink and juice aisle. Mapped for market context; not a realistic partner for a competing Thai juice or coconut-water line.",
+        source: "https://verti.ro/firma/474152/coca-cola-hbc-romania-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "relatiiclienti@cchellenic.com", "kind": "Romania customer relations", "src": "em_cchbc", "alt": "Group “Supplier Enquiries” office: Supplier.query@cchellenic.com", "altEmail": "Supplier.query@cchellenic.com", "altSrc": "em_cchbc", "phone": "+40 21 202 1400"},
+        key: [{"name": "Cornel Cărămizaru", "title": "General Manager, Coca-Cola HBC Romania", "asof": "ZF Corporate interview, 2026; also administrator in the ONRC data (Verti, Oct 2026)", "src": "kc_cchbc", "src2": "kc_cchbc_v"}]
+      },
+      {
+        id: "aquila", name: "Aquila Part Prod Com SA", cui: "6484554",
+        category: "general", role: "National FMCG distributor (listed)", city: "Ploiești",
+        address: "Str. Malu Roșu nr. 105A, Ploiești, Prahova",
+        lat: 44.9420694, lon: 25.9983952, coordNote: "approximate",
+        coordLabel: "Approximate — Nominatim returned Strada Malu Roșu, not the 105A building.",
+        ron: 3080897206, employees: 3164, year: 2025,
+        brands: "Own brands include Gradena, LaMasă, Yachtis, JetXpert, OK Mama and ExpertWipes (company / BVB notices). Distributes through organised trade, traditional trade, foodservice and vending. Group 2025 preliminary revenue, including Romtec, Parmafood and KITAX, was nearly 3.5 bn RON.",
+        website: "https://www.aquila.ro",
+        fit: "high",
+        fitNote: "Best general-purpose national partner: food FMCG, all key channels, not a competing juice bottler. Table figure is the legal entity (3.08 bn RON), not the group preliminary 3.5 bn RON.",
+        source: "https://verti.ro/firma/6484554/aquila-part-prod-com-sa",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "main@aquila.ro", "kind": "General", "src": "em_aquila", "phone": "+40 244 594790"},
+        key: [{"name": "Cătălin Vasile", "title": "CEO and founder, Aquila", "asof": "Revista Piața, 16 Nov 2026; also administrator in the ONRC data (Verti, Oct 2026)", "src": "kc_aquila", "src2": "kc_aquila_v"}]
+      },
+      {
+        id: "qab", name: "Quadrant-Amroq Beverages SRL", cui: "6811508",
+        category: "beverages", role: "Manufacturer-bottler (PepsiCo)", city: "Bucharest",
+        address: "Calea Văcărești nr. 391, Sector 4, Bucharest",
+        lat: 44.3950674, lon: 26.1217237, coordNote: "building",
+        coordLabel: "Geocoded to Sun Plaza Offices at 391 Calea Văcărești.",
+        ron: 1745595736, employees: 678, year: 2025,
+        brands: "PepsiCo bottler in Romania (Pepsi and other PepsiCo soft drinks). Website: pepsico.ro (its contact page lists Quadrant-Amroq Beverages SRL as the beverages division).",
+        website: "https://www.pepsico.ro/",
+        webSrc: "w_pepsico",
+        fit: "conflict",
+        fitNote: "Beverage manufacturer-bottler and aisle competitor, not a partner candidate for Malee juices or coconut water.",
+        source: "https://verti.ro/firma/6811508/quadrant-amroq-beverages-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "bucharest.office@pepsico.com", "kind": "Bucharest office (privacy policy)", "src": "em_qab"},
+        key: [{"name": "Radu Berevoescu", "title": "General Manager, PepsiCo East Europe; administrator of Quadrant-Amroq Beverages (registry)", "asof": "The Diplomat Bucharest, 2 Jul 2026; ONRC data via Verti, Oct 2026", "src": "kc_qab", "src2": "kc_qab_v"}]
+      },
+      {
+        id: "maspex", name: "Maspex Romania SRL", cui: "3451510",
+        category: "beverages", role: "Manufacturer (juices)", city: "Vălenii de Munte",
+        address: "Str. Ștefan cel Mare nr. 38–40, Vălenii de Munte, Prahova",
+        lat: 45.2114725, lon: 26.0404756, coordNote: "building",
+        coordLabel: "Geocoded to the Tymbark / Maspex site at 38–40 Str. Ștefan cel Mare.",
+        ron: 1260965163, employees: 1640, year: 2025,
+        brands: "Juice and still-drink brands including Tymbark, Tedi and Ciao (trade / market reports). Also a wider Maspex grocery range.",
+        website: "https://www.maspex.ro",
+        fit: "conflict",
+        fitNote: "Romania’s leading juice manufacturer. Direct category conflict with Malee juices; mapped only as aisle context.",
+        source: "https://verti.ro/firma/3451510/maspex-romania-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "office@maspex.ro", "kind": "General office", "src": "em_maspex", "phone": "+40 244 283 344"},
+        key: []
+      },
+      {
+        id: "marathon", name: "Marathon Distribution Group SRL", cui: "3379619",
+        category: "general", role: "Food & foodservice distributor", city: "Bucharest",
+        address: "Registered office: Str. Lucrețiu Pătrășcanu nr. 1, bl. G3, ap. 260, Sector 3, Bucharest (may be administrative, not a warehouse).",
+        lat: 44.4305059, lon: 26.1669405, coordNote: "building",
+        coordLabel: "Geocoded to no. 1, Str. Lucrețiu Pătrășcanu — the registered office.",
+        ron: 1207047345, employees: 781, year: 2025,
+        brands: "Company describes a food and foodservice portfolio of more than 4,000 items. Public profile examples include Aviko, Hochland, Olympia and Sarerom — confirm on the current portfolio page.",
+        website: "https://marathon.com.ro",
+        fit: "medium",
+        fitNote: "Strong HoReCa and foodservice distributor. A good route if Malee starts with hotels, restaurants and cash-and-carry rather than a full supermarket launch.",
+        source: "https://verti.ro/firma/3379619/marathon-distribution-group-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "office@marathon.com.ro", "kind": "General office", "src": "em_marathon", "alt": "Also listed: clienti@marathon.com.ro (clients)", "altEmail": "clienti@marathon.com.ro", "altSrc": "em_marathon", "phone": "+40 213 513 193"},
+        key: [{"name": "Aifun Geaner Suliman", "title": "Administrator (registry)", "asof": "ONRC data via Verti, Oct 2026", "src": "kc_marathon_v"}]
+      },
+      {
+        id: "macromex", name: "Macromex SRL", cui: "5052558",
+        category: "general", role: "Frozen & foodservice distributor", city: "Bucharest",
+        address: "Head office: Calea Dorobanți nr. 32, Sector 1, 010573 Bucharest. Warehouse also published at Str. Italia 1–7, Chiajna, Ilfov.",
+        lat: 44.4488662, lon: 26.0999507, coordNote: "building",
+        coordLabel: "Geocoded to the published head office at 32 Calea Dorobanților.",
+        ron: 905775206, employees: 412, year: 2025,
+        brands: "Own and distributed brands include Edenia, Corso and Casa Gruia (company site). Also associated with Food Glory in trade press. Frozen and ready-to-eat focus, with a national foodservice network.",
+        website: "https://www.macromex.com",
+        fit: "low",
+        fitNote: "Credible foodservice partner, but the core is frozen and ready-to-eat, not ambient juices or coconut water. A second-wave option, not the first call for a ambient beverage launch.",
+        source: "https://verti.ro/firma/5052558/macromex-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "macromex@macromex.com", "kind": "General", "src": "em_macromex", "phone": "+40 21 206 69 00"},
+        key: [{"name": "Albert Davidoglu", "title": "CEO, Macromex", "asof": "Revista Cariere, 20 Apr 2026; also administrator in the ONRC data (Verti, Oct 2026)", "src": "kc_macromex", "src2": "kc_macromex_v"}]
+      },
+      {
+        id: "drim", name: "DRIM Daniel Distribuție FMCG SRL", cui: "15823153",
+        category: "general", role: "Traditional-trade FMCG distributor", city: "Argeșelu",
+        address: "Sat Argeșelu, Comuna Mărăcineni, nr. 74-J, Camera 1, Argeș, 117451",
+        lat: 44.9274021, lon: 24.8711469, coordNote: "approximate",
+        coordLabel: "Approximate — village centroid for Argeșelu; street 74-J was not found in Nominatim.",
+        ron: 828757206, employees: 866, year: 2025,
+        brands: "Unspecialised wholesale of food, beverages and tobacco (CAEN 4639) to traditional trade. Majority-owned by Poland’s Żabka group since late 2023; related retail is operated through Froo România Retail. A public brand list was not found. No official consumer website was found for the legal entity.",
+        website: "https://drimfmcg.ro/",
+        webSrc: "w_drim",
+        fit: "low",
+        fitNote: "Third in the 2025 KeysFin distributor ranking and useful for traditional trade / convenience. 2025 accounts show a 39.2 m RON net loss and negative equity — check before any commitment. Second-wave, not first call.",
+        source: "https://verti.ro/firma/15823153/drim-daniel-distributie-fmcg-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "officearges@drim.ro", "kind": "Central office (Argeș)", "src": "em_drim"},
+        key: [{"name": "Claudiu Dorcioman", "title": "Deputy general director (director general adjunct)", "asof": "Club Antreprenor, 6 Jun 2025 — older source, confirm he is still in the role", "src": "kc_drim"}]
+      },
+      {
+        id: "maresi", name: "Maresi Foodbroker SRL", cui: "7010354",
+        category: "general", role: "International brand broker", city: "Arad",
+        address: "Str. 9 Mai nr. 3, 310118 Arad",
+        lat: 46.1655554, lon: 21.3236062, coordNote: "building",
+        coordLabel: "Geocoded to no. 3, Str. 9 Mai.",
+        ron: 115846966, employees: 39, year: 2025,
+        brands: "Partner and own brands named on the company site include Iglo, Ardo, Findus, Alberto, YO, NUK and Barba Stathis — mainly frozen and branded grocery, not juices.",
+        website: "https://www.maresi.ro",
+        fit: "low",
+        fitNote: "A professional mid-size broker of international grocery brands, but the published portfolio is frozen-led. Only a fit if Malee wants a broker model rather than a full national distributor.",
+        source: "https://verti.ro/firma/7010354/maresi-foodbroker-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "office@maresi.ro", "kind": "General office", "src": "em_maresi"},
+        key: [{"name": "Harald Bock", "title": "Administrator (registry); featured as Maresi Foodbroker leader in the press", "asof": "Revista Biz, 2 Mar 2026; ONRC data via Verti, Oct 2026", "src": "kc_maresi", "src2": "kc_maresi_v"}]
+      },
+      {
+        id: "cyrom", name: "Cyrom Romania SRL", cui: "14792768",
+        category: "beverages", role: "Juice importer (Pfanner)", city: "Bucharest",
+        address: "Str. Bâlciului nr. 2, ap. 2, Sector 2, 021502 Bucharest",
+        lat: 44.4382445, lon: 26.1296842, coordNote: "building",
+        coordLabel: "Geocoded to no. 2, Str. Bâlciului.",
+        ron: 105505704, employees: 71, year: 2025,
+        brands: "Exclusive importer and distributor of Pfanner in Romania (company site). Other brands may be carried; only Pfanner is cited here.",
+        website: "https://www.cyromromania.ro",
+        fit: "conflict",
+        fitNote: "A genuine juice specialist, but it already represents a competing juice brand exclusively. Unlikely to be a clean home for Malee juices.",
+        source: "https://verti.ro/firma/14792768/cyrom-romania-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "office@cyromromania.ro", "kind": "General office", "src": "em_cyrom"},
+        key: [{"name": "Mircea Petcana", "title": "Administrator (registry)", "asof": "ONRC data via Verti, Oct 2026", "src": "kc_cyrom_v"}]
+      },
+      {
+        id: "belfoods", name: "Belfoods Impex SRL", cui: "17236384",
+        category: "asian", role: "Asian / gourmet importer", city: "Bucharest",
+        address: "Bd. Basarabia nr. 256, Sector 3, Bucharest",
+        lat: 44.4316855, lon: 26.1910671, coordNote: "approximate",
+        coordLabel: "Approximate — geocoded to no. 256, Bd. Basarabia; OpenStreetMap labels a school at this number, so the pin may be the plot rather than a dedicated office.",
+        ron: 16433045, employees: 11, year: 2025,
+        brands: "Direct imports of Asian ingredients from Japan, Korea, Thailand, Vietnam, China and India (company site). Says it is listed in Carrefour, Kaufland, Auchan, Mega Image, specialised shops and HoReCa.",
+        website: "https://belfoodsasia.ro",
+        fit: "high",
+        fitNote: "Best specialist match: already imports from Thailand and is on the main modern-trade shelves. Small (16.4 m RON), so it is a category route, not a national exclusive for all of Malee.",
+        source: "https://verti.ro/firma/17236384/belfoods-impex-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "office@belfoods.ro", "kind": "General", "src": "em_belfoods"},
+        key: [{"name": "Radu Ștefan Drăgușanu", "title": "Administrator (registry)", "asof": "ONRC data via Verti, Oct 2026", "src": "kc_belfoods_v"}]
+      },
+      {
+        id: "everbio", name: "Everbio Distribution SRL", cui: "23986682",
+        category: "general", role: "Organic / specialty importer", city: "Lipova",
+        address: "Registered office: Str. George Coșbuc nr. 40, Lipova, Arad. A shop / order address is also published at Bd. Revoluției nr. 42, Arad.",
+        lat: 46.0912516, lon: 21.6935996, coordNote: "approximate",
+        coordLabel: "Approximate — town centroid for Lipova; the street was not found in Nominatim.",
+        ron: 9330536, employees: 5, year: 2025,
+        brands: "Organic and health-food assortment. Public product pages include Thai Coco coconut beverages made in Thailand.",
+        website: "https://www.everbio.ro",
+        fit: "medium",
+        fitNote: "Already sells a Thai coconut drink, so the coconut-water path is proven. Small and western-Romania based — a complementary specialist, not a national master distributor.",
+        source: "https://verti.ro/firma/23986682/everbio-distribution-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "bio@everbio.ro", "kind": "General", "src": "em_everbio", "alt": "Also listed: comenzi@everbio.ro (orders)", "altEmail": "comenzi@everbio.ro", "altSrc": "em_everbio"},
+        key: [{"name": "Dacian-Claudiu Trif", "title": "Administrator (registry)", "asof": "ONRC data via Verti, Oct 2026", "src": "kc_everbio_v"}]
+      },
+      {
+        id: "yamato", name: "Yamato Express SRL", cui: "38566962",
+        category: "asian", role: "Japanese / Asian HoReCa importer", city: "Bucharest",
+        address: "Șos. Andronache nr. 203, Corp C.20, Birou 1/1Y, etaj 1, Sector 2, Bucharest",
+        lat: 44.4789954, lon: 26.1594364, coordNote: "building",
+        coordLabel: "Geocoded to no. 203, Șos. Andronache.",
+        ron: 2356390, employees: 5, year: 2025,
+        brands: "Japanese and Asian ingredients (nori, soy, panko, sauces, own-label Yamato). Company site says products are imported from Vietnam, Thailand, China, Japan, Russia and the Netherlands, and sold via own shops, online and HoReCa.",
+        website: "https://www.yamatoexpress.ro",
+        fit: "low",
+        fitNote: "Real Thai/Asian importer, but very small (2.4 m RON) and HoReCa/specialist-shop oriented. Useful for sampling in Asian restaurants, not for a supermarket launch.",
+        source: "https://verti.ro/firma/38566962/yamato-express-srl",
+        sourceLabel: "Verti / MFinanțe 2025",
+        contact: {"email": "info@yamatoexpress.ro", "kind": "General", "src": "em_yamato"},
+        key: [{"name": "Petronela Parvan", "title": "Administrator (registry)", "asof": "ONRC data via Verti, Oct 2026", "src": "kc_yamato_v"}]
+      }
+    ];
+
+    const fmtRon = (n) => {
+      if (n >= 1e9) return (n/1e9).toFixed(2) + " bn RON";
+      if (n >= 1e6) return (n/1e6).toFixed(1) + " m RON";
+      return n.toLocaleString("en-GB") + " RON";
+    };
+    const fmtEur = (n) => {
+      const e = n / EUR_RATE;
+      if (e >= 1e9) return (e/1e9).toFixed(2) + " bn EUR";
+      if (e >= 1e6) return (e/1e6).toFixed(1) + " m EUR";
+      return Math.round(e).toLocaleString("en-GB") + " EUR";
+    };
+    const fmtStaff = (n) => n.toLocaleString("en-GB");
+
+    let activeCat = "all";
+    let query = "";
+    let sortKey = "ron";
+    let sortDir = -1;
+    let map, markers = {};
+
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.city, c.address, c.brands, c.cui, CATS[c.category].label].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderKpis() {
+      const dist = COMPANIES.filter(c => c.category === "general" || c.category === "asian");
+      const topDist = [...COMPANIES].filter(c => c.category === "general").sort((a,b)=>b.ron-a.ron)[0];
+      const asian = COMPANIES.filter(c => c.category === "asian").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      document.getElementById("kpis-row").innerHTML = `
+        <div class="kpi"><div class="lbl">Companies mapped</div><div class="val">15</div><div class="sub">All with a 2025 filed turnover</div></div>
+        <div class="kpi"><div class="lbl">Largest distributor</div><div class="val">7.53 bn</div><div class="sub">Interbrands Orbico, 2025, RON</div></div>
+        <div class="kpi"><div class="lbl">Distributor cluster</div><div class="val">${fmtRon(dist.reduce((s,c)=>s+c.ron,0))}</div><div class="sub">10 general + Asian specialists, excl. cash &amp; carry and bottlers</div></div>
+        <div class="kpi"><div class="lbl">Asian / ethnic specialists</div><div class="val">${asian}</div><div class="sub">Belfoods and Yamato · Everbio (general) already lists Thai Coco · ${cities} cities</div></div>`;
+    }
+
+    function filterButtons(el) {
+      const cats = [["all","All"],["general","General food"],["beverages","Beverages"],["asian","Asian / ethnic"],["retail","Retail-linked"]];
+      el.innerHTML = cats.map(([id,label]) => `<button data-cat="${id}" class="${id===activeCat?"on":""}">${label}</button>`).join("") +
+        `<input type="search" placeholder="Search name, city, CUI…" value="${query.replaceAll('"','&quot;')}" />`;
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      const inp = el.querySelector("input");
+      inp.addEventListener("input", () => { query = inp.value.trim(); refresh(); });
+    }
+
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ` <span class="badge approx">Approximate</span>` : "";
+      const web = c.website ? `<br><a href="${c.website}" target="_blank" rel="noopener">Website</a>` : "";
+      return `<strong>${c.name}</strong><br>
+        <span class="cat ${c.category}">${CATS[c.category].label}</span> · ${c.role}<br>
+        ${c.address}${approx}<br>
+        <strong>${fmtRon(c.ron)}</strong> · ${fmtEur(c.ron)} · ${fmtStaff(c.employees)} staff (2025)<br>
+        <span class="badge ${c.fit}">${FIT[c.fit]}</span> ${c.fitNote}<br>
+        Website: ${webHtml(c)}
+        Email: ${emailHtml(c)}
+        Key contact: ${keyHtml(c)}`;
+    }
+
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView([45.6, 25.2], 6.3);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) =>
+        `<span><i class="dot" style="background:${v.color}"></i>${v.label}</span>`
+      ).join("") + `<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>Approximate pin</span>`;
+      COMPANIES.forEach(c => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div style="width:16px;height:16px;border-radius:50%;background:${CATS[c.category].color};border:2px solid ${c.coordNote==="approximate"?"#f3d27a":"#07080c"};box-shadow:0 0 0 1px ${CATS[c.category].color}"></div>`,
+          iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8]
+        });
+        const m = L.marker([c.lat, c.lon], { icon, title: c.name }).bindPopup(popupHtml(c), { maxWidth: 320 });
+        m.addTo(map);
+        markers[c.id] = m;
+      });
+    }
+
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id];
+        if (!m) return;
+        if (visible(c)) {
+          if (!map.hasLayer(m)) m.addTo(map);
+        } else if (map.hasLayer(m)) {
+          map.removeLayer(m);
+        }
+      });
+    }
+
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      const tb = document.querySelector("#dir tbody");
+      tb.innerHTML = rows.map(c => {
+        const web = c.website ? ` · <a href="${c.website}" target="_blank" rel="noopener">Site</a>` : "";
+        const approx = c.coordNote === "approximate" ? ` <span class="badge approx">Approx. pin</span>` : "";
+        return `<tr>
+          <td><strong>${c.name}</strong><div class="note">CUI ${c.cui} · ${c.role}<br>${c.address}${approx}</div></td>
+          <td><span class="cat ${c.category}">${CATS[c.category].label}</span></td>
+          <td>${c.city}</td>
+          <td class="num"><strong>${fmtRon(c.ron)}</strong><div class="note">${fmtEur(c.ron)} · 2025 accounts</div></td>
+          <td class="num">${fmtStaff(c.employees)}</td>
+          <td><span class="badge ${c.fit}">${FIT[c.fit]}</span><div class="note">${c.fitNote}</div><div class="note" style="margin-top:6px">${c.brands}</div></td>
+          <td class="webcell">${webHtml(c)}</td>
+          <td class="emcell">${emailHtml(c)}</td>
+          <td class="kccell">${keyHtml(c)}</td>
+          <td><a href="${c.source}" target="_blank" rel="noopener">${c.sourceLabel}</a>${web}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers();
+      renderTable();
+    }
+
+    renderKpis();
+    filterButtons(document.getElementById("map-filters"));
+    filterButtons(document.getElementById("table-filters"));
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+    refresh();
+  </script>
+
+<!-- IBO-START -->
+<script>window.IBO_TH = {"10 general + Asian specialists, excl. cash & carry and bottlers": "ผู้จัดจำหน่ายทั่วไปและผู้เชี่ยวชาญเอเชีย 10 ราย ไม่รวมแคชแอนด์แคร์รีและผู้ผลิตบรรจุขวด", "2025 turnover": "ยอดขายปี 2025", "A 1.21 bn RON food and foodservice distributor in Bucharest, with a large SKU book for retail and HoReCa. Useful if the first Malee volumes are aimed at hotels, restaurants and cash-and-carry rather than a full supermarket rollout. The pin is the registered office, which may not be the warehouse.": "ผู้จัดจำหน่ายอาหารและฟู้ดเซอร์วิสในบูคาเรสต์ ยอดขาย 1.21 พันล้านเลย์ มีสินค้าหลากหลายสำหรับค้าปลีกและโรงแรม/ร้านอาหาร มีประโยชน์หากล็อตแรกของมาลีเน้นโรงแรม ร้านอาหาร และแคชแอนด์แคร์รี แทนการเข้าซูเปอร์มาร์เก็ตเต็มรูปแบบ หมุดคือที่ตั้งจดทะเบียน ซึ่งอาจไม่ใช่คลังสินค้า", "A genuine juice specialist, but it already represents a competing juice brand exclusively. Unlikely to be a clean home for Malee juices.": "เป็นผู้เชี่ยวชาญน้ำผลไม้จริง แต่เป็นตัวแทนแต่เพียงผู้เดียวของแบรนด์น้ำผลไม้คู่แข่งอยู่แล้ว ไม่น่าจะรับน้ำผลไม้มาลีได้โดยไม่มีข้อขัดแย้ง", "A large, independently verified fresh-produce importer was not confirmed to the same standard, so the “fresh” category is empty. Brand lists are only those named on a company site or in a cited article — they are not complete catalogues. Contact people and buyer emails are not published here. DRIM Daniel reported a net loss and negative equity in 2025; Interbrands Orbico and Selgros also reported a 2025 net loss. Those facts are on the filings and should be checked before any commercial commitment.": "ไม่พบผู้นำเข้าผักผลไม้สดรายใหญ่ที่ยืนยันได้อย่างอิสระในระดับเดียวกัน หมวด “สด” จึงว่าง รายชื่อแบรนด์มีเฉพาะที่ระบุบนเว็บบริษัทหรือบทความที่อ้างถึง ไม่ใช่แคตตาล็อกครบ หน้านี้ไม่เปิดเผยชื่อผู้ติดต่อหรืออีเมลผู้ซื้อ DRIM Daniel รายงานขาดทุนสุทธิและส่วนของผู้ถือหุ้นติดลบในปี 2025 ส่วน Interbrands Orbico และ Selgros ก็รายงานขาดทุนสุทธิในปี 2025 ข้อมูลนี้อยู่ในงบที่ยื่น และควรตรวจสอบก่อนผูกพันทางการค้าใด ๆ", "A listing target for HoReCa and independent shops, not an exclusive distributor. Use alongside a distributor, not instead of one.": "เป็นเป้าวางสินค้าสำหรับโรงแรม/ร้านอาหารและร้านค้าอิสระ ไม่ใช่ผู้จัดจำหน่ายแต่เพียงผู้เดียว ใช้ควบคู่กับผู้จัดจำหน่าย ไม่ใช่แทนที่", "A much smaller importer (16.4 m RON, 11 staff) that already brings in Asian groceries, including from Thailand, and says it is listed in Carrefour, Kaufland, Auchan and Mega Image. The closest public category match for coconut water, canned fruit and Asian grocery, if Malee wants a specialist rather than a giant generalist.": "ผู้นำเข้าที่เล็กกว่ามาก (16.4 ล้านเลย์ พนักงาน 11 คน) นำเข้าของชำเอเชียอยู่แล้ว รวมจากไทย และระบุว่าวางสินค้าใน Carrefour, Kaufland, Auchan และ Mega Image ตรงหมวดที่สุดจากข้อมูลสาธารณะสำหรับน้ำมะพร้าว ผลไม้กระป๋อง และของชำเอเชีย หากมาลีต้องการผู้เชี่ยวชาญแทนผู้จัดจำหน่ายทั่วไปรายใหญ่", "A professional mid-size broker of international grocery brands, but the published portfolio is frozen-led. Only a fit if Malee wants a broker model rather than a full national distributor.": "นายหน้ามืออาชีพขนาดกลางของแบรนด์ของชำต่างประเทศ แต่สินค้าที่เปิดเผยเน้นของแช่แข็ง เหมาะเฉพาะหากมาลีต้องการรูปแบบนายหน้าแทนผู้จัดจำหน่ายระดับประเทศเต็มรูปแบบ", "A public-source shortlist for discussion inside Malee, compiled on 17 November 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.": "รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 17 พฤศจิกายน 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี", "A shortlist for a first conversation, not an approved partner list. Reasoning is based only on public reach, category fit and the absence of an obvious juice-aisle conflict. No company on this page has been approached.": "รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลมาจากข้อมูลสาธารณะเรื่องการเข้าถึงตลาด ความเข้ากันของสินค้า และไม่มีคู่แข่งน้ำผลไม้ชัดเจน ยังไม่ได้ติดต่อบริษัทใดในหน้านี้", "A working map of the companies most useful if Malee wants to put Thai juices, coconut water, canned fruit or plant milk on Romanian shelves — national FMCG distributors, beverage specialists, Asian/ethnic importers, and the two cash-and-carry chains that supply HoReCa and independent shops.": "แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย น้ำมะพร้าว ผลไม้กระป๋อง หรือนมจากพืช บนชั้นวางในโรมาเนีย — ผู้จัดจำหน่ายสินค้าระดับประเทศ ผู้เชี่ยวชาญเครื่องดื่ม ผู้นำเข้าสินค้าเอเชีย และเครือแคชแอนด์แคร์รีสองรายที่ส่งให้โรงแรม/ร้านอาหารและร้านค้าอิสระ", "Added 10 December 2026. Quadrant-Amroq Beverages and DRIM had no website in the data; PepsiCo Romania (whose contact page lists Quadrant-Amroq as its beverages division) and DRIM FMCG (whose about page says the group works through DRIM Daniel SRL and DRIM Daniel Distribuție FMCG SRL) are now shown. The key contact is one named person per company: a CEO, managing or general director named in the press where one was found, otherwise an administrator listed in the trade-register data (Verti, ONRC updated 8 October 2026). Administrators are legal representatives and may not handle purchasing. Each contact shows the date of its source. Maspex Romania lists several administrators and no public source names one lead, so it shows a dash.": "เพิ่มเมื่อ 10 ธันวาคม 2026 Quadrant-Amroq Beverages และ DRIM ไม่มีเว็บไซต์ในข้อมูล จึงแสดง PepsiCo Romania (หน้าติดต่อระบุว่า Quadrant-Amroq เป็นฝ่ายเครื่องดื่ม) และ DRIM FMCG (หน้าเกี่ยวกับเราระบุว่ากลุ่มทำงานผ่าน DRIM Daniel SRL และ DRIM Daniel Distribuție FMCG SRL) ผู้ติดต่อหลักคือบุคคลหนึ่งคนต่อบริษัท: ซีอีโอ กรรมการผู้จัดการ หรือผู้อำนวยการทั่วไปที่สื่อระบุชื่อ หากพบ ไม่เช่นนั้นใช้ผู้บริหารที่จดทะเบียน (Verti ข้อมูล ONRC อัปเดต 8 ตุลาคม 2026) ผู้บริหารที่จดทะเบียนเป็นตัวแทนทางกฎหมาย อาจไม่ได้ดูแลการจัดซื้อ ผู้ติดต่อแต่ละคนแสดงวันที่ของแหล่งที่มา Maspex Romania มีผู้บริหารหลายคนและไม่มีแหล่งสาธารณะระบุผู้รับผิดชอบหลัก จึงแสดงขีด", "Added 9 December 2026, taken from each company’s own website or contact page, with the source linked next to every address and listed under Main sources. No address was guessed or constructed. Where a second published address exists (supplier enquiries, orders, clients) it is shown underneath. Yamato Express’s site showed “temporarily unavailable” on 9 December 2026, so its email is sourced to an archived copy of its contact page (10 May 2026).": "เพิ่มเมื่อ 9 ธันวาคม 2026 นำมาจากเว็บไซต์หรือหน้าติดต่อของแต่ละบริษัท พร้อมลิงก์แหล่งที่มาข้างทุกอีเมลและอยู่ในแหล่งที่มาหลัก ไม่มีการเดาหรือสร้างอีเมลขึ้นเอง หากมีอีเมลที่สองที่เผยแพร่ (ติดต่อซัพพลายเออร์ สั่งซื้อ ลูกค้า) จะแสดงไว้ด้านล่าง เว็บของ Yamato Express แสดงว่า “temporarily unavailable” เมื่อ 9 ธันวาคม 2026 จึงอ้างอีเมลจากสำเนาหน้าติดต่อที่เก็บถาวร (10 พฤษภาคม 2026)", "Administrator (registry)": "ผู้บริหารที่จดทะเบียน", "Administrator (registry); featured as Maresi Foodbroker leader in the press": "ผู้บริหารที่จดทะเบียน และสื่อนำเสนอเป็นผู้นำของ Maresi Foodbroker", "Administrator (registry); named CEO of Selgros Romania in the press": "ผู้บริหารที่จดทะเบียน และสื่อระบุว่าเป็นซีอีโอของ Selgros Romania", "All": "ทั้งหมด", "All with a 2025 filed turnover": "ทุกรายมียอดขายปี 2025 ที่ยื่นไว้", "Already sells a Thai coconut drink, so the coconut-water path is proven. Small and western-Romania based — a complementary specialist, not a national master distributor.": "ขายเครื่องดื่มมะพร้าวไทยอยู่แล้ว จึงพิสูจน์ว่ามีช่องทางน้ำมะพร้าว เป็นบริษัทเล็กในภาคตะวันตกของโรมาเนีย — เป็นผู้เชี่ยวชาญเสริม ไม่ใช่ผู้จัดจำหน่ายหลักระดับประเทศ", "Also listed:": "มีอีกอีเมล:", "Approx. pin": "หมุดโดยประมาณ", "Approximate": "โดยประมาณ", "Approximate pin": "หมุดโดยประมาณ", "Asian / ethnic": "เอเชีย / ชาติพันธุ์", "Asian / ethnic specialists": "ผู้เชี่ยวชาญเอเชีย / ชาติพันธุ์", "BNR 2025 annual average FX, 1 EUR = 5.0415 RON, as published on": "อัตราแลกเปลี่ยนเฉลี่ยปี 2025 ของธนาคารชาติโรมาเนีย (BNR) 1 EUR = 5.0415 RON ตามที่เผยแพร่บน", "Belfoods and Yamato · Everbio (general) already lists Thai Coco · 7 cities": "Belfoods และ Yamato · Everbio (ทั่วไป) มี Thai Coco อยู่แล้ว · 7 เมือง", "Best general-purpose national partner: food FMCG, all key channels, not a competing juice bottler. Table figure is the legal entity (3.08 bn RON), not the group preliminary 3.5 bn RON.": "พาร์ทเนอร์ระดับประเทศที่เหมาะที่สุดแบบครบวงจร: สินค้าอาหารอุปโภคบริโภค ครบทุกช่องทางหลัก ไม่ใช่ผู้ผลิตน้ำผลไม้คู่แข่ง ตัวเลขในตารางเป็นของนิติบุคคล (3.08 พันล้านเลย์) ไม่ใช่ตัวเลขเบื้องต้นของกลุ่ม 3.5 พันล้านเลย์", "Best specialist match: already imports from Thailand and is on the main modern-trade shelves. Small (16.4 m RON), so it is a category route, not a national exclusive for all of Malee.": "ผู้เชี่ยวชาญที่ตรงที่สุด: นำเข้าจากไทยอยู่แล้ว และอยู่บนชั้นวางโมเดิร์นเทรดหลัก เป็นบริษัทเล็ก (16.4 ล้านเลย์) จึงเป็นช่องทางเฉพาะหมวด ไม่ใช่ตัวแทนระดับประเทศแต่เพียงผู้เดียวสำหรับสินค้ามาลีทั้งหมด", "Best-fit partners": "พาร์ทเนอร์ที่เหมาะที่สุด", "Best-fit partners for Malee": "พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี", "Beverage manufacturer-bottler and aisle competitor, not a partner candidate for Malee juices or coconut water.": "ผู้ผลิตและบรรจุขวดเครื่องดื่ม และเป็นคู่แข่งบนชั้นวาง ไม่ใช่พาร์ทเนอร์ที่เหมาะสำหรับน้ำผลไม้หรือน้ำมะพร้าวของมาลี", "Beverages": "เครื่องดื่ม", "CEO and founder, Aquila": "ซีอีโอและผู้ก่อตั้ง Aquila", "CEO, METRO Romania": "ซีอีโอ METRO Romania", "CEO, Macromex": "ซีอีโอ Macromex", "Cash-and-carry grocery and non-food for traders and HoReCa, including METRO own-label.": "แคชแอนด์แคร์รีของชำและสินค้าที่ไม่ใช่อาหาร สำหรับผู้ค้าและโรงแรม/ร้านอาหาร รวมสินค้าแบรนด์ METRO", "Cash-and-carry grocery for HoReCa and traders; part of Transgourmet / Coop. 23–24 stores noted in the USDA 2026 exporter guide.": "แคชแอนด์แคร์รีของชำสำหรับโรงแรม/ร้านอาหารและผู้ค้า เป็นส่วนหนึ่งของ Transgourmet / Coop รายงาน USDA 2026 ระบุว่ามี 23–24 สาขา", "Category": "ประเภท", "Category conflict": "ชนหมวดสินค้า", "City": "เมือง", "Click a column header to sort. EUR figures are converted at the BNR 2025 annual average of 1 EUR = 5.0415 RON, and are illustrative, not a company-reported euro account.": "กดหัวคอลัมน์เพื่อเรียงลำดับ ตัวเลขยูโรแปลงด้วยอัตราเฉลี่ยปี 2025 ของ BNR ที่ 1 EUR = 5.0415 RON เป็นตัวเลขประกอบ ไม่ใช่บัญชีสกุลเงินยูโรที่บริษัทรายงาน", "Coca-Cola HBC, Maspex (Tymbark) and Quadrant-Amroq (PepsiCo) are mapped because they dominate the juice and soft-drink aisle, but they are manufacturer-bottlers and are treated as category competitors, not candidate partners. Cyrom is the exclusive Pfanner importer — a juice specialist with the same conflict. Macromex (frozen/foodservice) and DRIM Daniel (traditional-trade FMCG, Żabka group) are credible second-wave options. Maresi is a branded frozen-food broker; Yamato Express is a small Japanese/Asian HoReCa importer.": "ปักหมุด Coca-Cola HBC, Maspex (Tymbark) และ Quadrant-Amroq (PepsiCo) เพราะครองชั้นน้ำผลไม้และน้ำอัดลม แต่เป็นผู้ผลิตบรรจุขวด จึงถือเป็นคู่แข่งในหมวด ไม่ใช่พาร์ทเนอร์ Cyrom เป็นผู้นำเข้า Pfanner แต่เพียงผู้เดียว — ผู้เชี่ยวชาญน้ำผลไม้ที่ชนหมวดเช่นกัน Macromex (แช่แข็ง/ฟู้ดเซอร์วิส) และ DRIM Daniel (สินค้าอุปโภคบริโภคในร้านค้าดั้งเดิม กลุ่ม Żabka) เป็นตัวเลือกชุดสองที่น่าเชื่อถือ Maresi เป็นนายหน้าอาหารแช่แข็งแบรนด์ต่าง ๆ ส่วน Yamato Express เป็นผู้นำเข้าอาหารญี่ปุ่น/เอเชียรายเล็กสำหรับโรงแรม/ร้านอาหาร", "Coca-Cola system soft drinks and juices bottled or distributed in Romania, including Coca-Cola, Fanta, Sprite and Cappy (company communications).": "น้ำอัดลมและน้ำผลไม้ในระบบ Coca-Cola ที่บรรจุขวดหรือจัดจำหน่ายในโรมาเนีย รวม Coca-Cola, Fanta, Sprite และ Cappy (ข้อมูลจากบริษัท)", "Companies mapped": "บริษัทบนแผนที่", "Company": "บริษัท", "Company describes a food and foodservice portfolio of more than 4,000 items. Public profile examples include Aviko, Hochland, Olympia and Sarerom — confirm on the current portfolio page.": "บริษัทระบุว่ามีสินค้าอาหารและฟู้ดเซอร์วิสมากกว่า 4,000 รายการ ตัวอย่างในโปรไฟล์สาธารณะ ได้แก่ Aviko, Hochland, Olympia และ Sarerom — ควรยืนยันในหน้าสินค้าปัจจุบัน", "Compiled 17 November 2026 (Asia/Bangkok). Every turnover and headcount is from 2025 annual accounts republished from Ministry of Finance filings. Pins are geocoded from the registered or published office;": "รวบรวมเมื่อ 17 พฤศจิกายน 2026 (เวลาไทย) ยอดขายและจำนวนพนักงานทุกตัวมาจากงบประจำปี 2025 ที่เผยแพร่ซ้ำจากงบที่ยื่นต่อกระทรวงการคลัง หมุดหาพิกัดจากสำนักงานที่จดทะเบียนหรือที่เปิดเผย", "Contact emails.": "อีเมลติดต่อ", "Coordinates come from the OpenStreetMap Nominatim geocoder, queried on 17 November 2026. Pins marked approximate are at street, village or town level when the exact building was not found. Marathon’s pin is its registered office (an address that may be administrative rather than a warehouse). Belfoods is geocoded to building number 256 on Bulevardul Basarabia; OpenStreetMap labels a school at that number, so the pin may be the plot rather than a dedicated office.": "พิกัดมาจากตัวค้นหาพิกัด OpenStreetMap Nominatim เมื่อ 17 พฤศจิกายน 2026 หมุดที่ระบุว่าโดยประมาณอยู่ระดับถนน หมู่บ้าน หรือเมือง เมื่อไม่พบตำแหน่งอาคาร หมุดของ Marathon คือที่ตั้งจดทะเบียน (อาจเป็นที่อยู่ทางธุรการ ไม่ใช่คลัง) Belfoods หาพิกัดที่เลขที่ 256 ถนน Bulevardul Basarabia ซึ่ง OpenStreetMap ระบุว่าเป็นโรงเรียน หมุดจึงอาจเป็นที่ดินแปลงนั้น ไม่ใช่สำนักงานเฉพาะ", "Coordinates: OpenStreetMap Nominatim, 17 November 2026. Map tiles © OpenStreetMap contributors.": "พิกัด: OpenStreetMap Nominatim, 17 พฤศจิกายน 2026 แผนที่ © ผู้ร่วมสร้าง OpenStreetMap", "Credible foodservice partner, but the core is frozen and ready-to-eat, not ambient juices or coconut water. A second-wave option, not the first call for a ambient beverage launch.": "พาร์ทเนอร์ฟู้ดเซอร์วิสที่น่าเชื่อถือ แต่ธุรกิจหลักคือของแช่แข็งและอาหารพร้อมทาน ไม่ใช่น้ำผลไม้หรือน้ำมะพร้าวแบบไม่ต้องแช่ เป็นตัวเลือกชุดสอง ไม่ใช่ตัวเลือกแรกสำหรับการเปิดตัวเครื่องดื่ม", "Deputy general director (director general adjunct)": "รองผู้อำนวยการทั่วไป", "Direct imports of Asian ingredients from Japan, Korea, Thailand, Vietnam, China and India (company site). Says it is listed in Carrefour, Kaufland, Auchan, Mega Image, specialised shops and HoReCa.": "นำเข้าวัตถุดิบเอเชียโดยตรงจากญี่ปุ่น เกาหลี ไทย เวียดนาม จีน และอินเดีย (เว็บบริษัท) ระบุว่าวางสินค้าใน Carrefour, Kaufland, Auchan, Mega Image ร้านเฉพาะทาง และโรงแรม/ร้านอาหาร", "Directory": "รายชื่อบริษัท", "Distributor cluster": "กลุ่มผู้จัดจำหน่าย", "Dominates the soft-drink and juice aisle. Mapped for market context; not a realistic partner for a competing Thai juice or coconut-water line.": "ครองชั้นน้ำอัดลมและน้ำผลไม้ ปักหมุดเพื่อให้เห็นภาพตลาด ไม่ใช่พาร์ทเนอร์ที่เป็นไปได้สำหรับน้ำผลไม้ไทยหรือน้ำมะพร้าวที่แข่งกัน", "Email (business contact)": "อีเมล (ติดต่อธุรกิจ)", "Email:": "อีเมล:", "Exclusive importer and distributor of Pfanner in Romania (company site). Other brands may be carried; only Pfanner is cited here.": "ผู้นำเข้าและจัดจำหน่าย Pfanner แต่เพียงผู้เดียวในโรมาเนีย (เว็บบริษัท) อาจมีแบรนด์อื่น แต่ที่นี่อ้างเฉพาะ Pfanner", "Fifteen companies, all with a 2025 filed turnover. Grocery multiples such as Lidl and Kaufland also import directly — they are described under Methodology, not plotted, so retail sales do not crowd out distributors.": "15 บริษัท ทุกรายมียอดขายปี 2025 ที่ยื่นไว้ เครือซูเปอร์มาร์เก็ตอย่าง Lidl และ Kaufland ก็นำเข้าเอง — อธิบายไว้ในหัวข้อวิธีทำ แต่ไม่ปักหมุด เพื่อไม่ให้ยอดค้าปลีกกลบผู้จัดจำหน่าย", "Figures.": "ตัวเลข", "Gaps.": "ช่องว่างของข้อมูล", "General Manager, Coca-Cola HBC Romania": "ผู้จัดการทั่วไป Coca-Cola HBC Romania", "General Manager, PepsiCo East Europe; administrator of Quadrant-Amroq Beverages (registry)": "ผู้จัดการทั่วไป PepsiCo ยุโรปตะวันออก และผู้บริหารที่จดทะเบียนของ Quadrant-Amroq Beverages", "General food": "อาหารทั่วไป", "Good for HoReCa": "เหมาะกับโรงแรม/ร้านอาหาร", "Good specialist": "ผู้เชี่ยวชาญที่น่าสนใจ", "Group “Supplier Enquiries” office:": "สำนักงาน “ติดต่อซัพพลายเออร์” ของกลุ่ม:", "High": "มาก", "High fit": "เหมาะมาก", "High fit · specialist": "เหมาะมาก · ผู้เชี่ยวชาญ", "How firms were chosen.": "เลือกบริษัทอย่างไร", "Interbrands Orbico, 2025, RON": "Interbrands Orbico, 2025, เลย์", "Japanese and Asian ingredients (nori, soy, panko, sauces, own-label Yamato). Company site says products are imported from Vietnam, Thailand, China, Japan, Russia and the Netherlands, and sold via own shops, online and HoReCa.": "วัตถุดิบญี่ปุ่นและเอเชีย (สาหร่าย ซอสถั่วเหลือง เกล็ดขนมปัง ซอส แบรนด์ Yamato) เว็บบริษัทระบุว่านำเข้าจากเวียดนาม ไทย จีน ญี่ปุ่น รัสเซีย และเนเธอร์แลนด์ ขายผ่านร้านของตัวเอง ออนไลน์ และโรงแรม/ร้านอาหาร", "Juice and still-drink brands including Tymbark, Tedi and Ciao (trade / market reports). Also a wider Maspex grocery range.": "แบรนด์น้ำผลไม้และเครื่องดื่มไม่ซ่า รวม Tymbark, Tedi และ Ciao (รายงานการค้า/ตลาด) และสินค้าของชำอื่นของ Maspex", "Key contact": "ผู้ติดต่อหลัก", "Key contact:": "ผู้ติดต่อหลัก:", "KeysFin analysis for Modern Buyer, “Retail & Horeca Distribution,” on 2025 distributor rankings (Interbrands Orbico 7.5 bn RON, Aquila nearly 3.1 bn RON, DRIM Daniel third).": "บทวิเคราะห์ KeysFin สำหรับ Modern Buyer เรื่อง “Retail & Horeca Distribution” จัดอันดับผู้จัดจำหน่ายปี 2025 (Interbrands Orbico 7.5 พันล้านเลย์, Aquila เกือบ 3.1 พันล้านเลย์, DRIM Daniel อันดับสาม)", "Largest FMCG distributor by 2025 turnover. Excellent reach; Malee would be one principal in a very broad portfolio that also includes tobacco and beauty. 2025 filing shows a net loss of 38.2 m RON.": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภครายใหญ่ที่สุดตามยอดขายปี 2025 เข้าถึงตลาดดีมาก มาลีจะเป็นหนึ่งในหลายแบรนด์ในสินค้าที่กว้างมาก รวมบุหรี่และความงาม งบปี 2025 แสดงขาดทุนสุทธิ 38.2 ล้านเลย์", "Largest distributor": "ผู้จัดจำหน่ายรายใหญ่ที่สุด", "Listed national FMCG distributor in Ploiești, with organised trade, traditional trade, foodservice and vending. 2025 legal-entity turnover was 3.08 bn RON and the group preliminarily reported nearly 3.5 bn RON including recent acquisitions. It already carries food brands of its own and is not a competing juice manufacturer. Best general route into stores and HoReCa.": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคระดับประเทศที่จดทะเบียนในตลาดหลักทรัพย์ อยู่ที่ปลอเยชตี ครอบคลุมค้าปลีกสมัยใหม่ ร้านค้าดั้งเดิม ฟู้ดเซอร์วิส และตู้ขายอัตโนมัติ ยอดขายนิติบุคคลปี 2025 อยู่ที่ 3.08 พันล้านเลย์ และกลุ่มรายงานเบื้องต้นเกือบ 3.5 พันล้านเลย์ รวมกิจการที่เพิ่งซื้อ มีแบรนด์อาหารของตัวเองและไม่ใช่ผู้ผลิตน้ำผลไม้คู่แข่ง เหมาะเป็นช่องทางหลักทั้งร้านค้าและโรงแรม/ร้านอาหาร", "Listing targets": "เป้าวางสินค้า", "Locations": "ที่ตั้ง", "Main sources": "แหล่งที่มาหลัก", "Malee Group PCL (MALEE.BK) · Head of AI desk · Public data only": "มาลี กรุ๊ป (MALEE.BK) · ฝ่าย AI · ใช้ข้อมูลสาธารณะเท่านั้น", "Malee fit": "เหมาะกับมาลี", "Managing Director, Interbrands Orbico Romania": "กรรมการผู้จัดการ Interbrands Orbico Romania", "Map": "แผนที่", "Map.": "แผนที่", "Markers are coloured by category. Click a pin for address, 2025 turnover and a Malee-fit note. Use the filters to show one category at a time.": "สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ยอดขายปี 2025 และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท", "Medium": "ปานกลาง", "Methodology": "วิธีทำ", "Methodology and caveats": "วิธีทำและข้อควรรู้", "Ministry of Finance / ONRC filings for 2025, as republished on Verti and Risco company pages (linked on each row). Extracts consulted mid-November 2026.": "งบปี 2025 ที่ยื่นต่อกระทรวงการคลัง / ONRC ตามที่เผยแพร่ซ้ำบนหน้าบริษัทของ Verti และ Risco (ลิงก์ในแต่ละแถว) ตรวจข้อมูลกลางเดือนพฤศจิกายน 2026", "Mock-up": "ตัวอย่าง", "Modern Buyer article": "บทความ Modern Buyer", "More than 200 brands and about 12,000 SKUs across tobacco, food, non-food, beauty and style (company / trade press). National coverage of modern trade, independents, pharmacies, petrol, drugstores and HoReCa.": "มากกว่า 200 แบรนด์ และราว 12,000 รายการ ทั้งบุหรี่ อาหาร สินค้าที่ไม่ใช่อาหาร ความงาม และแฟชั่น (บริษัท / สื่อการค้า) ครอบคลุมทั่วประเทศทั้งค้าปลีกสมัยใหม่ ร้านอิสระ ร้านขายยา ปั๊มน้ำมัน ร้านขายยาและเครื่องสำอาง และโรงแรม/ร้านอาหาร", "National FMCG distributors named in the 2025 KeysFin / Modern Buyer and Ziarul Financiar rankings (Interbrands Orbico, Aquila, DRIM Daniel, plus Marathon and Macromex); the two cash-and-carry wholesalers (METRO, Selgros); the three large beverage bottlers by 2025 CAEN 1107 turnover (Coca-Cola HBC, Quadrant-Amroq, Maspex) and the Pfanner importer Cyrom; specialist importers with a published Asian, Thai or coconut-water offer (Belfoods, Everbio, Yamato); and Maresi Foodbroker as a mid-size international brand broker.": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคระดับประเทศในอันดับปี 2025 ของ KeysFin / Modern Buyer และ Ziarul Financiar (Interbrands Orbico, Aquila, DRIM Daniel รวม Marathon และ Macromex); แคชแอนด์แคร์รีสองราย (METRO, Selgros); ผู้ผลิตบรรจุขวดเครื่องดื่มรายใหญ่สามรายตามยอดขายปี 2025 รหัส CAEN 1107 (Coca-Cola HBC, Quadrant-Amroq, Maspex) และ Cyrom ผู้นำเข้า Pfanner; ผู้นำเข้าเฉพาะทางที่เปิดเผยว่ามีสินค้าเอเชีย ไทย หรือน้ำมะพร้าว (Belfoods, Everbio, Yamato); และ Maresi Foodbroker ในฐานะนายหน้าแบรนด์ต่างประเทศขนาดกลาง", "No single named contact confirmed": "ยังยืนยันผู้ติดต่อที่มีชื่อไม่ได้", "Organic and health-food assortment. Public product pages include Thai Coco coconut beverages made in Thailand.": "สินค้าออร์แกนิกและอาหารเพื่อสุขภาพ หน้าสินค้าสาธารณะมีเครื่องดื่มมะพร้าว Thai Coco ที่ผลิตในไทย", "Organic and health-food importer in Arad county (9.3 m RON). Its public catalogue already includes Thai Coco coconut drinks, so the coconut-water listing path is proven, even if the company is small and regional. A complementary partner, not a national exclusive.": "ผู้นำเข้าสินค้าออร์แกนิกและอาหารเพื่อสุขภาพในจังหวัดอาราด (9.3 ล้านเลย์) แคตตาล็อกสาธารณะมีเครื่องดื่มมะพร้าว Thai Coco อยู่แล้ว จึงพิสูจน์ว่ามีช่องทางน้ำมะพร้าว แม้บริษัทจะเล็กและอยู่ในภูมิภาค เป็นพาร์ทเนอร์เสริม ไม่ใช่ตัวแทนระดับประเทศแต่เพียงผู้เดียว", "Own and distributed brands include Edenia, Corso and Casa Gruia (company site). Also associated with Food Glory in trade press. Frozen and ready-to-eat focus, with a national foodservice network.": "แบรนด์ของตัวเองและที่จัดจำหน่าย ได้แก่ Edenia, Corso และ Casa Gruia (เว็บบริษัท) สื่อการค้ายังเชื่อมโยงกับ Food Glory เน้นของแช่แข็งและอาหารพร้อมทาน มีเครือข่ายฟู้ดเซอร์วิสทั่วประเทศ", "Own brands include Gradena, LaMasă, Yachtis, JetXpert, OK Mama and ExpertWipes (company / BVB notices). Distributes through organised trade, traditional trade, foodservice and vending. Group 2025 preliminary revenue, including Romtec, Parmafood and KITAX, was nearly 3.5 bn RON.": "แบรนด์ของตัวเอง ได้แก่ Gradena, LaMasă, Yachtis, JetXpert, OK Mama และ ExpertWipes (บริษัท / ประกาศตลาดหลักทรัพย์ BVB) กระจายสินค้าผ่านค้าปลีกสมัยใหม่ ร้านค้าดั้งเดิม ฟู้ดเซอร์วิส และตู้ขายอัตโนมัติ รายได้เบื้องต้นของกลุ่มปี 2025 รวม Romtec, Parmafood และ KITAX เกือบ 3.5 พันล้านเลย์", "Partner and own brands named on the company site include Iglo, Ardo, Findus, Alberto, YO, NUK and Barba Stathis — mainly frozen and branded grocery, not juices.": "แบรนด์พันธมิตรและแบรนด์ตัวเองที่ระบุบนเว็บบริษัท ได้แก่ Iglo, Ardo, Findus, Alberto, YO, NUK และ Barba Stathis — ส่วนใหญ่เป็นของแช่แข็งและของชำแบรนด์ ไม่ใช่น้ำผลไม้", "PepsiCo bottler in Romania (Pepsi and other PepsiCo soft drinks). Website: pepsico.ro (its contact page lists Quadrant-Amroq Beverages SRL as the beverages division).": "ผู้บรรจุขวดของ PepsiCo ในโรมาเนีย (เป๊ปซี่และน้ำอัดลมอื่นของ PepsiCo) เว็บไซต์: pepsico.ro (หน้าติดต่อระบุว่า Quadrant-Amroq Beverages SRL เป็นฝ่ายเครื่องดื่ม)", "Real Thai/Asian importer, but very small (2.4 m RON) and HoReCa/specialist-shop oriented. Useful for sampling in Asian restaurants, not for a supermarket launch.": "ผู้นำเข้าสินค้าไทย/เอเชียจริง แต่เล็กมาก (2.4 ล้านเลย์) และเน้นโรงแรม/ร้านอาหารและร้านเฉพาะทาง เหมาะกับการทดลองในร้านอาหารเอเชีย ไม่ใช่การเปิดตัวในซูเปอร์มาร์เก็ต", "Retail-linked": "เชื่อมกับค้าปลีก", "Romania Food Importers & Distributors mock-up · compiled 17 November 2026, Asia/Bangkok · public sources only · not for trading, credit or partnership advice · Malee Group internal discussion.": "ตัวอย่างหน้าผู้นำเข้าและผู้จัดจำหน่ายอาหารในโรมาเนีย · รวบรวม 17 พฤศจิกายน 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ไม่ใช่คำแนะนำด้านการค้า เครดิต หรือการร่วมธุรกิจ · ใช้คุยภายในมาลี กรุ๊ป", "Romania food importers & distributors": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในโรมาเนีย", "Romania’s leading juice manufacturer. Direct category conflict with Malee juices; mapped only as aisle context.": "ผู้ผลิตน้ำผลไม้ชั้นนำของโรมาเนีย ชนหมวดโดยตรงกับน้ำผลไม้มาลี ปักหมุดเพื่อให้เห็นภาพชั้นวางเท่านั้น", "Same role as METRO: a wholesale listing target, not a dedicated brand distributor. 2025 filing shows a net loss of 47.3 m RON.": "บทบาทเดียวกับ METRO: เป็นเป้าวางสินค้าขายส่ง ไม่ใช่ผู้จัดจำหน่ายแบรนด์โดยเฉพาะ งบปี 2025 แสดงขาดทุนสุทธิ 47.3 ล้านเลย์", "Search name, city, CUI…": "ค้นหาชื่อ เมือง เลข CUI…", "Secondary": "รอง", "Site": "เว็บ", "Snapshot": "ภาพรวม", "Source": "แหล่งที่มา", "Sources": "แหล่งที่มา", "Staff": "พนักงาน", "Strong HoReCa and foodservice distributor. A good route if Malee starts with hotels, restaurants and cash-and-carry rather than a full supermarket launch.": "ผู้จัดจำหน่ายที่แข็งในโรงแรม/ร้านอาหารและฟู้ดเซอร์วิส เป็นช่องทางดีหากมาลีเริ่มจากโรงแรม ร้านอาหาร และแคชแอนด์แคร์รี แทนการเปิดตัวในซูเปอร์มาร์เก็ตเต็มรูปแบบ", "The largest FMCG distributor in the KeysFin retail/HoReCa ranking: 7.53 bn RON in 2025, about 2,300 employees, 200-plus brands and national coverage of hypermarkets, independents, petrol and HoReCa. Reach is excellent; Malee would be one principal among many, including tobacco and beauty. Worth a conversation for scale.": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภครายใหญ่ที่สุดในอันดับค้าปลีก/โรงแรมและร้านอาหารของ KeysFin: 7.53 พันล้านเลย์ในปี 2025 พนักงานราว 2,300 คน มากกว่า 200 แบรนด์ ครอบคลุมทั่วประเทศทั้งไฮเปอร์มาร์เก็ต ร้านอิสระ ปั๊มน้ำมัน และโรงแรม/ร้านอาหาร เข้าถึงตลาดดีมาก มาลีจะเป็นหนึ่งในหลายแบรนด์ รวมบุหรี่และความงาม คุ้มค่าที่จะคุยเรื่องขนาดเครือข่าย", "The two cash-and-carry chains (11.91 bn and 4.46 bn RON) are not exclusive distributors, but they are the wholesale shelves used by HoReCa and independent grocers. A listing here sits alongside a distributor relationship, not instead of one. USDA also notes that the large grocery multiples import directly.": "เครือแคชแอนด์แคร์รีสองราย (11.91 และ 4.46 พันล้านเลย์) ไม่ใช่ผู้จัดจำหน่ายแต่เพียงผู้เดียว แต่เป็นชั้นขายส่งที่โรงแรม/ร้านอาหารและร้านของชำอิสระใช้ การวางสินค้าที่นี่ทำควบคู่กับผู้จัดจำหน่าย ไม่ใช่แทนที่ USDA ยังระบุว่าเครือซูเปอร์มาร์เก็ตใหญ่นำเข้าเอง", "Third in the 2025 KeysFin distributor ranking and useful for traditional trade / convenience. 2025 accounts show a 39.2 m RON net loss and negative equity — check before any commitment. Second-wave, not first call.": "อันดับสามในรายชื่อผู้จัดจำหน่าย KeysFin ปี 2025 และมีประโยชน์กับร้านค้าดั้งเดิม/ร้านสะดวกซื้อ งบปี 2025 แสดงขาดทุนสุทธิ 39.2 ล้านเลย์และส่วนของผู้ถือหุ้นติดลบ — ควรตรวจก่อนผูกพันใด ๆ เป็นตัวเลือกชุดสอง ไม่ใช่ตัวเลือกแรก", "Tobacco-heavy names that appear in some FMCG distributor rankings — notably Luzan Logistic (1.52 bn RON, 2025) and Punctual Comimpex (1.39 bn RON, 2025) — because their core business is tobacco, not food. Grocery multiples (Lidl, Kaufland, Profi, Carrefour, Mega Image, Penny, Auchan) often import directly, as the USDA FAS Romania Exporter Guide 2026 states; their retail turnover would dominate the map, so they are not plotted. Rauch Romania SRL was struck off in 2024 and is omitted. A trading site, Asian Share, offers Foco juices and Thai ingredients, but a matching legal entity was not confirmed in the registry extracts used, so it is not in the table.": "รายชื่อที่เน้นบุหรี่ซึ่งอยู่ในอันดับผู้จัดจำหน่ายสินค้าอุปโภคบริโภคบางชุด — โดยเฉพาะ Luzan Logistic (1.52 พันล้านเลย์, 2025) และ Punctual Comimpex (1.39 พันล้านเลย์, 2025) — เพราะธุรกิจหลักคือบุหรี่ ไม่ใช่อาหาร เครือซูเปอร์มาร์เก็ต (Lidl, Kaufland, Profi, Carrefour, Mega Image, Penny, Auchan) มักนำเข้าเอง ตามรายงาน USDA FAS Romania Exporter Guide 2026 ยอดค้าปลีกของเครือเหล่านี้จะกลบแผนที่ จึงไม่ปักหมุด Rauch Romania SRL ถูกถอนทะเบียนในปี 2024 จึงไม่รวม เว็บการค้า Asian Share ขายน้ำผลไม้ Foco และวัตถุดิบไทย แต่ยืนยันนิติบุคคลที่ตรงกันในข้อมูลทะเบียนที่ใช้ไม่ได้ จึงไม่อยู่ในตาราง", "Turnover is": "ยอดขายคือ", "USDA FAS, Romania Exporter Guide Annual, report RO2026-0003, 3 July 2026 — retail-chain landscape and the advice to work with local importers/distributors.": "USDA FAS, Romania Exporter Guide Annual, รายงาน RO2026-0003, 3 กรกฎาคม 2026 — ภาพรวมเครือค้าปลีก และคำแนะนำให้ทำงานกับผู้นำเข้า/ผู้จัดจำหน่ายในประเทศ", "Unspecialised wholesale of food, beverages and tobacco (CAEN 4639) to traditional trade. Majority-owned by Poland’s Żabka group since late 2023; related retail is operated through Froo România Retail. A public brand list was not found. No official consumer website was found for the legal entity.": "ขายส่งอาหาร เครื่องดื่ม และบุหรี่แบบไม่เฉพาะทาง (CAEN 4639) ให้ร้านค้าดั้งเดิม กลุ่ม Żabka ของโปแลนด์ถือหุ้นใหญ่ตั้งแต่ปลายปี 2023 ธุรกิจค้าปลีกที่เกี่ยวข้องดำเนินการผ่าน Froo România Retail ไม่พบรายชื่อแบรนด์สาธารณะ และไม่พบเว็บไซต์ทางการสำหรับผู้บริโภคของนิติบุคคลนี้", "Website": "เว็บไซต์", "Website and key contact.": "เว็บไซต์และผู้ติดต่อหลัก", "Website:": "เว็บไซต์:", "What this is.": "หน้านี้คืออะไร", "What was left out, on purpose.": "อะไรที่ตั้งใจไม่ใส่", "ZF article": "บทความ ZF", "cifra de afaceri": "cifra de afaceri (ยอดขาย)", "for calendar 2025 from annual accounts, as republished by Verti / Risco from Ministry of Finance and ONRC data (registry extracts checked in mid-November 2026). Employee counts are the average number of employees reported for 2025. For Aquila, the legal-entity figure (3,080,897,206 RON) is shown; the group’s preliminary 2025 revenue, including acquired companies, was “nearly RON 3.5 billion” in a Bucharest Stock Exchange report. Euro amounts are converted at the BNR 2025 annual average of 5.0415 RON/EUR (as published on cursbnr.ro) and labelled as conversions.": "ของปีปฏิทิน 2025 จากงบประจำปี ตามที่ Verti / Risco เผยแพร่ซ้ำจากข้อมูลกระทรวงการคลังและ ONRC (ตรวจข้อมูลทะเบียนกลางเดือนพฤศจิกายน 2026) จำนวนพนักงานคือค่าเฉลี่ยพนักงานที่รายงานสำหรับปี 2025 สำหรับ Aquila ใช้ตัวเลขของนิติบุคคล (3,080,897,206 เลย์) ส่วนรายได้เบื้องต้นของกลุ่มปี 2025 รวมบริษัทที่ซื้อมา อยู่ที่ “เกือบ 3.5 พันล้านเลย์” ตามรายงานต่อตลาดหลักทรัพย์บูคาเรสต์ ตัวเลขยูโรแปลงด้วยอัตราเฉลี่ยปี 2025 ของ BNR ที่ 5.0415 เลย์ต่อยูโร (ตามที่เผยแพร่บน cursbnr.ro) และระบุว่าเป็นค่าแปลง", "means the pin is at street, village or town level, not the door.": "หมายถึงหมุดอยู่ระดับถนน หมู่บ้าน หรือเมือง ไม่ใช่หน้าอาคาร", "source": "แหล่งที่มา", "(clients) ·": "(ลูกค้า) ·", "(orders) ·": "(สั่งซื้อ) ·", "Cash & carry (Transgourmet)": "แคชแอนด์แคร์รี (Transgourmet)", "Juice importer (Pfanner)": "ผู้นำเข้าน้ำผลไม้ (Pfanner)", "Traditional-trade FMCG distributor": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคในร้านค้าดั้งเดิม", "Asian / gourmet importer": "ผู้นำเข้าสินค้าเอเชีย / กูร์เม", "Organic / specialty importer": "ผู้นำเข้าสินค้าออร์แกนิก / เฉพาะทาง", "Food & foodservice distributor": "ผู้จัดจำหน่ายอาหารและฟู้ดเซอร์วิส", "Manufacturer (juices)": "ผู้ผลิต (น้ำผลไม้)", "National FMCG distributor": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคระดับประเทศ", "Japanese / Asian HoReCa importer": "ผู้นำเข้าอาหารญี่ปุ่น / เอเชียสำหรับโรงแรม/ร้านอาหาร", "Manufacturer-bottler": "ผู้ผลิตบรรจุขวด", "Frozen & foodservice distributor": "ผู้จัดจำหน่ายของแช่แข็งและฟู้ดเซอร์วิส", "National FMCG distributor (listed)": "ผู้จัดจำหน่ายสินค้าอุปโภคบริโภคระดับประเทศ (จดทะเบียนในตลาดหลักทรัพย์)", "Manufacturer-bottler (PepsiCo)": "ผู้ผลิตบรรจุขวด (PepsiCo)", "International brand broker": "นายหน้าแบรนด์ต่างประเทศ", "Cash & carry": "แคชแอนด์แคร์รี", "Approximate — Nominatim returned Strada Malu Roșu, not the 105A building.": "โดยประมาณ — Nominatim ให้ถนน Strada Malu Roșu ไม่ใช่อาคารเลขที่ 105A", "Approximate — Nominatim returned the boulevard, not building 51N.": "โดยประมาณ — Nominatim ให้ถนนสายหลัก ไม่ใช่อาคาร 51N", "Approximate — geocoded to no. 256, Bd. Basarabia; OpenStreetMap labels a school at this number, so the pin may be the plot rather than a dedicated office.": "โดยประมาณ — หาพิกัดที่เลขที่ 256 ถนน Bd. Basarabia ซึ่ง OpenStreetMap ระบุว่าเป็นโรงเรียน หมุดจึงอาจเป็นที่ดินแปลงนั้น ไม่ใช่สำนักงานเฉพาะ", "Approximate — town centroid for Lipova; the street was not found in Nominatim.": "โดยประมาณ — จุดกลางเมืองลิโพวา เพราะไม่พบถนนใน Nominatim", "Approximate — village centroid for Argeșelu; street 74-J was not found in Nominatim.": "โดยประมาณ — จุดกลางหมู่บ้าน Argeșelu เพราะไม่พบถนน 74-J ใน Nominatim", "Aquila 2025 preliminary financial report, Bucharest Stock Exchange, 26 February 2026 (group revenue “nearly RON 3.5 billion”). Company and brand pages linked in the table.": "รายงานการเงินเบื้องต้นปี 2025 ของ Aquila ต่อตลาดหลักทรัพย์บูคาเรสต์ 26 กุมภาพันธ์ 2026 (รายได้กลุ่ม “เกือบ 3.5 พันล้านเลย์”) หน้าบริษัทและแบรนด์ลิงก์ไว้ในตาราง", "Bucharest office (privacy policy) ·": "สำนักงานบูคาเรสต์ (นโยบายความเป็นส่วนตัว) ·", "Central office (Argeș) ·": "สำนักงานกลาง (อาร์เจช) ·", "Club Antreprenor, 6 Jun 2025 — older source, confirm he is still in the role ·": "Club Antreprenor, 6 มิ.ย. 2025 — แหล่งข้อมูลเก่า ควรยืนยันว่ายังอยู่ในตำแหน่ง ·", "General office ·": "สำนักงานทั่วไป ·", "General queries ·": "ติดต่อทั่วไป ·", "General ·": "ทั่วไป ·", "Head office: Calea Dorobanți nr. 32, Sector 1, 010573 Bucharest. Warehouse also published at Str. Italia 1–7, Chiajna, Ilfov.": "สำนักงานใหญ่: Calea Dorobanți nr. 32, Sector 1, 010573 Bucharest มีคลังสินค้าที่เปิดเผยอีกแห่งที่ Str. Italia 1–7, Chiajna, Ilfov", "ONRC data via Verti, Oct 2026 ·": "ข้อมูล ONRC ผ่าน Verti, ต.ค. 2026 ·", "ONRC data via Verti, Oct 2026. A Romania Insider headline (Oct 2026) says the Selgros Romania CEO left for Germany — confirm before outreach ·": "ข้อมูล ONRC ผ่าน Verti, ต.ค. 2026 พาดหัว Romania Insider (ต.ค. 2026) ระบุว่าซีอีโอ Selgros Romania ย้ายไปเยอรมนี — ควรยืนยันก่อนติดต่อ ·", "Progresiv, 19 Jan 2026 (appointed); also administrator in the ONRC data (Verti, Oct 2026) ·": "Progresiv, 19 ม.ค. 2026 (ได้รับแต่งตั้ง) และเป็นผู้บริหารที่จดทะเบียนในข้อมูล ONRC (Verti, ต.ค. 2026) ·", "Published HQ: Globalworth Campus, Building B, Str. Ing. George Constantinescu 2–4 / 4B, Sector 2, Bucharest (Pipera). The registry extract used lists the street without a number.": "สำนักงานใหญ่ที่เปิดเผย: Globalworth Campus, Building B, Str. Ing. George Constantinescu 2–4 / 4B, Sector 2, Bucharest (Pipera) ข้อมูลทะเบียนที่ใช้ระบุถนนโดยไม่มีเลขที่", "Published contact (customer relations) ·": "ช่องทางติดต่อที่เปิดเผย (ลูกค้าสัมพันธ์) ·", "Registered office: Str. George Coșbuc nr. 40, Lipova, Arad. A shop / order address is also published at Bd. Revoluției nr. 42, Arad.": "ที่ตั้งจดทะเบียน: Str. George Coșbuc nr. 40, Lipova, Arad มีที่อยู่ร้าน/สั่งซื้อที่เปิดเผยอีกแห่งที่ Bd. Revoluției nr. 42, Arad", "Registered office: Str. Lucrețiu Pătrășcanu nr. 1, bl. G3, ap. 260, Sector 3, Bucharest (may be administrative, not a warehouse).": "ที่ตั้งจดทะเบียน: Str. Lucrețiu Pătrășcanu nr. 1, bl. G3, ap. 260, Sector 3, Bucharest (อาจเป็นที่อยู่ทางธุรการ ไม่ใช่คลัง)", "Registry": "ทะเบียน", "Revista Biz, 2 Mar 2026; ONRC data via Verti, Oct 2026 ·": "Revista Biz, 2 มี.ค. 2026; ข้อมูล ONRC ผ่าน Verti, ต.ค. 2026 ·", "Revista Cariere, 20 Apr 2026; also administrator in the ONRC data (Verti, Oct 2026) ·": "Revista Cariere, 20 เม.ย. 2026; และเป็นผู้บริหารที่จดทะเบียนในข้อมูล ONRC (Verti, ต.ค. 2026) ·", "Revista Piața, 16 Nov 2026; also administrator in the ONRC data (Verti, Oct 2026) ·": "Revista Piața, 16 พ.ย. 2026; และเป็นผู้บริหารที่จดทะเบียนในข้อมูล ONRC (Verti, ต.ค. 2026) ·", "Romania customer relations ·": "ลูกค้าสัมพันธ์โรมาเนีย ·", "The Diplomat Bucharest, 2 Jul 2026; ONRC data via Verti, Oct 2026 ·": "The Diplomat Bucharest, 2 ก.ค. 2026; ข้อมูล ONRC ผ่าน Verti, ต.ค. 2026 ·", "ZF Corporate interview, 2026; also administrator in the ONRC data (Verti, Oct 2026) ·": "บทสัมภาษณ์ ZF Corporate, 2026; และเป็นผู้บริหารที่จดทะเบียนในข้อมูล ONRC (Verti, ต.ค. 2026) ·", "Ziarul Financiar, 26 Nov 2026; also listed as administrator in the ONRC data (Verti, Oct 2026) ·": "Ziarul Financiar, 26 พ.ย. 2026; และระบุเป็นผู้บริหารที่จดทะเบียนในข้อมูล ONRC (Verti, ต.ค. 2026) ·", "Ziarul Financiar, “Cei mai mari jucători din economie 2026 — Distribuitori FMCG,” citing Ministry of Finance figures for Interbrands Orbico, Aquila and Luzan.": "Ziarul Financiar, “Cei mai mari jucători din economie 2026 — Distribuitori FMCG” อ้างตัวเลขกระทรวงการคลังของ Interbrands Orbico, Aquila และ Luzan", "· International brand broker": "· นายหน้าแบรนด์ต่างประเทศ", "· Manufacturer-bottler (PepsiCo)": "· ผู้ผลิตบรรจุขวด (PepsiCo)", "· Organic / specialty importer": "· ผู้นำเข้าสินค้าออร์แกนิก / เฉพาะทาง", "Contact email —": "อีเมลติดต่อ —", "Key contact / website —": "ผู้ติดต่อหลัก / เว็บไซต์ —"};</script>
+<script>window.IBO_TH_PREFIX = [["Contact email —", "อีเมลติดต่อ —"], ["Key contact / website —", "ผู้ติดต่อหลัก / เว็บไซต์ —"]]; window.IBO_TITLE = {"en": "Romania Food Importers & Distributors — Malee Group (mock-up)", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในโรมาเนีย — มาลี กรุ๊ป (ตัวอย่าง)"};</script>
+<script>
+// International Business Ops: embedded-tab helper (added 18 December 2026).
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  var cur = "en";
+  var TX = window.IBO_TH || null;
+  var PREFIX = window.IBO_TH_PREFIX || [];
+  var SUFFIX = window.IBO_TH_SUFFIX || [];
+
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+
+  function lookup(key) {
+    if (TX[key] !== undefined) return TX[key];
+    var i, p, rest;
+    for (i = 0; i < PREFIX.length; i++) {
+      p = PREFIX[i];
+      if (key.indexOf(p[0]) === 0 && key.length > p[0].length) {
+        rest = key.slice(p[0].length);
+        var rt = rest.replace(/^\s+|\s+$/g, "");
+        return p[1] + rest.slice(0, rest.length - rest.replace(/^\s+/, "").length) + (TX[rt] !== undefined ? TX[rt] : rt) + rest.slice(rest.replace(/\s+$/, "").length);
+      }
+    }
+    for (i = 0; i < SUFFIX.length; i++) {
+      p = SUFFIX[i];
+      if (key.length > p[0].length && key.slice(-p[0].length) === p[0]) {
+        rest = key.slice(0, -p[0].length);
+        var r2 = rest.replace(/^\s+|\s+$/g, "");
+        return (TX[r2] !== undefined ? TX[r2] : r2) + rest.slice(rest.replace(/\s+$/, "").length) + p[1];
+      }
+    }
+    var m = key.match(/^(CUI|BIN) (.+?) · (.+)$/);
+    if (m && TX[m[3]] !== undefined) return m[1] + " " + m[2] + " · " + TX[m[3]];
+    m = key.match(/^· (.+)$/);
+    if (m && TX[m[1]] !== undefined) return "· " + TX[m[1]];
+    m = key.match(/^· ([\d.,]+ (?:m|bn) EUR) · (\d[\d,]*) staff \(2025\)$/);
+    if (m) return "· " + m[1] + " · พนักงาน " + m[2] + " คน (2025)";
+    m = key.match(/^Tax paid 2025: (.+?) ·$/);
+    if (m) return "ภาษีที่จ่ายปี 2025: " + m[1] + " ·";
+    return undefined;
+  }
+
+  function translateNode(root) {
+    if (!TX) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (n.parentElement && ["SCRIPT", "STYLE"].indexOf(n.parentElement.tagName) >= 0) continue;
+      var raw = n.nodeValue;
+      var key = raw.replace(/\s+/g, " ").trim();
+      if (!key) continue;
+      if (n.__en === undefined) n.__en = raw;
+      if (cur === "th") {
+        var th = lookup(key);
+        if (th !== undefined) {
+          var lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+          if (n.nodeValue !== lead + th + tail) n.nodeValue = lead + th + tail;
+        }
+      } else if (n.nodeValue !== n.__en) {
+        n.nodeValue = n.__en;
+      }
+    }
+    var inputs = root.querySelectorAll ? root.querySelectorAll("input[placeholder]") : [];
+    for (var k = 0; k < inputs.length; k++) {
+      var inp = inputs[k];
+      if (inp.__en === undefined) inp.__en = inp.getAttribute("placeholder");
+      var pk = inp.__en.replace(/\s+/g, " ").trim();
+      inp.setAttribute("placeholder", cur === "th" && TX[pk] !== undefined ? TX[pk] : inp.__en);
+    }
+  }
+  var busy = false;
+  function applyDict() {
+    if (!TX) return;
+    busy = true;
+    translateNode(document.body);
+    document.documentElement.lang = cur;
+    if (window.IBO_TITLE) document.title = cur === "th" ? window.IBO_TITLE.th : window.IBO_TITLE.en;
+    busy = false;
+  }
+  if (TX) {
+    new MutationObserver(function () { if (!busy && cur === "th") applyDict(); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    cur = l;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    } else {
+      applyDict();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  // Leaflet maps inside a hidden tab can start with zero size; fix when shown or resized.
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  window.addEventListener("resize", function () {});
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+</body>
+</html>
