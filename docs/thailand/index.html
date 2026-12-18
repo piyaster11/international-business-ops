@@ -299,7 +299,7 @@
       <ul class="plain">
         <li data-en="Domestic strategy: based on Malee’s public documents only. Earlier internal Malee papers on coconut supply are confidential and are not shown." data-th="กลยุทธ์ในประเทศ: ใช้เฉพาะเอกสารสาธารณะของมาลี เอกสารภายในเรื่องวัตถุดิบมะพร้าวที่ทำไว้ก่อนหน้าเป็นความลับ จึงไม่นำมาแสดง">Domestic strategy: based on Malee’s public documents only. Earlier internal Malee papers on coconut supply are confidential and are not shown.</li>
         <li data-en="Community lhong names: the government says 12 groups in 6 provinces want to join, but has not published the names. Only the pilot and a few named sites are listed." data-th="ชื่อล้งชุมชน: รัฐบาลแจ้งว่ามี 12 กลุ่มใน 6 จังหวัดสนใจเข้าร่วม แต่ยังไม่เปิดเผยชื่อ จึงแสดงเฉพาะล้งต้นแบบและพื้นที่ที่มีชื่อเผยแพร่ไม่กี่แห่ง">Community lhong names: the government says 12 groups in 6 provinces want to join, but has not published the names. Only the pilot and a few named sites are listed.</li>
-        <li data-en="Private lhong come from public map listings. They are not checked on site, and some listings do not say if the lhong handles aromatic coconut or coconut water." data-th="ล้งเอกชนมาจากข้อมูลแผนที่สาธารณะ ยังไม่ได้ตรวจสอบหน้างาน และบางแห่งไม่ได้ระบุว่าเป็นมะพร้าวน้ำหอมหรือน้ำมะพร้าว">Private lhong come from public map listings. They are not checked on site, and some listings do not say if the lhong handles aromatic coconut or coconut water.</li>
+        <li data-en="Private lhong come from public map listings. They are not checked on site, and some listings do not say if the lhong handles aromatic coconut or coconut water. Most private lhong have only one public listing we could confirm, so they show one source. Listings with a similar name in another place were not used." data-th="ล้งเอกชนมาจากข้อมูลแผนที่สาธารณะ ยังไม่ได้ตรวจสอบหน้างาน และบางแห่งไม่ได้ระบุว่าเป็นมะพร้าวน้ำหอมหรือน้ำมะพร้าว ล้งเอกชนส่วนใหญ่พบข้อมูลสาธารณะที่ยืนยันได้เพียงแหล่งเดียว จึงแสดงที่มาแหล่งเดียว ไม่ได้นำข้อมูลชื่อคล้ายกันแต่คนละพื้นที่มาใช้">Private lhong come from public map listings. They are not checked on site, and some listings do not say if the lhong handles aromatic coconut or coconut water. Most private lhong have only one public listing we could confirm, so they show one source. Listings with a similar name in another place were not used.</li>
         <li data-en="No lhong in Nakhon Pathom, Chachoengsao or Songkhla could be named from a public source, so none are listed for those provinces." data-th="ไม่พบชื่อล้งในนครปฐม ฉะเชิงเทรา หรือสงขลาจากแหล่งสาธารณะ จึงยังไม่มีรายการของจังหวัดเหล่านี้">No lhong in Nakhon Pathom, Chachoengsao or Songkhla could be named from a public source, so none are listed for those provinces.</li>
         <li data-en="Cooperative phone numbers come from a 2020 directory. Please re-check before use." data-th="เบอร์โทรของสหกรณ์มาจากทำเนียบปี 2563 ควรตรวจสอบอีกครั้งก่อนใช้">Cooperative phone numbers come from a 2020 directory. Please re-check before use.</li>
       </ul>
@@ -365,14 +365,17 @@ const SRC = {
   p_som: ["Facebook page listing: ล้งมะพร้าว คุณสมบัติ", "ข้อมูลเพจเฟซบุ๊ก: ล้งมะพร้าว คุณสมบัติ", "https://www.zupermar.com/TH/Ratchaburi/122094540776010000/%E0%B8%A5%E0%B9%89%E0%B8%87%E0%B8%A1%E0%B8%B0%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A7-%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%AA%E0%B8%A1%E0%B8%9A%E0%B8%B1%E0%B8%95%E0%B8%B4"],
   p_bk: ["Map listing: ล้งมะพร้าว (Bang Khonthi)", "ข้อมูลแผนที่: ล้งมะพร้าว (บางคนที)", "https://exa.ai/library/place/n3qr43dxwyb"],
   p_jepu: ["Map listing: ล้งมะพร้าวเจ๊ปู", "ข้อมูลแผนที่: ล้งมะพร้าวเจ๊ปู", "https://exa.ai/library/place/hvlcknj6t47"],
-  p_runbum: ["Map listing: ล้งมะพร้าวรุนบุ๋ม", "ข้อมูลแผนที่: ล้งมะพร้าวรุนบุ๋ม", "https://exa.ai/library/place/6q2g8rqqxn0"]
+  p_runbum: ["Map listing: ล้งมะพร้าวรุนบุ๋ม", "ข้อมูลแผนที่: ล้งมะพร้าวรุนบุ๋ม", "https://exa.ai/library/place/6q2g8rqqxn0"],
+  osm_banphaeo: ["OpenStreetMap: Ban Phaeo district", "OpenStreetMap: อำเภอบ้านแพ้ว", "https://www.openstreetmap.org/relation/18931677"],
+  osm_bangkhonthi: ["OpenStreetMap: Bang Khonthi district", "OpenStreetMap: อำเภอบางคนที", "https://www.openstreetmap.org/relation/18935299"],
+  osm_damnoen: ["OpenStreetMap: Damnoen Saduak district", "OpenStreetMap: อำเภอดำเนินสะดวก", "https://www.openstreetmap.org/relation/18934445"]
 };
 
 const STRATEGY = [
   { g: "goal", en: "Long-term goal: be the “Top Beverage Brand of Choice” in Thailand, and a world-class maker of healthy food and drinks.",
     th: "เป้าหมายระยะยาว: เป็น “แบรนด์เครื่องดื่มอันดับหนึ่งที่ผู้บริโภคเลือก” ในไทย และเป็นผู้ผลิตอาหารและเครื่องดื่มเพื่อสุขภาพระดับโลก", src: ["or2025"] },
   { g: "goal", en: "New vision (Oct 2025): “Beyond Fruit to Global Wellbeing”. Keep the No. 1 place in the home market and grow abroad.",
-    th: "วิสัยทัศน์ใหม่ (ต.ค. 2568): “Beyond Fruit to Global Wellbeing” รักษาอันดับ 1 ในตลาดในประเทศ และขยายไปต่างประเทศ", src: ["or2025"] },
+    th: "วิสัยทัศน์ใหม่ (ต.ค. 2568): “Beyond Fruit to Global Wellbeing” รักษาอันดับ 1 ในตลาดในประเทศ และขยายไปต่างประเทศ", src: ["or2025", "opp"] },
   { g: "goal", en: "Plan for 2026–2028: grow own brands to about 55% of sales by 2028 (from about 33–40%), and aim for about 10–15% growth a year.",
     th: "แผนปี 2569–2571: เพิ่มสัดส่วนแบรนด์ของบริษัทเป็นราว 55% ของยอดขายภายในปี 2571 (จากราว 33–40%) และตั้งเป้าโตปีละราว 10–15%", src: ["or2025", "kss"] },
   { g: "product", en: "Products: focus on “hero” products (high sales and high margin). Go beyond plain juice and milk into premium and mass products, plus new healthy products.",
@@ -386,7 +389,7 @@ const STRATEGY = [
   { g: "channel", en: "Speed up Food Service (restaurants, cafés, fast food, hospitals, airlines) and online sales, and grow traditional trade and the mass market.",
     th: "เร่งช่องทาง Food Service (ร้านอาหาร คาเฟ่ ฟาสต์ฟู้ด โรงพยาบาล สายการบิน) และออนไลน์ รวมถึงขยายร้านค้าดั้งเดิมและตลาดแมส", src: ["kss", "or2025"] },
   { g: "channel", en: "Who sells in Thailand: Malee Enterprise Co., Ltd. handles marketing and home sales of Malee brands, through its own sales team and distributors across the country.",
-    th: "ผู้ดูแลการขายในไทย: บริษัท มาลีเอ็นเตอร์ไพรส์ จำกัด ดูแลการตลาดและจัดจำหน่ายในประเทศของแบรนด์มาลี ผ่านทีมขายของบริษัทและผู้จัดจำหน่ายทั่วประเทศ", src: ["or2025"] },
+    th: "ผู้ดูแลการขายในไทย: บริษัท มาลีเอ็นเตอร์ไพรส์ จำกัด ดูแลการตลาดและจัดจำหน่ายในประเทศของแบรนด์มาลี ผ่านทีมขายของบริษัทและผู้จัดจำหน่ายทั่วประเทศ", src: ["or2025", "kss"] },
   { g: "sales", en: "Home sales 2025: THB 5,168.2 million, up 1.1% from 2024.",
     th: "ยอดขายในประเทศปี 2568: 5,168.2 ล้านบาท เพิ่มขึ้น 1.1% จากปี 2567", src: ["or2025"] },
   { g: "sales", en: "Home sales in 9M 2026: THB 3,980.2 million, up 13.4%. Home sales were 76.9% of total sales.",
@@ -490,7 +493,7 @@ const LHONG = [
     en: "Ban Phaeo Agricultural Cooperative Ltd.", th: "สหกรณ์การเกษตรบ้านแพ้ว จำกัด",
     loc_en: "44 Moo 2, Ban Phaeo, Samut Sakhon 74120", loc_th: "44 หมู่ 2 ต.บ้านแพ้ว อ.บ้านแพ้ว สมุทรสาคร 74120",
     lat: 13.5892431, lon: 100.1059766, prec: "district",
-    geo_en: "Approximate: centre of Ban Phaeo district (OpenStreetMap). Exact spot not confirmed.", geo_th: "โดยประมาณ: จุดกลางอำเภอบ้านแพ้ว (OpenStreetMap) ยังไม่ยืนยันตำแหน่งจริง", geo_src: [],
+    geo_en: "Approximate: centre of Ban Phaeo district (OpenStreetMap). Exact spot not confirmed.", geo_th: "โดยประมาณ: จุดกลางอำเภอบ้านแพ้ว (OpenStreetMap) ยังไม่ยืนยันตำแหน่งจริง", geo_src: ["osm_banphaeo"],
     st_en: "Target site for a community lhong (Aug 2026). Has space, needs tools and markets.", st_th: "พื้นที่เป้าหมายจัดตั้งล้งชุมชน (ส.ค. 2569) มีสถานที่ แต่ยังต้องการอุปกรณ์และตลาด",
     contact_en: "034-866-296 · coop.banphaeo@gmail.com", contact_th: "034-866-296 · coop.banphaeo@gmail.com",
     src: ["moc1508", "matichon", "bpdirc"] },
@@ -506,7 +509,7 @@ const LHONG = [
     en: "Coconut lhong of Mr Witthawat Sricharoenchira", th: "ล้งมะพร้าว นายวิทวัฒน์ ศรีเจริญจิระ",
     loc_en: "Bang Khonthi district, Samut Songkhram", loc_th: "อ.บางคนที สมุทรสงคราม",
     lat: 13.4607245, lon: 99.9457101, prec: "district",
-    geo_en: "Approximate: centre of Bang Khonthi district (OpenStreetMap). Only the district is published.", geo_th: "โดยประมาณ: จุดกลางอำเภอบางคนที (OpenStreetMap) แหล่งข่าวบอกแค่อำเภอ", geo_src: [],
+    geo_en: "Approximate: centre of Bang Khonthi district (OpenStreetMap). Only the district is published.", geo_th: "โดยประมาณ: จุดกลางอำเภอบางคนที (OpenStreetMap) แหล่งข่าวบอกแค่อำเภอ", geo_src: ["osm_bangkhonthi"],
     st_en: "Checked on 10 Nov 2026 to see if it can become a community lhong. Not yet confirmed as one.", st_th: "ได้รับการสำรวจเมื่อ 10 พ.ย. 2569 เพื่อพิจารณาเป็นล้งชุมชน ยังไม่ยืนยันว่าเป็นล้งชุมชนแล้ว",
     contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่",
     src: ["fda_ssk"] },
@@ -530,7 +533,7 @@ const LHONG = [
     st_en: "Listed as a wholesaler.", st_th: "ระบุเป็นผู้ค้าส่ง", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_lek"] },
   { id: "P05", type: "private", prov: "samutsakhon", en: "ล้งมะพร้าว น้องเก๋บ้านแพ้ว (Nong Kae Ban Phaeo coconut lhong)", th: "ล้งมะพร้าว น้องเก๋บ้านแพ้ว - มะพร้าวน้ำหอม",
     loc_en: "67 Moo 12, Ban Phaeo, Samut Sakhon 74120", loc_th: "67 หมู่ 12 อ.บ้านแพ้ว สมุทรสาคร 74120",
-    lat: 13.5892431, lon: 100.1059766, prec: "district", geo_en: "Approximate: centre of Ban Phaeo district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอบ้านแพ้ว ข้อมูลไม่มีพิกัดแผนที่", geo_src: [],
+    lat: 13.5892431, lon: 100.1059766, prec: "district", geo_en: "Approximate: centre of Ban Phaeo district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอบ้านแพ้ว ข้อมูลไม่มีพิกัดแผนที่", geo_src: ["osm_banphaeo"],
     st_en: "Aromatic coconut lhong, by its name.", st_th: "ล้งมะพร้าวน้ำหอม ตามชื่อร้าน", contact_en: "089-412-8403 (map listing)", contact_th: "089-412-8403 (ข้อมูลแผนที่)", src: ["p_nongkae"] },
 
   { id: "P06", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าว-โชครังสินา (Chok Rangsina coconut lhong)", th: "ล้งมะพร้าว-โชครังสินา",
@@ -547,11 +550,11 @@ const LHONG = [
     st_en: "Listed as a wholesaler. Coconut type not stated.", st_th: "ระบุเป็นผู้ค้าส่ง ไม่ได้ระบุชนิดมะพร้าว", contact_en: "Not published", contact_th: "ไม่พบข้อมูลเผยแพร่", src: ["p_tuang"] },
   { id: "P09", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าวแม็กแนน (Mac Nan coconut lhong)", th: "ล้งมะพร้าวแม็กแนน",
     loc_en: "119 Moo 2, Damnoen Saduak, Ratchaburi 70130", loc_th: "119 หมู่ 2 อ.ดำเนินสะดวก ราชบุรี 70130",
-    lat: 13.5648313, lon: 99.9709440, prec: "district", geo_en: "Approximate: centre of Damnoen Saduak district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอดำเนินสะดวก ข้อมูลไม่มีพิกัดแผนที่", geo_src: [],
+    lat: 13.5648313, lon: 99.9709440, prec: "district", geo_en: "Approximate: centre of Damnoen Saduak district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอดำเนินสะดวก ข้อมูลไม่มีพิกัดแผนที่", geo_src: ["osm_damnoen"],
     st_en: "Facebook page listing. Coconut type not stated.", st_th: "ข้อมูลเพจเฟซบุ๊ก ไม่ได้ระบุชนิดมะพร้าว", contact_en: "Via Facebook page", contact_th: "ผ่านเพจเฟซบุ๊ก", src: ["p_magnan"] },
   { id: "P10", type: "private", prov: "ratchaburi", en: "ล้งมะพร้าว คุณสมบัติ (Khun Sombat coconut lhong)", th: "ล้งมะพร้าว คุณสมบัติ",
     loc_en: "Khun Phithak, Damnoen Saduak, Ratchaburi 70130", loc_th: "ต.ขุนพิทักษ์ อ.ดำเนินสะดวก ราชบุรี 70130",
-    lat: 13.5648313, lon: 99.9709440, prec: "district", geo_en: "Approximate: centre of Damnoen Saduak district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอดำเนินสะดวก ข้อมูลไม่มีพิกัดแผนที่", geo_src: [],
+    lat: 13.5648313, lon: 99.9709440, prec: "district", geo_en: "Approximate: centre of Damnoen Saduak district. The listing shows no map pin.", geo_th: "โดยประมาณ: จุดกลางอำเภอดำเนินสะดวก ข้อมูลไม่มีพิกัดแผนที่", geo_src: ["osm_damnoen"],
     st_en: "Page says it buys mature coconuts and white coconut meat. Not a coconut water lhong.", st_th: "เพจระบุว่ารับซื้อมะพร้าวแก่และเนื้อมะพร้าวขาว ไม่ใช่ล้งน้ำมะพร้าว", contact_en: "081-803-6619 (Facebook page listing)", contact_th: "081-803-6619 (ข้อมูลเพจเฟซบุ๊ก)", src: ["p_som"] },
 
   { id: "P11", type: "private", prov: "samutsongkhram", en: "ล้งมะพร้าว (coconut lhong, Bang Khonthi)", th: "ล้งมะพร้าว (บางคนที)",
@@ -659,7 +662,9 @@ const SSK_COUNTS = [
     return '<strong>' + esc(T(d.en, d.th)) + '</strong><br><span class="muted">' + esc(T(TYPES[d.type][0], TYPES[d.type][1])) + '</span><br>' +
       esc(T(d.loc_en, d.loc_th)) + '<br>' + esc(T(d.st_en, d.st_th)) +
       (d.prec === "district" ? '<br><span class="badge approx">' + esc(T("Approximate pin", "หมุดโดยประมาณ")) + '</span>' : "") +
-      '<br><span class="srcs">' + srcLinks(d.src) + '</span>';
+      '<br><span class="note">' + esc(T(d.geo_en, d.geo_th)) + '</span>' +
+      (d.geo_src && d.geo_src.length ? ' <span class="srcs"><span class="srclbl">' + esc(T("Location source:", "ที่มาของที่ตั้ง:")) + '</span> ' + srcLinks(d.geo_src) + '</span>' : "") +
+      '<br><span class="srcs"><span class="srclbl">' + esc(T("Source:", "ที่มา:")) + '</span> ' + srcLinks(d.src) + '</span>';
   }
   function initMap() {
     map = L.map("map", { scrollWheelZoom: false }).setView([13.55, 100.02], 11);
@@ -736,12 +741,12 @@ const SSK_COUNTS = [
   function renderKpis() {
     const n = t => LHONG.filter(d => d.type === t).length;
     const k = [
-      [String(LHONG.length), "Collection places listed", "แหล่งรวบรวมที่แสดง", n("pilot") + " " + T("pilot community lhong", "ล้งชุมชนต้นแบบ") + " · " + n("community") + " " + T("community lhong sites", "พื้นที่ล้งชุมชน") + " · " + n("private") + " " + T("private lhong", "ล้งเอกชน"), "mgr12"],
+      [String(LHONG.length), "Collection places listed", "แหล่งรวบรวมที่แสดง", n("pilot") + " " + T("pilot community lhong", "ล้งชุมชนต้นแบบ") + " · " + n("community") + " " + T("community lhong sites", "พื้นที่ล้งชุมชน") + " · " + n("private") + " " + T("private lhong", "ล้งเอกชน"), "#table", "See the directory below", "ดูรายชื่อด้านล่าง"],
       ["12", "Groups wanting to join community lhong", "กลุ่มที่สนใจเข้าร่วมล้งชุมชน", T("In 6 provinces, Aug 2026. Names not public.", "ใน 6 จังหวัด ส.ค. 2569 ยังไม่เปิดเผยชื่อ"), "mgr12"],
       ["301", "Coconut lhong in Samut Songkhram (2024)", "ล้งมะพร้าวในสมุทรสงคราม (2567)", T("Count only, no names. Local government data.", "เป็นจำนวน ไม่มีชื่อ จากข้อมูลท้องถิ่น"), "ssk_cnt"],
-      [String(CONTACTS.length), "Contacts listed", "ผู้ติดต่อที่แสดง", T("Malee, community lhong, cooperatives, government", "มาลี ล้งชุมชน สหกรณ์ หน่วยงานรัฐ"), "malee_contact"]
+      [String(CONTACTS.length), "Contacts listed", "ผู้ติดต่อที่แสดง", T("Malee, community lhong, cooperatives, government", "มาลี ล้งชุมชน สหกรณ์ หน่วยงานรัฐ"), "#contacts-sec", "See the contact list below", "ดูรายชื่อผู้ติดต่อด้านล่าง"]
     ];
-    document.getElementById("kpis-row").innerHTML = k.map(x => '<div class="kpi"><div class="lbl">' + esc(T(x[1], x[2])) + '</div><div class="val">' + esc(x[0]) + '</div><div class="sub">' + esc(x[3]) + '</div><div class="srcs">' + srcLinks([x[4]]) + '</div></div>').join("");
+    document.getElementById("kpis-row").innerHTML = k.map(x => '<div class="kpi"><div class="lbl">' + esc(T(x[1], x[2])) + '</div><div class="val">' + esc(x[0]) + '</div><div class="sub">' + esc(x[3]) + '</div><div class="srcs">' + (x[4].charAt(0) === "#" ? '<a class="src" href="' + x[4] + '">' + esc(T(x[5], x[6])) + '</a>' : srcLinks([x[4]])) + '</div></div>').join("");
   }
   function renderSources() {
     document.getElementById("sources-list").innerHTML = Object.keys(SRC).map(k => {
