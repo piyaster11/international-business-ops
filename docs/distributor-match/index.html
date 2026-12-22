@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Distributor Match — Malee Group</title>
+  <meta name="description" content="Public buyer requests and distributor matches for Malee export sales. Every lead has a source link and a date." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c; --bg-2: #0d0f15; --card: #14161e; --card-2: #1a1d27;
+      --ink: #eceae3; --muted: #9a978c; --line: #2a2d38; --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14); --green: #5ecf9a; --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8; --blue-soft: rgba(122,166,232,.14); --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14); --red: #e08a7a; --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl, .kpi .l { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val, .kpi .v { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 520px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend, .mlegend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search], select, input, textarea {
+      background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px;
+    }
+    .controls button, .btn, .rangebar button, .mchip {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px;
+    }
+    .controls button.on, .btn.on, .mchip.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .btn.primary { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 600; }
+    .table-wrap, .tw { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); white-space: nowrap; position: sticky; top: 0; }
+    tr:hover td { background: #1b1e28; }
+    .grid, .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card.warm { border-color: #5a4a22; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .callout { background: #1a1610; border: 1px solid #3a2f14; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #e6d6a8; margin: 10px 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .unk { color: var(--amber); }
+    .tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; margin: 0 4px 4px 0; background: #2a2d38; color: var(--muted); }
+    .t-product { background: var(--green-soft); color: var(--green); }
+    .t-partner { background: var(--purple-soft); color: var(--purple); }
+    .t-oem { background: var(--blue-soft); color: var(--blue); }
+    .t-other { background: #2a2d38; color: var(--muted); }
+    .f-fresh { background: var(--green-soft); color: var(--green); }
+    .f-recent { background: rgba(224,176,74,.15); color: var(--amber); }
+    .f-stale { background: var(--red-soft); color: var(--red); }
+    .f-standing { background: #2a2d38; color: var(--ink); }
+    .w-High { background: var(--green-soft); color: var(--green); }
+    .w-Medium { background: rgba(224,176,74,.15); color: var(--amber); }
+    .w-Low { background: #2a2d38; color: var(--muted); }
+    .w-Verifyfirst { background: var(--red-soft); color: var(--red); }
+    .fit3 { color: var(--green); } .fit2 { color: var(--amber); } .fit1 { color: var(--muted); }
+    .score { display: flex; gap: 10px; margin: 8px 0; }
+    .score div { flex: 1; background: var(--card-2); border-radius: 10px; padding: 6px 8px; text-align: center; }
+    .score b { display: block; font-family: "Source Serif 4", serif; font-size: 22px; }
+    .score small { color: var(--muted); font-size: 11px; }
+    .bar { height: 6px; background: #2a2d38; border-radius: 4px; overflow: hidden; margin: 4px 0; }
+    .bar i { display: block; height: 100%; background: var(--gold); }
+    ul.why { margin: 6px 0; padding-left: 18px; }
+    ul.why li { margin: 2px 0; }
+    details summary { cursor: pointer; color: var(--gold); margin-top: 4px; }
+    details div { margin: 3px 0; }
+    form.add { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    form.add label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    form.add input, form.add select { border-radius: 10px; }
+    .cb { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+    .cb label { flex-direction: row !important; align-items: center; color: var(--ink) !important; }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-container { font-family: inherit; background: #0d0f15; }
+    .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
+    .leaflet-tooltip { background: #14161e; color: var(--ink); border: 1px solid var(--line); font-size: 12px; }
+    .mb { border-radius: 50%; border: 2px solid rgba(255,255,255,.85); color: #111; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px rgba(0,0,0,.35); cursor: pointer; }
+    .mb.sel { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .mchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .mchip { color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+    .mchip i, .mlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+    .mchip.on { border-color: var(--gold); background: #2a2412; color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+    @media (max-width: 700px) {
+      #map { height: 360px; }
+      .kpi .val { font-size: 22px; }
+      table.stack thead { display: none; }
+      table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+      table.stack tr { border-bottom: 6px solid var(--bg); padding: 6px 0; }
+      table.stack td { border: 0; padding: 4px 10px; }
+      table.stack td::before { content: attr(data-l); display: block; font-size: 10.5px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    }
+    @media print {
+      #map, #mapSec { display: none !important; }
+      header.app, .controls, .langbar, #leads, #markets, #match, #add, #method, footer { display: none !important; }
+      #trip { display: block; }
+      body { background: #fff; color: #000; }
+      .card, .tw { border-color: #999; background: #fff; }
+    }
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+
+  <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · International Business Ops · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · International Business Ops · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · International Business Ops · Public data only</div>
+      <h1 data-en="Distributor Match: who is asking for Malee-type products, and where" data-th="จับคู่ตัวแทนจำหน่าย: ใครกำลังหาสินค้าแบบมาลี และอยู่ที่ไหน">Distributor Match: who is asking for Malee-type products, and where</h1>
+      <p data-en="Two views sit side by side. Market fit uses public trade numbers. Buyer need uses real public posts and company pages. Every company and request links to its source, with the date it was posted or last checked." data-th="มีสองมุมมองคู่กัน ความเหมาะของตลาดใช้ตัวเลขการค้าสาธารณะ ความต้องการของผู้ซื้อใช้โพสต์และหน้าเว็บบริษัทจริง ทุกบริษัทและคำขอมีลิงก์แหล่งที่มา พร้อมวันที่โพสต์หรือวันที่ตรวจล่าสุด">Two views sit side by side. Market fit uses public trade numbers. Buyer need uses real public posts and company pages. Every company and request links to its source, with the date it was posted or last checked.</p>
+      <p><span class="badge mock" data-en="Public sources only" data-th="ใช้แหล่งสาธารณะเท่านั้น">Public sources only</span> <span data-en="Collected 26 November 2026. Source links re-checked 22 December 2026 (Asia/Bangkok). Dead pages were removed. Older posts stay on the list with their dates." data-th="รวบรวม 26 พฤศจิกายน 2026 ตรวจลิงก์แหล่งที่มาอีกครั้ง 22 ธันวาคม 2026 (เวลาไทย) ตัดหน้าที่เปิดไม่ได้แล้ว โพสต์เก่ายังอยู่ในรายการพร้อมวันที่">Collected 26 November 2026. Source links re-checked 22 December 2026 (Asia/Bangkok). Dead pages were removed. Older posts stay on the list with their dates.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#mapSec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#leads" data-en="Buyer requests" data-th="คำขอจากผู้ซื้อ">Buyer requests</a>
+        <a href="#markets" data-en="Markets" data-th="ตลาด">Markets</a>
+        <a href="#match" data-en="Distributor match" data-th="จับคู่ตัวแทนจำหน่าย">Distributor match</a>
+        <a href="#trip" data-en="Trip planner" data-th="วางแผนเดินทาง">Trip planner</a>
+        <a href="#add" data-en="Add a distributor" data-th="เพิ่มตัวแทนจำหน่าย">Add a distributor</a>
+        <a href="#method" data-en="How scores work" data-th="วิธีให้คะแนน">How scores work</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Counts below are the verified public records kept after the 22 December 2026 link check. If a country has few requests, that is the real count." data-th="ตัวเลขด้านล่างคือรายการสาธารณะที่ตรวจลิงก์แล้วเมื่อ 22 ธันวาคม 2026 ประเทศไหนมีคำขอน้อย คือจำนวนจริง">Counts below are the verified public records kept after the 22 December 2026 link check. If a country has few requests, that is the real count.</p>
+      <div class="kpis" id="leadKpis"></div>
+    </section>
+
+    <section class="block" id="mapSec">
+      <h2 data-en="Map — where the requests and distributors are" data-th="แผนที่ — คำขอและตัวแทนจำหน่ายอยู่ที่ไหน">Map — where the requests and distributors are</h2>
+      <p class="lead" data-en="Country-level only. Bubble size is buyer requests plus distributors. Colour is the best follow-up rating in that country. Click a bubble or a country chip to filter the page." data-th="ระดับประเทศเท่านั้น ขนาดวงกลมคือคำขอผู้ซื้อบวกตัวแทนจำหน่าย สีคือระดับที่ควรตามต่อสูงสุดในประเทศนั้น กดวงกลมหรือชิปประเทศเพื่อกรองหน้า">Country-level only. Bubble size is buyer requests plus distributors. Colour is the best follow-up rating in that country. Click a bubble or a country chip to filter the page.</p>
+      <div id="map" role="region" aria-label="World map of buyer requests and distributors"></div>
+      <div class="mlegend" id="mapLegend"></div>
+      <div class="mchips" id="mapChips"></div>
+      <div id="mapBar"></div>
+    </section>
+
+    <section class="block" id="leads">
+      <h2 data-en="Buyer requests — people who said they need it" data-th="คำขอจากผู้ซื้อ — คนที่บอกเองว่าต้องการ">Buyer requests — people who said they need it</h2>
+      <p class="lead" data-en="Public posts where importers or distributors ask for juice, coconut water, canned fruit or own-brand packing, or publicly invite new brand partners. Company-level only. Contact through the source site. Fresh means posted in the last 90 days. Older posts stay visible with their dates." data-th="โพสต์สาธารณะที่ผู้นำเข้าหรือตัวแทนจำหน่ายขอซื้อน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง หรืองานผลิตแบรนด์ลูกค้า หรือเปิดรับแบรนด์ใหม่ ข้อมูลระดับบริษัทเท่านั้น ติดต่อผ่านเว็บต้นทาง คำว่าใหม่หมายถึงโพสต์ใน 90 วัน โพสต์เก่ายังแสดงพร้อมวันที่">Public posts where importers or distributors ask for juice, coconut water, canned fruit or own-brand packing, or publicly invite new brand partners. Company-level only. Contact through the source site. Fresh means posted in the last 90 days. Older posts stay visible with their dates.</p>
+      <div class="controls">
+        <select id="ls" aria-label="Source type"></select>
+        <select id="lw"></select>
+        <select id="lr"></select>
+        <select id="lc"></select>
+        <select id="lt"></select>
+        <select id="lp"></select>
+        <select id="lf"></select>
+        <button class="btn" id="leadCsv" type="button" data-en="Export CSV" data-th="ส่งออก CSV">Export CSV</button>
+      </div>
+      <div class="table-wrap"><table class="stack"><thead><tr>
+        <th data-en="Date" data-th="วันที่">Date</th>
+        <th data-en="Country" data-th="ประเทศ">Country</th>
+        <th data-en="Type" data-th="ประเภท">Type</th>
+        <th data-en="What they said" data-th="สิ่งที่เขาบอก">What they said</th>
+        <th data-en="Lead with" data-th="สินค้าที่ควรเสนอ">Lead with</th>
+        <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+      </tr></thead><tbody id="leadRows"></tbody></table></div>
+      <p class="small muted" id="leadNote"></p>
+      <p class="small unk" data-en="TradeKey shows buyer names only to paid members. Sales can still reply through the board with a free account. Ratings are a reading of the public post, not a credit check. Confirm the post is still open before sending samples." data-th="TradeKey แสดงชื่อผู้ซื้อเฉพาะสมาชิกแบบเสียเงิน ฝ่ายขายยังตอบผ่านบอร์ดด้วยบัญชีฟรีได้ คะแนนเป็นการอ่านโพสต์สาธารณะ ไม่ใช่การตรวจเครดิต ควรเช็กว่าโพสต์ยังเปิดอยู่ก่อนส่งตัวอย่าง">TradeKey shows buyer names only to paid members. Sales can still reply through the board with a free account. Ratings are a reading of the public post, not a credit check. Confirm the post is still open before sending samples.</p>
+    </section>
+
+    <section class="block" id="markets">
+      <h2 data-en="Markets — how well Malee products fit" data-th="ตลาด — สินค้ามาลีเข้ากับตลาดแค่ไหน">Markets — how well Malee products fit</h2>
+      <p class="lead" data-en="UN Comtrade import values for fruit juice, other non-alcoholic drinks (this group also includes energy and soft drinks, so it is wider than nectar alone) and prepared or canned fruit. Latest reported year, with growth versus 2021." data-th="มูลค่านำเข้าจาก UN Comtrade ของน้ำผลไม้ เครื่องดื่มไม่มีแอลกอฮอล์อื่น (กลุ่มนี้รวมเครื่องดื่มชูกำลังและน้ำอัดลม จึงกว้างกว่าตลาดเนคต้าอย่างเดียว) และผลไม้แปรรูปหรือกระป๋อง ปีล่าสุดที่รายงาน พร้อมการเติบโตเทียบปี 2021">UN Comtrade import values for fruit juice, other non-alcoholic drinks (this group also includes energy and soft drinks, so it is wider than nectar alone) and prepared or canned fruit. Latest reported year, with growth versus 2021.</p>
+      <div class="grid" id="mktCards"></div>
+    </section>
+
+    <section class="block" id="match">
+      <h2 data-en="Distributor match" data-th="จับคู่ตัวแทนจำหน่าย">Distributor match</h2>
+      <p class="lead" data-en="Need score is a reading of the public evidence on the linked page only. Unknown means the source did not say — it does not mean no." data-th="คะแนนความต้องการอ่านจากหลักฐานสาธารณะบนหน้าที่ลิงก์เท่านั้น ไม่ทราบ หมายถึงแหล่งข้อมูลไม่ได้บอก ไม่ได้แปลว่าไม่มี">Need score is a reading of the public evidence on the linked page only. Unknown means the source did not say — it does not mean no.</p>
+      <div class="controls">
+        <select id="ms" aria-label="Source type"></select>
+        <select id="msort" aria-label="Sort"></select>
+        <select id="mw"></select>
+        <select id="mc"></select>
+        <select id="mcat"></select>
+        <select id="mch"></select>
+        <label class="small muted"><input type="checkbox" id="mwarm"> <span data-en="Only with a buyer or partner request" data-th="เฉพาะที่มีคำขอจากผู้ซื้อหรือหาพาร์ทเนอร์">Only with a buyer or partner request</span></label>
+        <button class="btn" id="distCsv" type="button" data-en="Export CSV" data-th="ส่งออก CSV">Export CSV</button>
+      </div>
+      <div class="grid" id="distCards"></div>
+    </section>
+
+    <section class="block" id="trip">
+      <h2 data-en="Trip planner" data-th="วางแผนเดินทาง">Trip planner</h2>
+      <p class="lead" data-en="Pick the country you are visiting: 10 distributors to meet, plus that country’s buyer requests. Print or save as PDF." data-th="เลือกประเทศที่จะไป: ตัวแทนจำหน่าย 10 รายที่ควรนัดพบ พร้อมคำขอจากผู้ซื้อของประเทศนั้น พิมพ์หรือบันทึกเป็น PDF ได้">Pick the country you are visiting: 10 distributors to meet, plus that country’s buyer requests. Print or save as PDF.</p>
+      <div class="controls">
+        <select id="tc"></select>
+        <button class="btn" type="button" onclick="window.print()" data-en="Print / PDF" data-th="พิมพ์ / PDF">Print / PDF</button>
+      </div>
+      <div id="tripOut"></div>
+    </section>
+
+    <section class="block" id="add">
+      <h2 data-en="Add a distributor you met" data-th="เพิ่มตัวแทนจำหน่ายที่ได้พบ">Add a distributor you met</h2>
+      <p class="lead" data-en="Saved only in this browser. It is scored the same way and appears in the match list and trip planner." data-th="บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น ให้คะแนนแบบเดียวกัน และแสดงในรายการจับคู่และแผนเดินทาง">Saved only in this browser. It is scored the same way and appears in the match list and trip planner.</p>
+      <form class="add" id="addForm">
+        <label><span data-en="Company name *" data-th="ชื่อบริษัท *">Company name *</span><input name="name" required></label>
+        <label><span data-en="Country *" data-th="ประเทศ *">Country *</span><select name="country" id="fc"></select></label>
+        <label><span data-en="Website / source URL" data-th="เว็บไซต์ / ลิงก์แหล่งที่มา">Website / source URL</span><input name="url" type="url" placeholder="https://"></label>
+        <label><span data-en="Notes (what they said)" data-th="บันทึก (สิ่งที่เขาพูด)">Notes (what they said)</span><input name="note"></label>
+        <div class="cb">
+          <label><input type="checkbox" name="j"> <span data-en="Sells juice or drinks" data-th="ขายน้ำผลไม้หรือเครื่องดื่ม">Sells juice or drinks</span></label>
+          <label><input type="checkbox" name="c"> <span data-en="Has coconut water" data-th="มีน้ำมะพร้าว">Has coconut water</span></label>
+          <label><input type="checkbox" name="a"> <span data-en="Has an Asian or Thai shelf" data-th="มีชั้นสินค้าเอเชียหรือไทย">Has an Asian or Thai shelf</span></label>
+          <label><input type="checkbox" name="o"> <span data-en="Wants new brands" data-th="อยากได้แบรนด์ใหม่">Wants new brands</span></label>
+          <label><input type="checkbox" name="w"> <span data-en="Said they need Malee-type products" data-th="บอกว่าต้องการสินค้าแบบมาลี">Said they need Malee-type products</span></label>
+        </div>
+        <div class="cb">
+          <label><input type="checkbox" name="ch" value="Retail"> <span data-en="Retail" data-th="ค้าปลีก">Retail</span></label>
+          <label><input type="checkbox" name="ch" value="HoReCa"> <span data-en="Hotels, restaurants and cafés" data-th="โรงแรม ร้านอาหาร และคาเฟ่">Hotels, restaurants and cafés</span></label>
+          <label><input type="checkbox" name="ch" value="Ethnic Asian"> <span data-en="Asian grocery" data-th="ร้านของชำเอเชีย">Asian grocery</span></label>
+          <label><input type="checkbox" name="ch" value="E-commerce"> <span data-en="Online shop" data-th="ร้านออนไลน์">Online shop</span></label>
+          <label><input type="checkbox" name="ch" value="Wholesale"> <span data-en="Wholesale" data-th="ค้าส่ง">Wholesale</span></label>
+        </div>
+        <div><button class="btn primary" type="submit" data-en="Save and score" data-th="บันทึกและให้คะแนน">Save and score</button></div>
+      </form>
+      <div id="mine" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <section class="block" id="method">
+      <h2 data-en="How scores work" data-th="วิธีให้คะแนน">How scores work</h2>
+      <div class="card" id="methBody"></div>
+    </section>
+  </main>
+  <footer><div id="foot"></div></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+<!-- IBO-START -->
+<script>
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang" && typeof window.IBO_SET_LANG === "function") window.IBO_SET_LANG(ev.data.lang);
+  });
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m && typeof window.IBO_SET_LANG === "function") window.IBO_SET_LANG(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
+</body>
+</html>
