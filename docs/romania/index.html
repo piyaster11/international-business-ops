@@ -963,6 +963,7 @@
     while ((n = w.nextNode())) {
       if (n.parentElement && ["SCRIPT", "STYLE"].indexOf(n.parentElement.tagName) >= 0) continue;
       if (n.parentElement && n.parentElement.closest && n.parentElement.closest("#gate")) continue;
+      if (n.parentElement && n.parentElement.closest && n.parentElement.closest("[data-ibo-nodict]")) continue; /* email draft buttons/modal keep their own language */
       var raw = n.nodeValue;
       var key = raw.replace(/\s+/g, " ").trim();
       if (!key) continue;
@@ -1032,5 +1033,6 @@
 </script>
 <!-- IBO-END -->
   <script src="../gate.js"></script>
+  <script src="../email-draft.js"></script>
 </body>
 </html>

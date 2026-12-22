@@ -1,0 +1,508 @@
+/* International Business Ops — distributor outreach email drafts (EN + local language).
+   Added 22 December 2026. Pure vanilla JS/CSS, no external dependencies.
+   Adds "✉ EN" and "✉ TR/AR/RO/RU" pill buttons in each directory row's Email cell and opens
+   an editable draft modal (language tabs, To / Subject / Body, Copy, Open in Email App, Close).
+   Reads the page's own COMPANIES data from the inline script; never sends anything itself. */
+(function () {
+  "use strict";
+
+  var MARKETS = {
+    turkey:     { loc: "tr", code: "TR", name: { en: "Turkey", th: "ตุรกี" }, country: { en: "Türkiye", tr: "Türkiye" } },
+    jordan:     { loc: "ar", code: "AR", name: { en: "Jordan", th: "จอร์แดน" }, country: { en: "Jordan", ar: "الأردن" } },
+    romania:    { loc: "ro", code: "RO", name: { en: "Romania", th: "โรมาเนีย" }, country: { en: "Romania", ro: "România" } },
+    kazakhstan: { loc: "ru", code: "RU", name: { en: "Kazakhstan", th: "คาซัคสถาน" }, country: { en: "Kazakhstan", ru: "Казахстане" } }
+  };
+  var seg = (location.pathname.match(/\/(turkey|jordan|romania|kazakhstan)\/?/) || [])[1];
+  if (!seg) return;
+  var M = MARKETS[seg];
+  var LOC = M.loc;
+
+  /* ---------- read the page's COMPANIES array ---------- */
+  function loadCompanies() {
+    var scripts = document.scripts;
+    for (var s = 0; s < scripts.length; s++) {
+      var src = scripts[s].textContent || "";
+      var st = src.search(/const\s+COMPANIES\s*=\s*\[/);
+      if (st < 0) continue;
+      var open = src.indexOf("[", st), depth = 0, q = null;
+      for (var i = open; i < src.length; i++) {
+        var ch = src[i];
+        if (q) { if (ch === "\\") { i++; continue; } if (ch === q) q = null; continue; }
+        if (ch === '"' || ch === "'" || ch === "\`") { q = ch; continue; }
+        if (ch === "[" || ch === "{") depth++;
+        else if (ch === "]" || ch === "}") { depth--; if (depth === 0) break; }
+      }
+      try { return (new Function("return (" + src.slice(open, i + 1) + ");"))(); } catch (e) { return []; }
+    }
+    return [];
+  }
+  var COMPANIES = loadCompanies();
+  var BY_ID = {}, BY_NAME = {};
+  COMPANIES.forEach(function (c) { BY_ID[c.id] = c; BY_NAME[norm(c.name)] = c; });
+
+  function norm(s) { return String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+  function en(x) { return x && typeof x === "object" ? (x.en || "") : (x == null ? "" : String(x)); }
+  function uiLang() { return document.documentElement.lang === "th" ? "th" : "en"; }
+
+  /* ---------- business focus, from the row's own category / role ---------- */
+  var FOCUS = {
+    horeca:    { en: "food-service and HoReCa distribution",
+                 tr: "yiyecek-içecek hizmetleri (HoReCa) dağıtımı",
+                 ar: "التوزيع لقطاع الفنادق والمطاعم والمقاهي (HoReCa)",
+                 ro: "distribuției pentru HoReCa și food-service",
+                 ru: "дистрибуции для сегмента HoReCa" },
+    asian:     { en: "Asian and international specialty food distribution",
+                 tr: "Asya ve uluslararası özel gıda ürünleri dağıtımı",
+                 ar: "توزيع المنتجات الغذائية الآسيوية والعالمية المتخصصة",
+                 ro: "distribuției de produse alimentare asiatice și internaționale de specialitate",
+                 ru: "дистрибуции азиатских и других специализированных продуктов питания" },
+    beverages: { en: "beverage distribution",
+                 tr: "içecek dağıtımı",
+                 ar: "توزيع المشروبات",
+                 ro: "distribuției de băuturi",
+                 ru: "дистрибуции напитков" },
+    retail:    { en: "retail and the grocery trade",
+                 tr: "perakende ve market kanalı",
+                 ar: "قطاع التجزئة والأسواق",
+                 ro: "retailului și comerțului alimentar",
+                 roRetail: "retail și comerțul alimentar",
+                 ru: "розничной торговли" },
+    general:   { en: "FMCG import and distribution",
+                 tr: "hızlı tüketim ürünleri (FMCG) ithalatı ve dağıtımı",
+                 ar: "استيراد وتوزيع السلع الاستهلاكية سريعة الدوران",
+                 ro: "importului și distribuției de bunuri de larg consum (FMCG)",
+                 ru: "импорте и дистрибуции товаров повседневного спроса (FMCG)" }
+  };
+  function focusKey(c) {
+    var role = en(c.role).toLowerCase();
+    if (/cash\s*&\s*carry|supermarket|hypermarket|retail chain/.test(role)) return "retail";
+    if (/horeca|food-?service|food service|professional kitchen/.test(role)) return "horeca";
+    if (FOCUS[c.category]) return c.category;
+    return "general";
+  }
+  function isRetailer(c) { return focusKey(c) === "retail"; }
+
+  /* ---------- names ---------- */
+  var KEEP_UPPER = /^(SRL|S\.R\.L\.|SA|S\.A\.|LLC|LTD|EST|TOO|ТОО|AO|АО|JV|DC|GSK|RITCO|IDEAL|METRO|SPAR|KDV|SAB|RG|SIS|NETA|ARMA|SOHE|SAT|DRIM|FMCG|A\.Ş\.|Coca-Cola|HBC)$/;
+  function displayName(name) {
+    var s = String(name || "").trim();
+    // drop a trailing registry legal-form suffix
+    s = s.replace(/\s+(SRL|S\.R\.L\.|SA|S\.A\.)$/i, "");
+    var letters = s.replace(/[^\p{L}]/gu, "");
+    if (letters && letters === letters.toUpperCase() && letters.length > 4 && !/[\u0400-\u04FF]/.test(s)) {
+      s = s.toLowerCase().replace(/(^|[\s\-\/(])(\p{L})/gu, function (m, p, l) { return p + l.toUpperCase(); });
+    }
+    return s;
+  }
+  var HONORIFICS = /^(mr|mrs|ms|miss|dr|ing|jr|sr)\.?$/i;
+  function contactName(c) {
+    var ks = c.key || [];
+    if (!ks.length) return "";
+    var pick = ks[0]; // first listed key contact on the row
+    var parts = String(pick.name || "").trim().split(/\s+/).filter(function (p) { return p && !HONORIFICS.test(p); });
+    var full = parts.join(" ");
+    var fl = full.replace(/[^\p{L}]/gu, "");
+    if (fl && fl === fl.toUpperCase()) {
+      full = full.toLowerCase().replace(/(^|[\s\-])(\p{L})/gu, function (m, p, l) { return p + l.toUpperCase(); });
+    }
+    return full;
+  }
+  function contactEmail(c) {
+    var k = c.contact || {};
+    if (k.email) return k.email;
+    var ks = c.key || [];
+    for (var i = 0; i < ks.length; i++) if (ks[i].email) return ks[i].email;
+    return "";
+  }
+
+  /* ---------- templates ---------- */
+  var T = {
+    en: {
+      subject: function (n, co) { return "Malee Group (Thailand) × " + n + " – distribution partnership in " + co; },
+      subjectRetail: function (n, co) { return "Malee Group (Thailand) × " + n + " – listing opportunity in " + co; },
+      greetNamed: function (p) { return "Dear " + p + ","; },
+      greetTeam: function (n) { return "Dear " + n + " Team,"; },
+      body: function (n, co, f) {
+        return "I am writing from the International Business team at Malee Group PCL, one of Thailand's leading producers of fruit juice and coconut water.\n\n" +
+          "We have been looking at the work of " + n + " in " + f + " in " + co + ", and we believe our portfolio could be a strong fit for your customers. Our range includes 100% fruit juices, Malee Coco coconut water and canned fruit, and we also offer OEM / private-label production for partners who want their own brand.\n\n" +
+          "Would you be open to a short introductory call in the coming weeks? We would be glad to share our product catalogue and send samples for your team to evaluate.\n\n" +
+          "Thank you for your time. I look forward to hearing from you.";
+      },
+      bodyRetail: function (n, co, f) {
+        return "I am writing from the International Business team at Malee Group PCL, one of Thailand's leading producers of fruit juice and coconut water.\n\n" +
+          "We have been following the presence of " + n + " in " + f + " in " + co + ", and we would like to explore listing Malee products with you. Our range includes 100% fruit juices, Malee Coco coconut water and canned fruit, and we also offer OEM / private-label production.\n\n" +
+          "Would you be open to a short introductory call in the coming weeks? We would be glad to share our product catalogue, terms and samples for your team to evaluate.\n\n" +
+          "Thank you for your time. I look forward to hearing from you.";
+      },
+      sign: "Best regards,\n[Your Name]\nInternational Business Team, Malee Group PCL (Thailand)"
+    },
+    tr: {
+      subject: function (n, co) { return "Malee Group (Tayland) × " + n + " – " + co + " için distribütörlük iş birliği"; },
+      subjectRetail: function (n, co) { return "Malee Group (Tayland) × " + n + " – " + co + " için listeleme fırsatı"; },
+      greetNamed: function (p) { return "Sayın " + p + ","; },
+      greetTeam: function (n) { return "Sayın " + n + " Ekibi,"; },
+      body: function (n, co, f) {
+        return "Tayland'ın önde gelen meyve suyu ve hindistan cevizi suyu üreticilerinden Malee Group PCL'nin Uluslararası İş Birimi adına yazıyorum.\n\n" +
+          n + " şirketinin " + co + "'deki " + f + " alanındaki çalışmalarını inceliyoruz ve ürün portföyümüzün müşterileriniz için güçlü bir seçenek olabileceğine inanıyoruz. Ürün yelpazemizde %100 meyve suları, Malee Coco hindistan cevizi suyu ve konserve meyveler yer alıyor; ayrıca kendi markasıyla çalışmak isteyen iş ortaklarımıza OEM / özel marka üretim hizmeti sunuyoruz.\n\n" +
+          "Önümüzdeki haftalarda kısa bir tanışma görüşmesi için uygun olur musunuz? Ürün kataloğumuzu paylaşmaktan ve ekibinizin değerlendirmesi için numune göndermekten memnuniyet duyarız.\n\n" +
+          "Zaman ayırdığınız için teşekkür eder, dönüşünüzü bekleriz.";
+      },
+      sign: "Saygılarımızla,\n[Adınız]\nUluslararası İş Birimi, Malee Group PCL (Tayland)"
+    },
+    ar: {
+      subject: function (n, co) { return "مجموعة Malee (تايلاند) × " + n + " – شراكة توزيع في " + co; },
+      subjectRetail: function (n, co) { return "مجموعة Malee (تايلاند) × " + n + " – فرصة إدراج المنتجات في " + co; },
+      greetNamed: function (p) { return "حضرة " + p + " المحترم/ة،"; },
+      greetTeam: function (n) { return "السادة / فريق " + n + " المحترمين،"; },
+      body: function (n, co, f) {
+        return "تحية طيبة وبعد،\n\n" +
+          "أتواصل معكم من فريق الأعمال الدولية في شركة Malee Group PCL، إحدى الشركات الرائدة في تايلاند في إنتاج عصائر الفاكهة وماء جوز الهند.\n\n" +
+          "لقد اطّلعنا على أعمال " + n + " في مجال " + f + " في " + co + "، ونعتقد أن مجموعة منتجاتنا يمكن أن تكون إضافة قوية لعملائكم. تشمل تشكيلتنا عصائر الفاكهة الطبيعية 100%، وماء جوز الهند Malee Coco، والفواكه المعلبة، كما نوفر خدمات التصنيع للغير (OEM) والعلامات التجارية الخاصة.\n\n" +
+          "هل يمكنكم تخصيص وقت لمكالمة تعارف قصيرة خلال الأسابيع القادمة؟ يسعدنا أن نشارككم كتالوج منتجاتنا ونرسل عينات ليقوم فريقكم بتقييمها.\n\n" +
+          "نشكركم على وقتكم، ونتطلع إلى تلقي ردكم.";
+      },
+      sign: "مع خالص التحية والتقدير،\n[الاسم]\nفريق الأعمال الدولية، Malee Group PCL (تايلاند)"
+    },
+    ro: {
+      subject: function (n, co) { return "Malee Group (Thailanda) × " + n + " – parteneriat de distribuție în " + co; },
+      subjectRetail: function (n, co) { return "Malee Group (Thailanda) × " + n + " – oportunitate de listare în " + co; },
+      greetNamed: function (p) { return "Bună ziua, " + p + ","; },
+      greetTeam: function (n) { return "Bună ziua, echipa " + n + ","; },
+      body: function (n, co, f) {
+        return "Vă scriu din partea echipei International Business a Malee Group PCL, unul dintre principalii producători de sucuri de fructe și apă de cocos din Thailanda.\n\n" +
+          "Am urmărit activitatea " + n + " în domeniul " + f + " din " + co + " și considerăm că portofoliul nostru s-ar potrivi foarte bine clienților dumneavoastră. Gama noastră include sucuri de fructe 100%, apa de cocos Malee Coco și fructe conservate, iar pentru partenerii care doresc propria marcă oferim și producție OEM / marcă privată.\n\n" +
+          "Ați fi disponibili pentru un scurt apel de prezentare în următoarele săptămâni? V-am trimite cu plăcere catalogul nostru de produse și mostre pentru evaluare.\n\n" +
+          "Vă mulțumim pentru timpul acordat și așteptăm cu interes răspunsul dumneavoastră.";
+      },
+      bodyRetail: function (n, co, f) {
+        return "Vă scriu din partea echipei International Business a Malee Group PCL, unul dintre principalii producători de sucuri de fructe și apă de cocos din Thailanda.\n\n" +
+          "Am urmărit prezența " + n + " în " + f + " din " + co + " și am dori să explorăm posibilitatea listării produselor Malee în rețeaua dumneavoastră. Gama noastră include sucuri de fructe 100%, apa de cocos Malee Coco și fructe conservate, precum și producție OEM / marcă privată.\n\n" +
+          "Ați fi disponibili pentru un scurt apel de prezentare în următoarele săptămâni? V-am trimite cu plăcere catalogul nostru de produse, condițiile comerciale și mostre pentru evaluare.\n\n" +
+          "Vă mulțumim pentru timpul acordat și așteptăm cu interes răspunsul dumneavoastră.";
+      },
+      sign: "Cu stimă,\n[Numele dumneavoastră]\nEchipa International Business, Malee Group PCL (Thailanda)"
+    },
+    ru: {
+      subject: function (n, co) { return "Malee Group (Таиланд) × " + n + " – партнёрство по дистрибуции в " + co; },
+      subjectRetail: function (n, co) { return "Malee Group (Таиланд) × " + n + " – возможность листинга в " + co; },
+      greetNamed: function (p) { return "Здравствуйте, " + p + "!"; },
+      greetTeam: function (n) { return "Здравствуйте, уважаемые коллеги из " + n + "!"; },
+      body: function (n, co, f) {
+        return "Пишу вам от имени команды международного бизнеса Malee Group PCL — одного из ведущих производителей фруктовых соков и кокосовой воды в Таиланде.\n\n" +
+          "Мы обратили внимание на работу " + n + " в сфере " + f + " в " + co + " и полагаем, что наш портфель может стать сильным дополнением для ваших клиентов. В наш ассортимент входят 100% фруктовые соки, кокосовая вода Malee Coco и консервированные фрукты; кроме того, мы предлагаем производство по контракту (OEM) и выпуск продукции под собственной торговой маркой партнёра.\n\n" +
+          "Будет ли вам удобно провести короткий ознакомительный звонок в ближайшие недели? Мы с удовольствием направим каталог продукции и образцы для оценки вашей командой.\n\n" +
+          "Благодарим за уделённое время и будем рады вашему ответу.";
+      },
+      bodyRetail: function (n, co, f) {
+        return "Пишу вам от имени команды международного бизнеса Malee Group PCL — одного из ведущих производителей фруктовых соков и кокосовой воды в Таиланде.\n\n" +
+          "Мы следим за развитием " + n + " в сфере " + f + " в " + co + " и хотели бы обсудить возможность листинга продукции Malee в вашей сети. В наш ассортимент входят 100% фруктовые соки, кокосовая вода Malee Coco и консервированные фрукты, а также производство по контракту (OEM) и под собственной торговой маркой.\n\n" +
+          "Будет ли вам удобно провести короткий ознакомительный звонок в ближайшие недели? Мы с удовольствием направим каталог продукции, коммерческие условия и образцы для оценки вашей командой.\n\n" +
+          "Благодарим за уделённое время и будем рады вашему ответу.";
+      },
+      sign: "С уважением,\n[Ваше имя]\nКоманда международного бизнеса, Malee Group PCL (Таиланд)"
+    }
+  };
+
+  function buildDraft(c, lang) {
+    var L = T[lang] || T.en;
+    var n = displayName(c.name);
+    var co = M.country[lang] || M.country.en;
+    var fk = focusKey(c);
+    var f = (FOCUS[fk] || FOCUS.general)[lang] || FOCUS.general.en;
+    if (lang === "ro" && fk === "retail") f = FOCUS.retail.roRetail;
+    var p = contactName(c);
+    var retail = isRetailer(c);
+    var subjFn = retail && L.subjectRetail ? L.subjectRetail : L.subject;
+    var bodyFn = retail && L.bodyRetail ? L.bodyRetail : L.body;
+    var greet = p ? L.greetNamed(p) : L.greetTeam(n);
+    return { subject: subjFn(n, co), body: greet + "\n\n" + bodyFn(n, co, f) + "\n\n" + L.sign };
+  }
+
+  /* ---------- UI strings (follow the dashboard EN / TH toggle) ---------- */
+  var U = {
+    draftEn:   { en: "Draft outreach email in English", th: "ร่างอีเมลติดต่อเป็นภาษาอังกฤษ" },
+    draftLoc:  { en: "Draft outreach email in ", th: "ร่างอีเมลติดต่อเป็น" },
+    langName:  { tr: { en: "Turkish", th: "ภาษาตุรกี" }, ar: { en: "Arabic", th: "ภาษาอาหรับ" }, ro: { en: "Romanian", th: "ภาษาโรมาเนีย" }, ru: { en: "Russian", th: "ภาษารัสเซีย" } },
+    title:     { en: "Outreach email draft", th: "ร่างอีเมลติดต่อ" },
+    to:        { en: "To", th: "ถึง" },
+    subject:   { en: "Subject", th: "หัวเรื่อง" },
+    body:      { en: "Body", th: "เนื้อหา" },
+    ph:        { en: "Enter distributor email...", th: "กรอกอีเมลผู้จัดจำหน่าย..." },
+    copy:      { en: "Copy Subject & Body", th: "คัดลอกหัวเรื่องและเนื้อหา" },
+    copied:    { en: "Copied ✓", th: "คัดลอกแล้ว ✓" },
+    copyFail:  { en: "Copy failed – select the text and copy manually", th: "คัดลอกไม่สำเร็จ – เลือกข้อความแล้วคัดลอกเอง" },
+    open:      { en: "Open in Email App", th: "เปิดในแอปอีเมล" },
+    close:     { en: "Close", th: "ปิด" },
+    note:      { en: "Draft only – nothing is sent from this dashboard. Review and edit before sending.", th: "เป็นเพียงร่าง – แดชบอร์ดนี้ไม่ส่งอีเมลใด ๆ โปรดตรวจและแก้ไขก่อนส่ง" },
+    noEmail:   { en: "No public email listed for this company – add one above or paste the draft into your contact form / email.", th: "บริษัทนี้ไม่มีอีเมลสาธารณะ – กรอกอีเมลด้านบน หรือคัดลอกร่างไปใช้ในแบบฟอร์มติดต่อ/อีเมล" },
+    focus:     { en: "Tailored to", th: "ปรับตามข้อมูล" }
+  };
+  function u(k) { return U[k][uiLang()]; }
+
+  /* ---------- styles ---------- */
+  var css = "" +
+    ".em-draft{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}" +
+    ".em-draft button{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line,#2a2d38);background:var(--card-2,#1a1d27);color:var(--gold,#d4b06a);border-radius:999px;padding:2px 7px;font:inherit;font-size:11px;font-weight:600;line-height:1.45;letter-spacing:.01em;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}" +
+    ".em-draft button:hover,.em-draft button:focus-visible{border-color:var(--gold,#d4b06a);background:var(--gold-soft,rgba(212,176,106,.14));outline:none}" +
+    ".em-draft button .ic{font-size:10.5px;opacity:.9}" +
+    ".emd-back{position:fixed;inset:0;background:rgba(3,4,8,.72);backdrop-filter:blur(2px);z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px}" +
+    ".emd-back[hidden]{display:none}" +
+    ".emd{width:min(720px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;background:var(--card,#14161e);color:var(--ink,#eceae3);border:1px solid var(--line,#2a2d38);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);font-family:'Libre Franklin',system-ui,sans-serif;overflow:hidden}" +
+    ".emd-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--line,#2a2d38)}" +
+    ".emd-k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#9a978c);font-weight:600}" +
+    ".emd-t{font-size:18px;font-weight:600;margin:2px 0 0;line-height:1.3}" +
+    ".emd-x{border:1px solid var(--line,#2a2d38);background:var(--card-2,#1a1d27);color:var(--muted,#9a978c);border-radius:999px;width:30px;height:30px;font-size:16px;line-height:1;cursor:pointer;flex:none}" +
+    ".emd-x:hover{color:var(--ink,#eceae3);border-color:var(--gold,#d4b06a)}" +
+    ".emd-b{padding:14px 20px 6px;overflow:auto}" +
+    ".emd-tabs{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line,#2a2d38);border-radius:999px;background:var(--bg-2,#0d0f15);margin-bottom:12px}" +
+    ".emd-tabs button{border:0;background:transparent;color:var(--muted,#9a978c);border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}" +
+    ".emd-tabs button.on{background:#eceae3;color:#111;font-weight:600}" +
+    ".emd-f{margin:0 0 11px}" +
+    ".emd-f label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#9a978c);font-weight:600;margin:0 0 5px}" +
+    ".emd input[type=text],.emd textarea{width:100%;box-sizing:border-box;background:var(--bg-2,#0d0f15);color:var(--ink,#eceae3);border:1px solid var(--line,#2a2d38);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;line-height:1.5}" +
+    ".emd input[type=text]:focus,.emd textarea:focus{outline:none;border-color:var(--gold,#d4b06a)}" +
+    ".emd textarea{min-height:300px;height:330px;resize:vertical}" +
+    ".emd [dir=rtl]{direction:rtl;text-align:right;font-family:'Noto Sans Arabic','Segoe UI',Tahoma,'Libre Franklin',sans-serif;font-size:15px}" +
+    ".emd-hint{font-size:12px;color:var(--muted,#9a978c);margin:4px 0 0}" +
+    ".emd-ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line,#2a2d38)}" +
+    ".emd-ft .sp{flex:1}" +
+    ".emd-acts{display:flex;gap:8px;margin-left:auto;flex:none}" +
+    ".emd-btn{border:1px solid var(--line,#2a2d38);background:var(--card-2,#1a1d27);color:var(--ink,#eceae3);border-radius:999px;padding:8px 15px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}" +
+    ".emd-btn:hover{border-color:var(--gold,#d4b06a)}" +
+    ".emd-btn.pri{background:var(--gold,#d4b06a);border-color:var(--gold,#d4b06a);color:#111;font-weight:600}" +
+    ".emd-btn.pri:hover{filter:brightness(1.06)}" +
+    "html[lang=th] .emd,html[lang=th] .em-draft button{font-family:'Noto Sans Thai','Libre Franklin',system-ui,sans-serif}" +
+    "@media (max-width:560px){.emd textarea{min-height:220px}.emd-back{padding:8px}}";
+  var styleEl = document.createElement("style");
+  styleEl.id = "ibo-email-draft-css";
+  styleEl.textContent = css;
+
+  /* ---------- row buttons ---------- */
+  function findCompany(tr) {
+    var s = tr.querySelector("td strong");
+    if (!s) return null;
+    var nm = norm(s.textContent);
+    if (BY_NAME[nm]) return BY_NAME[nm];
+    // dictionary-based TH mode may translate the name: fall back to row order is unsafe, so try partial match
+    for (var i = 0; i < COMPANIES.length; i++) if (norm(COMPANIES[i].name).indexOf(nm) === 0 || nm.indexOf(norm(COMPANIES[i].name)) === 0) return COMPANIES[i];
+    return null;
+  }
+  function makeButtons(c) {
+    var wrap = document.createElement("div");
+    wrap.className = "em-draft";
+    wrap.setAttribute("data-ibo-nodict", "1");
+    [["en", "EN"], [LOC, M.code]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "em-draft-btn";
+      b.setAttribute("data-cid", c.id);
+      b.setAttribute("data-dl", pair[0]);
+      b.innerHTML = '<span class="ic" aria-hidden="true">✉</span><span>' + pair[1] + "</span>";
+      wrap.appendChild(b);
+    });
+    setTitles(wrap);
+    return wrap;
+  }
+  function setTitles(scope) {
+    (scope || document).querySelectorAll(".em-draft button").forEach(function (b) {
+      var l = b.getAttribute("data-dl");
+      var txt = l === "en" ? u("draftEn") : (uiLang() === "th" ? u("draftLoc") + U.langName[l].th : u("draftLoc") + U.langName[l].en);
+      if (b.title !== txt) b.title = txt;
+      if (b.getAttribute("aria-label") !== txt) b.setAttribute("aria-label", txt);
+    });
+  }
+  function decorate() {
+    var rows = document.querySelectorAll("#dir tbody tr");
+    rows.forEach(function (tr) {
+      var cell = tr.querySelector("td.emcell");
+      if (!cell || cell.querySelector(".em-draft")) return;
+      var c = findCompany(tr);
+      if (!c) return;
+      tr.setAttribute("data-cid", c.id);
+      cell.appendChild(makeButtons(c));
+    });
+  }
+
+  /* ---------- modal ---------- */
+  var back, cur = null, curLang = "en", lastFocus = null, drafts = {};
+  function buildModal() {
+    back = document.createElement("div");
+    back.className = "emd-back";
+    back.hidden = true;
+    back.setAttribute("data-ibo-nodict", "1");
+    back.innerHTML =
+      '<div class="emd" role="dialog" aria-modal="true" aria-labelledby="emd-title">' +
+        '<div class="emd-h"><div><div class="emd-k" id="emd-k"></div><div class="emd-t" id="emd-title"></div></div>' +
+          '<button type="button" class="emd-x" id="emd-x" aria-label="Close">×</button></div>' +
+        '<div class="emd-b">' +
+          '<div class="emd-tabs" role="tablist" id="emd-tabs"></div>' +
+          '<div class="emd-f"><label for="emd-to" id="emd-l-to"></label><input type="text" id="emd-to" autocomplete="off" spellcheck="false" dir="ltr"><p class="emd-hint" id="emd-noemail" hidden></p></div>' +
+          '<div class="emd-f"><label for="emd-subj" id="emd-l-subj"></label><input type="text" id="emd-subj" autocomplete="off"></div>' +
+          '<div class="emd-f"><label for="emd-body" id="emd-l-body"></label><textarea id="emd-body" spellcheck="false"></textarea></div>' +
+        '</div>' +
+        '<div class="emd-ft"><span class="emd-hint" id="emd-note" style="margin:0"></span>' +
+          '<div class="emd-acts"><button type="button" class="emd-btn" id="emd-close"></button>' +
+          '<button type="button" class="emd-btn" id="emd-copy"></button>' +
+          '<a class="emd-btn pri" id="emd-open" href="#"></a></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(back);
+    back.addEventListener("mousedown", function (e) { if (e.target === back) closeModal(); });
+    back.querySelector("#emd-x").addEventListener("click", closeModal);
+    back.querySelector("#emd-close").addEventListener("click", closeModal);
+    back.querySelector("#emd-copy").addEventListener("click", copyDraft);
+    back.querySelector("#emd-open").addEventListener("click", function () { this.href = mailtoHref(); });
+    ["#emd-to", "#emd-subj", "#emd-body"].forEach(function (sel) {
+      back.querySelector(sel).addEventListener("input", function () { saveEdits(); refreshMailto(); });
+    });
+    back.querySelector("#emd-tabs").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-dl]");
+      if (b) switchLang(b.getAttribute("data-dl"));
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && back && !back.hidden) { e.preventDefault(); closeModal(); }
+    });
+  }
+  function q(sel) { return back.querySelector(sel); }
+  function langLabel(l) {
+    if (l === "en") return "English";
+    return { tr: "Türkçe", ar: "العربية", ro: "Română", ru: "Русский" }[l] || l.toUpperCase();
+  }
+  function setText(sel, txt) { var el = q(sel); if (el.textContent !== txt) el.textContent = txt; }
+  function applyUiText() {
+    if (!back) return;
+    setText("#emd-k", u("title") + " · " + M.name[uiLang()]);
+    setText("#emd-l-to", u("to"));
+    setText("#emd-l-subj", u("subject"));
+    setText("#emd-l-body", u("body"));
+    q("#emd-to").placeholder = u("ph");
+    setText("#emd-copy", u("copy"));
+    setText("#emd-open", u("open"));
+    setText("#emd-close", u("close"));
+    setText("#emd-note", u("note"));
+    setText("#emd-noemail", u("noEmail"));
+    q("#emd-x").setAttribute("aria-label", u("close"));
+    setTitles();
+  }
+  function setDir() {
+    var rtl = curLang === "ar";
+    ["#emd-subj", "#emd-body"].forEach(function (s) {
+      var el = q(s);
+      if (rtl) { el.setAttribute("dir", "rtl"); el.setAttribute("lang", "ar"); }
+      else { el.setAttribute("dir", "ltr"); el.setAttribute("lang", curLang); }
+    });
+  }
+  function key(l) { return cur.id + ":" + l; }
+  function saveEdits() {
+    if (!cur) return;
+    drafts[key(curLang)] = drafts[key(curLang)] || {};
+    drafts[key(curLang)].subject = q("#emd-subj").value;
+    drafts[key(curLang)].body = q("#emd-body").value;
+    drafts[cur.id + ":to"] = q("#emd-to").value;
+  }
+  function fillLang() {
+    var d = drafts[key(curLang)];
+    if (!d) { d = buildDraft(cur, curLang); drafts[key(curLang)] = d; }
+    q("#emd-subj").value = d.subject;
+    q("#emd-body").value = d.body;
+    q("#emd-tabs").querySelectorAll("button").forEach(function (b) {
+      var on = b.getAttribute("data-dl") === curLang;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    setDir();
+    refreshMailto();
+  }
+  function switchLang(l) {
+    if (!cur || l === curLang) return;
+    saveEdits();
+    curLang = l;
+    fillLang();
+  }
+  function mailtoHref() {
+    var to = q("#emd-to").value.trim();
+    return "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") +
+      "?subject=" + encodeURIComponent(q("#emd-subj").value) +
+      "&body=" + encodeURIComponent(q("#emd-body").value);
+  }
+  function refreshMailto() { q("#emd-open").href = mailtoHref(); }
+  function openModal(c, lang, trigger) {
+    if (!back) buildModal();
+    cur = c;
+    curLang = lang === LOC ? LOC : "en";
+    lastFocus = trigger || document.activeElement;
+    setText("#emd-title", c.name);
+    var tabs = q("#emd-tabs");
+    tabs.innerHTML = "";
+    ["en", LOC].forEach(function (l) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("data-dl", l);
+      b.textContent = langLabel(l);
+      tabs.appendChild(b);
+    });
+    var to = drafts[c.id + ":to"];
+    if (to === undefined) to = contactEmail(c);
+    q("#emd-to").value = to;
+    q("#emd-noemail").hidden = !!contactEmail(c);
+    applyUiText();
+    fillLang();
+    back.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    setTimeout(function () { q("#emd-body").focus({ preventScroll: true }); }, 0);
+  }
+  function closeModal() {
+    if (!back || back.hidden) return;
+    saveEdits();
+    back.hidden = true;
+    document.documentElement.style.overflow = "";
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function flash(msg) {
+    var b = q("#emd-copy"), old = u("copy");
+    b.textContent = msg;
+    clearTimeout(b.__t);
+    b.__t = setTimeout(function () { b.textContent = u("copy"); }, 1600);
+  }
+  function copyDraft() {
+    var text = q("#emd-subj").value + "\n\n" + q("#emd-body").value;
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      flash(ok ? u("copied") : u("copyFail"));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flash(u("copied")); }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    document.head.appendChild(styleEl);
+    decorate();
+    var tb = document.querySelector("#dir tbody");
+    if (tb && window.MutationObserver) new MutationObserver(decorate).observe(tb, { childList: true });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".em-draft button");
+      if (!b) return;
+      e.preventDefault();
+      var c = BY_ID[b.getAttribute("data-cid")];
+      if (c) openModal(c, b.getAttribute("data-dl"), b);
+    });
+    // follow the dashboard EN / TH UI toggle
+    var lastUi = uiLang();
+    new MutationObserver(function () {
+      var l = uiLang();
+      if (l === lastUi) return; // ignore no-op lang writes from the page's own TH translator
+      lastUi = l;
+      applyUiText();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    window.IBO_EMAIL_DRAFT = { build: function (id, lang) { return BY_ID[id] ? buildDraft(BY_ID[id], lang) : null; }, companies: COMPANIES.length, focus: function (id) { return BY_ID[id] ? focusKey(BY_ID[id]) : null; } };
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
