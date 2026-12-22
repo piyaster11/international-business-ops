@@ -91,6 +91,18 @@
     footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
     ul.plain { margin: 8px 0 0; padding-left: 18px; }
     ul.plain li { margin: 0 0 8px; }
+
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
     @media (max-width: 700px) {
       #map { height: 420px; }
       .kpi .val { font-size: 22px; }
@@ -203,6 +215,7 @@
         <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
         <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
         <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
         <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
       </nav>
     </div>
@@ -324,6 +337,54 @@
     <section class="block" id="sources">
       <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
       <ul class="plain" id="sources-list"></ul>
+    </section>
+
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water, canned fruit and dairy or flavoured drinks going to Jordan. JFDA checks food safety and tests imports. JSMO writes the standards, including labels." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือแต่งกลิ่นของมาลีที่จะไปจอร์แดน JFDA ตรวจความปลอดภัยอาหารและสุ่มตรวจสินค้านำเข้า JSMO เป็นผู้กำหนดมาตรฐาน รวมถึงฉลาก">Short notes for Malee juices, coconut water, canned fruit and dairy or flavoured drinks going to Jordan. JFDA checks food safety and tests imports. JSMO writes the standards, including labels.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="JFDA clearance and border testing" data-th="การผ่านพิธีของ JFDA และการตรวจที่ด่าน">JFDA clearance and border testing</h3>
+          <p data-en="USDA FAS reports that JFDA, under the Ministry of Health, controls food safety for processed food, and JSMO sets the standards. Non-compliant lots can be rejected, re-exported or destroyed. Dairy plants that export to Jordan must register the facility with JFDA before shipment." data-th="รายงาน USDA FAS ระบุว่า JFDA ภายใต้กระทรวงสาธารณสุขดูแลความปลอดภัยของอาหารแปรรูป และ JSMO เป็นผู้กำหนดมาตรฐาน ล็อตที่ไม่ผ่านอาจถูกปฏิเสธ ส่งกลับ หรือทำลาย โรงงานนมที่ส่งออกไปจอร์แดนต้องขึ้นทะเบียนสถานที่กับ JFDA ก่อนส่งสินค้า">USDA FAS reports that JFDA, under the Ministry of Health, controls food safety for processed food, and JSMO sets the standards. Non-compliant lots can be rejected, re-exported or destroyed. Dairy plants that export to Jordan must register the facility with JFDA before shipment.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Give the importer the recipe, label and lab papers early. For any Malee dairy drink, confirm the factory HACCP papers JFDA asks for before the vessel sails." data-th="ส่งสูตร ฉลาก และเอกสารแล็บให้ผู้นำเข้าแต่เนิ่น ๆ หากเป็นเครื่องดื่มนมของมาลี ให้ยืนยันเอกสาร HACCP ของโรงงานที่ JFDA ขอ ก่อนเรือออก">Give the importer the recipe, label and lab papers early. For any Malee dairy drink, confirm the factory HACCP papers JFDA asks for before the vessel sails.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Amman_Jordan_JO2025-0009" target="_blank" rel="noopener">USDA FAS Jordan FAIRS 2025</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Export+Certificate+Report+Annual_Amman_Jordan_JO2025-0008.pdf" target="_blank" rel="noopener">USDA FAS Jordan certificates 2025</a> · <a href="https://www.jfda.jo/" target="_blank" rel="noopener">JFDA</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Arabic labels" data-th="ฉลากภาษาอาหรับ">Arabic labels</h3>
+          <p data-en="USDA FAS reports that labels must be in Arabic, or carry an Arabic sticker. The label should show the product name, maker, net weight, lot, best-before date, country of origin and storage conditions. Nutrition labelling is required when the food is for a special diet or makes a claim. JSMO sets these labelling rules." data-th="รายงาน USDA FAS ระบุว่าฉลากต้องเป็นภาษาอาหรับ หรือมีสติกเกอร์ภาษาอาหรับ ฉลากควรแสดงชื่อสินค้า ผู้ผลิต น้ำหนักสุทธิ รุ่นการผลิต วันควรบริโภคก่อน ประเทศแหล่งกำเนิด และวิธีเก็บ ฉลากโภชนาการจำเป็นเมื่อเป็นอาหารเฉพาะกลุ่มหรือมีการกล่าวอ้าง JSMO เป็นผู้กำหนดกฎฉลากเหล่านี้">USDA FAS reports that labels must be in Arabic, or carry an Arabic sticker. The label should show the product name, maker, net weight, lot, best-before date, country of origin and storage conditions. Nutrition labelling is required when the food is for a special diet or makes a claim. JSMO sets these labelling rules.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Print or sticker Arabic on every retail unit before arrival. A missing Arabic date or importer line is a common reason for a hold." data-th="พิมพ์หรือติดสติกเกอร์ภาษาอาหรับบนทุกหน่วยขายก่อนสินค้าถึง หากไม่มีวันที่หรือชื่อผู้นำเข้าเป็นภาษาอาหรับ มักถูกกัก">Print or sticker Arabic on every retail unit before arrival. A missing Arabic date or importer line is a common reason for a hold.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Amman_Jordan_JO2025-0009" target="_blank" rel="noopener">USDA FAS Jordan FAIRS 2025</a> · <a href="https://www.jsmo.gov.jo/Default/Ar/" target="_blank" rel="noopener">JSMO</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Dates and shelf life at the port" data-th="วันที่และอายุสินค้าที่ท่าเรือ">Dates and shelf life at the port</h3>
+          <p data-en="USDA FAS reports that JSMO treats “best before” as the last date of sale, and that labels are checked at the border. The 2025 certificate report cites JS 288:2023 for shelf-life dates: day/month/year if life is 3 months or less, and month/year if longer. Older WTO texts of earlier JS 288 editions also restricted entry when too little shelf life remained. Confirm the current JS 288 text with the importer." data-th="รายงาน USDA FAS ระบุว่า JSMO ถือว่า “best before” คือวันสุดท้ายที่ขายได้ และมีการตรวจฉลากที่ชายแดน รายงานใบรับรองปี 2025 อ้าง JS 288:2023 เรื่องวันที่อายุสินค้า: วัน/เดือน/ปี หากอายุไม่เกิน 3 เดือน และเดือน/ปี หากนานกว่านั้น เอกสาร WTO ของ JS 288 ฉบับเก่าเคยจำกัดการนำเข้าเมื่ออายุเหลือไม่มาก ควรยืนยันข้อความ JS 288 ฉบับปัจจุบันกับผู้นำเข้า">USDA FAS reports that JSMO treats “best before” as the last date of sale, and that labels are checked at the border. The 2025 certificate report cites JS 288:2023 for shelf-life dates: day/month/year if life is 3 months or less, and month/year if longer. Older WTO texts of earlier JS 288 editions also restricted entry when too little shelf life remained. Confirm the current JS 288 text with the importer.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Ship Jordan lots with clear production and best-before dates, and leave enough remaining life for sea freight plus warehouse time. Ask the importer what remaining life JFDA expects on arrival." data-th="ส่งล็อตไปจอร์แดนพร้อมวันผลิตและวันควรบริโภคก่อนที่อ่านชัด และเหลืออายุพอสำหรับขนส่งทางเรือและคลัง ถามผู้นำเข้าว่า JFDA คาดอายุคงเหลือเท่าใดเมื่อสินค้าถึง">Ship Jordan lots with clear production and best-before dates, and leave enough remaining life for sea freight plus warehouse time. Ask the importer what remaining life JFDA expects on arrival.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Export+Certificate+Report+Annual_Amman_Jordan_JO2025-0008.pdf" target="_blank" rel="noopener">USDA FAS Jordan certificates 2025</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Amman_Jordan_JO2025-0009" target="_blank" rel="noopener">USDA FAS Jordan FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Additives, sugar and claims" data-th="วัตถุเจือปน น้ำตาล และการกล่าวอ้าง">Additives, sugar and claims</h3>
+          <p data-en="USDA FAS reports that Jordan’s additive rules generally follow Codex Standard 192, and EU rules where Codex is silent. JSMO labelling rules also cover nutrition and health claims. A claim can make nutrition labelling mandatory." data-th="รายงาน USDA FAS ระบุว่ากฎวัตถุเจือปนของจอร์แดนโดยทั่วไปตามมาตรฐาน Codex 192 และใช้กฎสหภาพยุโรปเมื่อ Codex ไม่ได้กำหนด กฎฉลากของ JSMO ครอบคลุมการกล่าวอ้างด้านโภชนาการและสุขภาพด้วย หากมีการกล่าวอ้าง อาจต้องมีฉลากโภชนาการ">USDA FAS reports that Jordan’s additive rules generally follow Codex Standard 192, and EU rules where Codex is silent. JSMO labelling rules also cover nutrition and health claims. A claim can make nutrition labelling mandatory.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Keep unapproved health lines off Jordan packs. If a Malee drink uses a sweetener or colour, check it against Codex and the Jordan importer’s JSMO list before printing." data-th="อย่าใส่ข้อความสุขภาพที่ยังไม่ได้รับอนุญาตบนบรรจุภัณฑ์ไปจอร์แดน หากเครื่องดื่มมาลีใช้สารให้ความหวานหรือสี ให้ตรวจกับ Codex และรายการ JSMO ของผู้นำเข้าก่อนพิมพ์">Keep unapproved health lines off Jordan packs. If a Malee drink uses a sweetener or colour, check it against Codex and the Jordan importer’s JSMO list before printing.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Amman_Jordan_JO2025-0009" target="_blank" rel="noopener">USDA FAS Jordan FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Halal papers for dairy and animal ingredients" data-th="เอกสารฮาลาลสำหรับนมและส่วนผสมจากสัตว์">Halal papers for dairy and animal ingredients</h3>
+          <p data-en="USDA FAS reports that Jordan’s market can be restricted by halal measures. Dairy imports need JFDA facility registration. USDA FSIS states that meat and products of animal origin for Jordan need a halal certificate, except pork. Plant drinks still need a clean ingredient list if a flavour or vitamin comes from an animal source." data-th="รายงาน USDA FAS ระบุว่าตลาดจอร์แดนอาจถูกจำกัดด้วยมาตรการฮาลาล การนำเข้านมต้องขึ้นทะเบียนสถานที่กับ JFDA USDA FSIS ระบุว่าเนื้อสัตว์และผลิตภัณฑ์จากสัตว์ที่ส่งไปจอร์แดนต้องมีใบรับรองฮาลาล ยกเว้นเนื้อหมู เครื่องดื่มจากพืชก็ยังต้องมีรายการส่วนผสมที่ชัด หากกลิ่นหรือวิตามินมาจากสัตว์">USDA FAS reports that Jordan’s market can be restricted by halal measures. Dairy imports need JFDA facility registration. USDA FSIS states that meat and products of animal origin for Jordan need a halal certificate, except pork. Plant drinks still need a clean ingredient list if a flavour or vitamin comes from an animal source.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="For Malee dairy drinks, plan halal and JFDA facility papers with the importer. For juice and coconut water, check flavours, colours and vitamins for animal-derived ingredients before you promise a halal mark." data-th="สำหรับเครื่องดื่มนมของมาลี ให้วางแผนเอกสารฮาลาลและการขึ้นทะเบียนโรงงานกับ JFDA ร่วมกับผู้นำเข้า สำหรับน้ำผลไม้และน้ำมะพร้าว ให้ตรวจกลิ่น สี และวิตามินว่ามีส่วนจากสัตว์หรือไม่ ก่อนรับปากเรื่องเครื่องหมายฮาลาล">For Malee dairy drinks, plan halal and JFDA facility papers with the importer. For juice and coconut water, check flavours, colours and vitamins for animal-derived ingredients before you promise a halal mark.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Amman_Jordan_JO2025-0009" target="_blank" rel="noopener">USDA FAS Jordan FAIRS 2025</a> · <a href="https://www.fsis.usda.gov/inspection/import-export/import-export-library/jordan" target="_blank" rel="noopener">USDA FSIS Jordan</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 22 December 2026 from official or USDA FAS pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice." data-th="ตรวจเมื่อ 22 ธันวาคม 2026 จากหน้าหน่วยงานทางการหรือรายงาน USDA FAS กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย">Checked 22 December 2026 from official or USDA FAS pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice.</p>
     </section>
   </main>
   <footer>

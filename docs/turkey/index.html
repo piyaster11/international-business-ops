@@ -91,6 +91,18 @@
     footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
     ul.plain { margin: 8px 0 0; padding-left: 18px; }
     ul.plain li { margin: 0 0 8px; }
+
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
     @media (max-width: 700px) {
       #map { height: 420px; }
       .kpi .val { font-size: 22px; }
@@ -203,6 +215,7 @@
         <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
         <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
         <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
         <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
       </nav>
     </div>
@@ -330,6 +343,46 @@
     <section class="block" id="sources">
       <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
       <ul class="plain" id="sources-list"></ul>
+    </section>
+
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, nectars, fruit drinks, coconut water, canned fruit and dairy or plant drinks going to Türkiye. The Ministry of Agriculture and Forestry runs the Turkish Food Codex and import controls." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำหวาน เครื่องดื่มผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือพืชของมาลีที่จะไปตุรกี กระทรวงเกษตรและป่าไม้ดูแลประมวลอาหารตุรกีและการตรวจนำเข้า">Short notes for Malee juices, nectars, fruit drinks, coconut water, canned fruit and dairy or plant drinks going to Türkiye. The Ministry of Agriculture and Forestry runs the Turkish Food Codex and import controls.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Juice, nectar and fruit-drink fruit shares" data-th="สัดส่วนผลไม้ของน้ำผลไม้ น้ำหวาน และเครื่องดื่มผลไม้">Juice, nectar and fruit-drink fruit shares</h3>
+          <p data-en="Turkish Food Codex Communiqué 2014/34 follows the EU juice directive. Fruit juice is the named juice product. Nectar must meet the minimum fruit share in Annex 3: 50% for apple, orange and pineapple; 25% for mango, guava and banana. A still fruit drink under Communiqué 2007/26 needs at least 10% fruit by weight; a fizzy fruit drink needs at least 4%." data-th="ประกาศประมวลอาหารตุรกี 2014/34 อิงคำสั่งน้ำผลไม้ของสหภาพยุโรป น้ำผลไม้คือผลิตภัณฑ์น้ำผลไม้ตามชื่อ น้ำหวาน (nectar) ต้องมีสัดส่วนผลไม้ขั้นต่ำตามภาคผนวก 3 คือ 50% สำหรับแอปเปิล ส้ม และสับปะรด และ 25% สำหรับมะม่วง ฝรั่ง และกล้วย เครื่องดื่มผลไม้ไม่ซ่าตามประกาศ 2007/26 ต้องมีผลไม้อย่างน้อย 10% โดยน้ำหนัก ส่วนเครื่องดื่มผลไม้มีก๊าซอย่างน้อย 4%">Turkish Food Codex Communiqué 2014/34 follows the EU juice directive. Fruit juice is the named juice product. Nectar must meet the minimum fruit share in Annex 3: 50% for apple, orange and pineapple; 25% for mango, guava and banana. A still fruit drink under Communiqué 2007/26 needs at least 10% fruit by weight; a fizzy fruit drink needs at least 4%.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Name each Malee SKU by its real fruit share. A 30% orange drink is not nectar in Türkiye. A still drink under 10% fruit cannot use the fruit-drink name in Communiqué 2007/26." data-th="ตั้งชื่อสินค้ามาลีแต่ละรายการตามสัดส่วนผลไม้จริง เครื่องดื่มส้ม 30% ไม่ใช่ nectar ในตุรกี เครื่องดื่มไม่ซ่าที่ผลไม้ต่ำกว่า 10% ใช้ชื่อเครื่องดื่มผลไม้ตามประกาศ 2007/26 ไม่ได้">Name each Malee SKU by its real fruit share. A 30% orange drink is not nectar in Türkiye. A still drink under 10% fruit cannot use the fruit-drink name in Communiqué 2007/26.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=19949&amp;mevzuatTertip=5&amp;mevzuatTur=Teblig" target="_blank" rel="noopener">Communiqué 2014/34</a> · <a href="https://www.resmigazete.gov.tr/eskiler/2014/08/20140806-17.htm" target="_blank" rel="noopener">Official Gazette 2014/34</a> · <a href="https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=11376&amp;mevzuatTertip=5&amp;mevzuatTur=Teblig" target="_blank" rel="noopener">Communiqué 2007/26</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Turkish labels and claims" data-th="ฉลากภาษาตุรกีและการกล่าวอ้าง">Turkish labels and claims</h3>
+          <p data-en="USDA FAS reports that imported packed food needs Turkish label information, which can be a sticker, and that the Ministry updated labelling rules in 2024, with compliance due by 31 December 2026. Nutrition claims are covered by the Turkish Food Codex Nutrition Claims Regulation published on 20 April 2023." data-th="รายงาน USDA FAS ระบุว่าอาหารบรรจุนำเข้าต้องมีข้อมูลฉลากภาษาตุรกี ซึ่งใช้สติกเกอร์ได้ และกระทรวงปรับกฎฉลากในปี 2024 โดยต้องปฏิบัติตามภายใน 31 ธันวาคม 2026 การกล่าวอ้างด้านโภชนาการอยู่ภายใต้ระเบียบการกล่าวอ้างด้านโภชนาการของประมวลอาหารตุรกี ที่ประกาศเมื่อ 20 เมษายน 2023">USDA FAS reports that imported packed food needs Turkish label information, which can be a sticker, and that the Ministry updated labelling rules in 2024, with compliance due by 31 December 2026. Nutrition claims are covered by the Turkish Food Codex Nutrition Claims Regulation published on 20 April 2023.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Prepare a Turkish sticker with the legal product name, fruit share, ingredients and importer. Do not copy Thai or English health lines onto the Turkish pack." data-th="เตรียมสติกเกอร์ภาษาตุรกีที่มีชื่อสินค้าตามกฎหมาย สัดส่วนผลไม้ ส่วนประกอบ และผู้นำเข้า อย่าคัดลอกข้อความสุขภาพภาษาไทยหรืออังกฤษลงบนบรรจุภัณฑ์ตุรกี">Prepare a Turkish sticker with the legal product name, fruit share, ingredients and importer. Do not copy Thai or English health lines onto the Turkish pack.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Ankara_Turkiye_TU2025-0030.pdf" target="_blank" rel="noopener">USDA FAS Türkiye FAIRS 2025</a> · <a href="https://www.resmigazete.gov.tr/eskiler/2023/04/20230420-2.htm" target="_blank" rel="noopener">Nutrition Claims Regulation 2023</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Import pre-notification before shipment" data-th="การแจ้งนำเข้าล่วงหน้าก่อนส่งสินค้า">Import pre-notification before shipment</h3>
+          <p data-en="The Ministry’s plant-food import page says the importer must file a pre-notification in GGBS before the goods can be controlled. Product notification is reviewed within two working days. After approval, a shipment notification is filed. Controls cover documents, identity and, where needed, lab samples. Goods that fail can be rejected or destroyed." data-th="หน้าการนำเข้าอาหารจากพืชของกระทรวงระบุว่าผู้นำเข้าต้องยื่นการแจ้งล่วงหน้าในระบบ GGBS ก่อนจึงจะตรวจสินค้าได้ การแจ้งผลิตภัณฑ์ตรวจภายใน 2 วันทำการ หลังอนุมัติจึงแจ้งเที่ยวเรือ การตรวจครอบคลุมเอกสาร เอกลักษณ์สินค้า และตัวอย่างแล็บเมื่อจำเป็น สินค้าที่ไม่ผ่านอาจถูกปฏิเสธหรือทำลาย">The Ministry’s plant-food import page says the importer must file a pre-notification in GGBS before the goods can be controlled. Product notification is reviewed within two working days. After approval, a shipment notification is filed. Controls cover documents, identity and, where needed, lab samples. Goods that fail can be rejected or destroyed.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Do not load a Türkiye container until the importer has an approved GGBS product notification. Send the recipe, Turkish label and specs in time for that filing." data-th="อย่าบรรจุตู้ไปตุรกีจนกว่าผู้นำเข้าจะได้รับการอนุมัติการแจ้งผลิตภัณฑ์ใน GGBS ส่งสูตร ฉลากภาษาตุรกี และสเปกให้ทันการยื่นนั้น">Do not load a Türkiye container until the importer has an approved GGBS product notification. Send the recipe, Turkish label and specs in time for that filing.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.tarimorman.gov.tr/Konular/Gida-Ve-Yem-Hizmetleri/Ithalat-Ihracat/Bitkisel-Kokenli-Gida-Ve-Yemlerin-Ithalati" target="_blank" rel="noopener">Ministry plant-food import page</a> · <a href="https://ggbsonbildirim.tarimorman.gov.tr/" target="_blank" rel="noopener">GGBS pre-notification</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Pesticide and contaminant checks" data-th="การตรวจสารตกค้างและสารปนเปื้อน">Pesticide and contaminant checks</h3>
+          <p data-en="Türkiye sets pesticide maximum residue limits in the Turkish Food Codex pesticide regulation, and contaminant limits in the Turkish Food Codex contaminants regulation. Import controls can include lab tests against these limits." data-th="ตุรกีกำหนดค่าสูงสุดของสารเคมีกำจัดศัตรูพืชในระเบียบสารตกค้างของประมวลอาหารตุรกี และค่าสารปนเปื้อนในระเบียบสารปนเปื้อน การตรวจนำเข้าอาจรวมการทดสอบแล็บตามค่าเหล่านี้">Türkiye sets pesticide maximum residue limits in the Turkish Food Codex pesticide regulation, and contaminant limits in the Turkish Food Codex contaminants regulation. Import controls can include lab tests against these limits.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Use fruit and water that meet Turkish residue and contaminant limits. Keep the batch lab sheet ready for the importer’s GGBS file." data-th="ใช้ผลไม้และน้ำที่ผ่านค่าสารตกค้างและสารปนเปื้อนของตุรกี และเตรียมใบผลแล็บของล็อตไว้ในแฟ้ม GGBS ของผู้นำเข้า">Use fruit and water that meet Turkish residue and contaminant limits. Keep the batch lab sheet ready for the importer’s GGBS file.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.38965.pdf" target="_blank" rel="noopener">Pesticide MRL regulation</a> · <a href="https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.40394.htm" target="_blank" rel="noopener">Contaminants regulation</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 22 December 2026 from official or USDA FAS pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice." data-th="ตรวจเมื่อ 22 ธันวาคม 2026 จากหน้าหน่วยงานทางการหรือรายงาน USDA FAS กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย">Checked 22 December 2026 from official or USDA FAS pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice.</p>
     </section>
   </main>
   <footer>
