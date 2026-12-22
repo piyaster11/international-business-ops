@@ -149,7 +149,7 @@
       COUNTRIES.forEach(k => {
         const f = frames[k];
         const on = k === c;
-        if (on && open && !f.getAttribute("src")) f.setAttribute("src", k + "/?embed=1&lang=" + LANG);
+        if (on && open && !f.getAttribute("src")) f.setAttribute("src", k + "/?embed=1&lang=" + LANG + "&v=2"); /* v=2: pick up fresh country pages (email draft buttons) past the 10-min Pages cache */
         f.classList.toggle("on", on);
       });
       document.querySelectorAll(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.c === c); b.setAttribute("aria-selected", b.dataset.c === c ? "true" : "false"); });

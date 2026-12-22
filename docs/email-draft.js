@@ -12,7 +12,15 @@
     romania:    { loc: "ro", code: "RO", name: { en: "Romania", th: "โรมาเนีย" }, country: { en: "Romania", ro: "România" } },
     kazakhstan: { loc: "ru", code: "RU", name: { en: "Kazakhstan", th: "คาซัคสถาน" }, country: { en: "Kazakhstan", ru: "Казахстане" } }
   };
-  var seg = (location.pathname.match(/\/(turkey|jordan|romania|kazakhstan)\/?/) || [])[1];
+  function detectMarket() {
+    var re = /\/(turkey|jordan|romania|kazakhstan)(?:\/|[?#]|$)/;
+    var cands = [location.pathname, location.href];
+    try { var bs = document.querySelector("base[href]"); if (bs) cands.push(bs.href); } catch (e) {}
+    try { var me = document.querySelector('script[src*="email-draft.js"]'); if (me) cands.push(me.src); } catch (e) {}
+    for (var i = 0; i < cands.length; i++) { var m = String(cands[i] || "").match(re); if (m) return m[1]; }
+    return null;
+  }
+  var seg = detectMarket();
   if (!seg) return;
   var M = MARKETS[seg];
   var LOC = M.loc;
@@ -485,8 +493,10 @@
   function init() {
     document.head.appendChild(styleEl);
     decorate();
-    var tb = document.querySelector("#dir tbody");
-    if (tb && window.MutationObserver) new MutationObserver(decorate).observe(tb, { childList: true });
+    var tbl = document.querySelector("#dir");
+    if (tbl && window.MutationObserver) new MutationObserver(decorate).observe(tbl, { childList: true, subtree: true });
+    window.addEventListener("load", decorate);
+    [300, 1000, 2500].forEach(function (ms) { setTimeout(decorate, ms); });
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest(".em-draft button");
       if (!b) return;
