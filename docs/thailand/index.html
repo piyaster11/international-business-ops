@@ -91,6 +91,18 @@
     footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
     ul.plain { margin: 8px 0 0; padding-left: 18px; }
     ul.plain li { margin: 0 0 8px; }
+
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
     @media (max-width: 700px) {
       #map { height: 420px; }
       .kpi .val { font-size: 22px; }
@@ -211,6 +223,7 @@
         <a href="#table" data-en="ล้ง directory" data-th="รายชื่อล้ง">ล้ง directory</a>
         <a href="#counts" data-en="ล้ง counts" data-th="จำนวนล้ง">ล้ง counts</a>
         <a href="#method" data-en="Notes" data-th="ข้อควรรู้">Notes</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
         <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
       </nav>
     </div>
@@ -308,6 +321,46 @@
     <section class="block" id="sources">
       <h2 data-en="All sources" data-th="แหล่งที่มาทั้งหมด">All sources</h2>
       <ul class="plain" id="sources-list"></ul>
+    </section>
+
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks sold in Thailand. Thai FDA (อย.) under the Ministry of Public Health sets food serial numbers, product standards, labels and claims. The Excise Department collects the drink sugar tax." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือพืชของมาลีที่ขายในไทย สำนักงานคณะกรรมการอาหารและยา (อย.) สังกัดกระทรวงสาธารณสุข กำหนดเลขสารบบ มาตรฐานสินค้า ฉลาก และการกล่าวอ้าง กรมสรรพสามิตเก็บภาษีน้ำตาลในเครื่องดื่ม">Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks sold in Thailand. Thai FDA (อย.) under the Ministry of Public Health sets food serial numbers, product standards, labels and claims. The Excise Department collects the drink sugar tax.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Food serial number and product standards" data-th="เลขสารบบอาหารและมาตรฐานสินค้า">Food serial number and product standards</h3>
+          <p data-en="Thai FDA says foods that are quality-controlled, including sealed drinks, need a food serial number (เลขสารบบอาหาร) before sale. Sealed fruit and plant drinks, including coconut water, follow MOPH Notification No. 356 and later amendments. Naming depends on fruit share: “น้ำ … 100%” for fruit-only drinks, “น้ำ … %” from 20% fruit, and “น้ำรส … %” below 20%. Canned fruit follows the hermetically sealed food rules, including Notification No. 355 and later updates." data-th="อย. ระบุว่าอาหารที่กำหนดคุณภาพหรือมาตรฐาน รวมเครื่องดื่มบรรจุปิดสนิท ต้องมีเลขสารบบอาหารก่อนจำหน่าย เครื่องดื่มผลไม้และพืชในภาชนะปิดสนิท รวมน้ำมะพร้าว อยู่ภายใต้ประกาศกระทรวงสาธารณสุข ฉบับที่ 356 และฉบับแก้ไข การตั้งชื่อขึ้นกับสัดส่วนผลไม้: “น้ำ … 100%” สำหรับเครื่องดื่มจากผลไม้ล้วน “น้ำ … %” เมื่อมีผลไม้ตั้งแต่ 20% และ “น้ำรส … %” เมื่อต่ำกว่า 20% ผลไม้กระป๋องอยู่ภายใต้กฎอาหารในภาชนะบรรจุปิดสนิท รวมฉบับที่ 355 และฉบับที่แก้ไขภายหลัง">Thai FDA says foods that are quality-controlled, including sealed drinks, need a food serial number (เลขสารบบอาหาร) before sale. Sealed fruit and plant drinks, including coconut water, follow MOPH Notification No. 356 and later amendments. Naming depends on fruit share: “น้ำ … 100%” for fruit-only drinks, “น้ำ … %” from 20% fruit, and “น้ำรส … %” below 20%. Canned fruit follows the hermetically sealed food rules, including Notification No. 355 and later updates.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Keep each Malee SKU on the serial number that matches its recipe and name. A drink under 20% fruit cannot be labelled as a fruit juice with a percent sign in the 20% style." data-th="ให้สินค้ามาลีแต่ละรายการใช้เลขสารบบที่ตรงกับสูตรและชื่อ เครื่องดื่มที่ผลไม้ต่ำกว่า 20% ติดฉลากแบบน้ำผลไม้ที่มีเปอร์เซ็นต์แบบตั้งแต่ 20% ไม่ได้">Keep each Malee SKU on the serial number that matches its recipe and name. A drink under 20% fruit cannot be labelled as a fruit juice with a percent sign in the 20% style.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://food.fda.moph.go.th/product-register1" target="_blank" rel="noopener">Thai FDA serial-number service</a> · <a href="https://food.fda.moph.go.th/food-law/f2-beverage-sc" target="_blank" rel="noopener">Sealed drinks rules</a> · <a href="https://food.fda.moph.go.th/media.php?id=510357187277758464&amp;name=Compi_356.pdf" target="_blank" rel="noopener">MOPH Notification No. 356</a> · <a href="https://en.fda.moph.go.th/cat2-health-products/nmp-123" target="_blank" rel="noopener">MOPH Notification No. 355</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="GDA front label and Healthier Choice sugar lines" data-th="ฉลากจีดีเอหน้าซองและเกณฑ์น้ำตาลทางเลือกสุขภาพ">GDA front label and Healthier Choice sugar lines</h3>
+          <p data-en="Sealed fruit drinks must show the GDA panel for energy, sugar, fat and sodium. MOPH Notification No. 466 B.E. 2568 updated that GDA annex and took effect on 12 December 2025. The Healthier Choice logo is voluntary. The last fully published official criteria PDF on the Thai FDA site (July 2021) sets total sugar below 12 g/100 ml for 100% fruit juice, and below 6 g/100 ml for other fruit juices and flavoured drinks. Thai FDA posted a further criteria update on 3 January 2025; re-check that notice before using the logo." data-th="เครื่องดื่มผลไม้บรรจุปิดสนิทต้องแสดงกรอบจีดีเอสำหรับพลังงาน น้ำตาล ไขมัน และโซเดียม ประกาศกระทรวงสาธารณสุข ฉบับที่ 466 พ.ศ. 2568 ปรับบัญชีจีดีเอ และมีผลวันที่ 12 ธันวาคม 2568 สัญลักษณ์ทางเลือกสุขภาพเป็นแบบสมัครใจ ไฟล์เกณฑ์ทางการฉบับเต็มล่าสุดบนเว็บ อย. (กรกฎาคม 2564) กำหนดน้ำตาลทั้งหมดต่ำกว่า 12 กรัมต่อ 100 มล. สำหรับน้ำผลไม้ 100% และต่ำกว่า 6 กรัมต่อ 100 มล. สำหรับน้ำผลไม้และน้ำหวานอื่น อย. เผยแพร่การปรับเกณฑ์อีกครั้งเมื่อ 3 มกราคม 2568 ควรตรวจประกาศนั้นอีกครั้งก่อนใช้สัญลักษณ์">Sealed fruit drinks must show the GDA panel for energy, sugar, fat and sodium. MOPH Notification No. 466 B.E. 2568 updated that GDA annex and took effect on 12 December 2025. The Healthier Choice logo is voluntary. The last fully published official criteria PDF on the Thai FDA site (July 2021) sets total sugar below 12 g/100 ml for 100% fruit juice, and below 6 g/100 ml for other fruit juices and flavoured drinks. Thai FDA posted a further criteria update on 3 January 2025; re-check that notice before using the logo.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Keep the GDA box on every covered Malee drink. Do not print Healthier Choice unless the current certified sugar, sodium and energy lines are met." data-th="คงกรอบจีดีเอบนเครื่องดื่มมาลีที่เข้าข่ายทุกตัว อย่าพิมพ์ทางเลือกสุขภาพ เว้นแต่ผ่านเกณฑ์น้ำตาล โซเดียม และพลังงานฉบับที่รับรองในปัจจุบัน">Keep the GDA box on every covered Malee drink. Do not print Healthier Choice unless the current certified sugar, sodium and energy lines are met.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://food.fda.moph.go.th/food-law/nutrition-label/" target="_blank" rel="noopener">Thai FDA nutrition-label page</a> · <a href="https://food.fda.moph.go.th/media.php?id=841484526248140800&amp;name=P466_EN.pdf" target="_blank" rel="noopener">MOPH Notification No. 466</a> · <a href="https://food.fda.moph.go.th/press-release/law-hcl3" target="_blank" rel="noopener">Healthier Choice update, 3 Jan 2025</a> · <a href="https://food.fda.moph.go.th/media.php?id=512006230714228736&amp;name=%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8_%E0%B9%80%E0%B8%81%E0%B8%93%E0%B8%91%E0%B9%8C%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%AD%E0%B8%B2%E0%B8%AB%E0%B8%B2%E0%B8%A3-%E0%B8%89%E0%B8%9A%E0%B8%B1%E0%B8%9A%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88-final-130764.pdf" target="_blank" rel="noopener">Healthier Choice criteria PDF, July 2021</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Drink sugar tax from 1 April 2025" data-th="ภาษีน้ำตาลเครื่องดื่มตั้งแต่วันที่ 1 เมษายน 2025">Drink sugar tax from 1 April 2025</h3>
+          <p data-en="USDA FAS, citing the Excise Department, reports Phase 4 sugar-tax rates from 1 April 2025, in baht per litre: exempt at 6 g sugar per 100 ml or less; 1 baht above 6 up to 8 g; 3 baht above 8 up to 10 g; 5 baht above 10 g. A value-based excise can also apply. The Excise online calculator page still showed earlier-phase rates when checked, so use the Phase 4 table from the USDA report and confirm with Excise before pricing." data-th="รายงาน USDA FAS ซึ่งอ้างกรมสรรพสามิต ระบุอัตราภาษีน้ำตาลระยะที่ 4 ตั้งแต่วันที่ 1 เมษายน 2025 เป็นบาทต่อลิตร: ยกเว้นเมื่อน้ำตาลไม่เกิน 6 กรัมต่อ 100 มล. 1 บาทเมื่อเกิน 6 ถึง 8 กรัม 3 บาทเมื่อเกิน 8 ถึง 10 กรัม และ 5 บาทเมื่อเกิน 10 กรัม อาจมีภาษีตามมูลค่าด้วย หน้าคำนวณภาษีออนไลน์ของกรมสรรพสามิตยังแสดงอัตราระยะก่อนหน้าเมื่อตรวจสอบ จึงใช้อัตราตารางระยะที่ 4 จากรายงาน USDA และยืนยันกับกรมสรรพสามิตก่อนตั้งราคา">USDA FAS, citing the Excise Department, reports Phase 4 sugar-tax rates from 1 April 2025, in baht per litre: exempt at 6 g sugar per 100 ml or less; 1 baht above 6 up to 8 g; 3 baht above 8 up to 10 g; 5 baht above 10 g. A value-based excise can also apply. The Excise online calculator page still showed earlier-phase rates when checked, so use the Phase 4 table from the USDA report and confirm with Excise before pricing.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Price Malee juice drinks and sweetened coconut drinks on the Phase 4 tier, not the old 0.30 / 1 / 3 baht rates. A recipe at or under 6 g/100 ml stays out of the sugar-content tax." data-th="ตั้งราคาเครื่องดื่มน้ำผลไม้และน้ำมะพร้าวหวานของมาลีตามขั้นระยะที่ 4 ไม่ใช่อัตราเก่า 0.30 / 1 / 3 บาท สูตรที่น้ำตาลไม่เกิน 6 กรัมต่อ 100 มล. ไม่เสียภาษีตามปริมาณน้ำตาล">Price Malee juice drinks and sweetened coconut drinks on the Phase 4 tier, not the old 0.30 / 1 / 3 baht rates. A recipe at or under 6 g/100 ml stays out of the sugar-content tax.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Sugar+Annual_Bangkok_Thailand_TH2025-0015.pdf" target="_blank" rel="noopener">USDA FAS Sugar Annual Thailand 2025</a> · <a href="https://www.excise.go.th/excise2017/" target="_blank" rel="noopener">Excise Department</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Health and function claims" data-th="การกล่าวอ้างด้านสุขภาพและการทำงานของร่างกาย">Health and function claims</h3>
+          <p data-en="MOPH Notification No. 447 B.E. 2566 sets the rules for health claims on food labels. Claims must be true, understood by ordinary buyers, and backed by evidence. A claim must not say the food can treat, ease, cure or prevent a disease." data-th="ประกาศกระทรวงสาธารณสุข ฉบับที่ 447 พ.ศ. 2566 กำหนดหลักเกณฑ์การกล่าวอ้างทางสุขภาพบนฉลากอาหาร การกล่าวอ้างต้องเป็นจริง ผู้ซื้อทั่วไปเข้าใจได้ และมีหลักฐานรองรับ และต้องไม่สื่อว่าอาหารรักษา บรรเทา บำบัด หรือป้องกันโรคได้">MOPH Notification No. 447 B.E. 2566 sets the rules for health claims on food labels. Claims must be true, understood by ordinary buyers, and backed by evidence. A claim must not say the food can treat, ease, cure or prevent a disease.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Keep disease and unapproved function lines off Malee packs, ads and sales decks. Use only claims that fit Notification No. 447." data-th="อย่าใส่ข้อความเรื่องโรคหรือการทำงานของร่างกายที่ยังไม่ได้รับอนุญาต บนบรรจุภัณฑ์ โฆษณา และเอกสารขายของมาลี ใช้ได้เฉพาะข้อความที่เข้าประกาศฉบับที่ 447">Keep disease and unapproved function lines off Malee packs, ads and sales decks. Use only claims that fit Notification No. 447.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://food.fda.moph.go.th/media.php?id=607838556769099776&amp;name=P447_EN.pdf" target="_blank" rel="noopener">MOPH Notification No. 447</a> · <a href="https://en.fda.moph.go.th/cat2-health-products/nmp-193" target="_blank" rel="noopener">Thai FDA notice on No. 447</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 22 December 2026 from official or USDA FAS pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice." data-th="ตรวจเมื่อ 22 ธันวาคม 2026 จากหน้าหน่วยงานทางการหรือรายงาน USDA FAS กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย">Checked 22 December 2026 from official or USDA FAS pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice.</p>
     </section>
   </main>
   <footer>
