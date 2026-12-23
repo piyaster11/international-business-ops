@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Request a Country — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#07080c; --bg-2:#0d0f15; --card:#14161e; --card-2:#1a1d27; --ink:#eceae3; --muted:#9a978c; --line:#2a2d38; --gold:#d4b06a; --red:#e08a7a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p, .lead { color: #d2d0c7; max-width: 78ch; }
+    .lead { color: var(--muted); }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 24px; font-weight: 600; margin: 0 0 8px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .callout { background: #1a1610; border: 1px solid #3a2f14; border-radius: 12px; padding: 12px 14px; color: #e6d6a8; font-size: 14px; }
+    form { display: grid; gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+    input[type=text], input[type=email], textarea { background: var(--bg-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .checks { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+    .checks label { flex-direction: row; align-items: center; color: var(--ink); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .actions button, .actions a { border: 1px solid var(--line); background: var(--card-2); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+    .actions .pri { background: var(--gold); border-color: var(--gold); color: #111; font-weight: 600; }
+    .err { color: var(--red); font-size: 13px; min-height: 1.2em; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .steps .n { color: var(--gold); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+    ul.plain { padding-left: 18px; }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 420px) { header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; } }
+  </style>
+  <link rel="stylesheet" href="../gate.css" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+  <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group · International Business Ops" data-th="มาลี กรุ๊ป · งานธุรกิจต่างประเทศ">Malee Group · International Business Ops</div>
+      <h1 data-en="Request a country tab" data-th="ขอเปิดแท็บประเทศ">Request a country tab</h1>
+      <p data-en="Ask for a market that is not on the dashboard yet. This page does not store the form. A send button opens a pre-filled email from your own mailbox." data-th="ขอตลาดที่ยังไม่มีบนแดชบอร์ด หน้านี้ไม่เก็บแบบฟอร์ม ปุ่มส่งจะเปิดอีเมลที่กรอกไว้แล้วจากกล่องจดหมายของคุณเอง">Ask for a market that is not on the dashboard yet. This page does not store the form. A send button opens a pre-filled email from your own mailbox.</p>
+    </div>
+  </header>
+  <main>
+    <section class="block">
+      <div class="callout" data-en="GitHub Pages is a static site. There is no backend and no server storing submissions. Clicking a send button opens a pre-filled email addressed to piya+ibops-country@mail.grokbot.com from your own email. Sending from your mailbox also lets the reply confirm that address." data-th="GitHub Pages เป็นเว็บแบบคงที่ ไม่มีระบบหลังบ้าน และไม่มีเซิร์ฟเวอร์เก็บคำขอ การกดปุ่มส่งจะเปิดอีเมลที่กรอกไว้แล้ว ส่งถึง piya+ibops-country@mail.grokbot.com จากอีเมลของคุณเอง การส่งจากกล่องจดหมายของคุณยังช่วยให้ตอบกลับและยืนยันที่อยู่นั้นได้">GitHub Pages is a static site. There is no backend and no server storing submissions. Clicking a send button opens a pre-filled email addressed to piya+ibops-country@mail.grokbot.com from your own email. Sending from your mailbox also lets the reply confirm that address.</div>
+    </section>
+    <section class="block">
+      <h2 data-en="How it works" data-th="ขั้นตอน">How it works</h2>
+      <div class="steps">
+        <article class="card"><div class="n">1</div><p data-en="Fill in the country, your email, and the product or channel focus." data-th="กรอกประเทศ อีเมลของคุณ และสินค้าหรือช่องทางที่สนใจ">Fill in the country, your email, and the product or channel focus.</p></article>
+        <article class="card"><div class="n">2</div><p data-en="Open your mail app, Gmail or Outlook. The message is already addressed and filled in. Nothing is sent until you press send." data-th="เปิดแอปอีเมล Gmail หรือ Outlook ข้อความถูกใส่ที่อยู่และเนื้อหาไว้แล้ว จะยังไม่ส่งจนกว่าคุณจะกดส่ง">Open your mail app, Gmail or Outlook. The message is already addressed and filled in. Nothing is sent until you press send.</p></article>
+        <article class="card"><div class="n">3</div><p data-en="Send it from your own mailbox. The inbox can then reply to the same address." data-th="ส่งจากกล่องจดหมายของคุณเอง จากนั้นกล่องรับสามารถตอบกลับที่อยู่นั้นได้">Send it from your own mailbox. The inbox can then reply to the same address.</p></article>
+      </div>
+    </section>
+    <section class="block">
+      <h2 data-en="Request form" data-th="แบบฟอร์มคำขอ">Request form</h2>
+      <form id="req" class="card" novalidate>
+        <label><span data-en="Country / market name (required)" data-th="ชื่อประเทศ / ตลาด (จำเป็น)">Country / market name (required)</span><input id="country" type="text" required autocomplete="country-name" /></label>
+        <label><span data-en="Requester name (optional)" data-th="ชื่อผู้ขอ (ไม่บังคับ)">Requester name (optional)</span><input id="rname" type="text" autocomplete="name" /></label>
+        <label><span data-en="Requester email (required)" data-th="อีเมลผู้ขอ (จำเป็น)">Requester email (required)</span><input id="remail" type="email" required autocomplete="email" /></label>
+        <div>
+          <div class="lead" data-en="Priority product / channel focus" data-th="สินค้า / ช่องทางที่สนใจ">Priority product / channel focus</div>
+          <div class="checks">
+            <label><input type="checkbox" name="focus" value="Fruit Juice" /> <span data-en="Fruit Juice" data-th="น้ำผลไม้">Fruit Juice</span></label>
+            <label><input type="checkbox" name="focus" value="Coconut Water" /> <span data-en="Coconut Water" data-th="น้ำมะพร้าว">Coconut Water</span></label>
+            <label><input type="checkbox" name="focus" value="Canned Fruit" /> <span data-en="Canned Fruit" data-th="ผลไม้กระป๋อง">Canned Fruit</span></label>
+            <label><input type="checkbox" name="focus" value="Dairy / Plant Drinks" /> <span data-en="Dairy / Plant Drinks" data-th="เครื่องดื่มนม / พืช">Dairy / Plant Drinks</span></label>
+            <label><input type="checkbox" name="focus" value="Retail" /> <span data-en="Retail" data-th="ค้าปลีก">Retail</span></label>
+            <label><input type="checkbox" name="focus" value="HoReCa" /> <span data-en="HoReCa" data-th="โรงแรม/ร้านอาหาร">HoReCa</span></label>
+            <label><input type="checkbox" name="focus" value="Online" /> <span data-en="Online" data-th="ออนไลน์">Online</span></label>
+          </div>
+        </div>
+        <label><span data-en="Notes, priority distributors or regulatory questions (optional)" data-th="หมายเหตุ ผู้จัดจำหน่ายที่สนใจ หรือคำถามด้านกฎระเบียบ (ไม่บังคับ)">Notes, priority distributors or regulatory questions (optional)</span><textarea id="notes"></textarea></label>
+        <p id="err" class="err" role="alert"></p>
+        <div class="actions">
+          <a class="pri" id="mailto" href="#">Open Mail App</a>
+          <a id="gmail" href="#" target="_blank" rel="noopener">Open in Gmail</a>
+          <a id="outlook" href="#" target="_blank" rel="noopener">Open in Outlook Web</a>
+          <button type="button" id="copyreq">Copy Request Email</button>
+          <button type="button" id="copyinbox">Copy Inbox Address</button>
+        </div>
+        <p class="lead" id="status"></p>
+      </form>
+    </section>
+    <section class="block">
+      <h2 data-en="Live now" data-th="เปิดแล้ว">Live now</h2>
+      <p class="lead" data-en="Romania, Kazakhstan, Jordan, Turkey, Thailand, China, Japan, South Korea, Vietnam, Indonesia, Distributor Match." data-th="โรมาเนีย คาซัคสถาน จอร์แดน ตุรกี ไทย จีน ญี่ปุ่น เกาหลีใต้ เวียดนาม อินโดนีเซีย และจับคู่ตัวแทนจำหน่าย">Romania, Kazakhstan, Jordan, Turkey, Thailand, China, Japan, South Korea, Vietnam, Indonesia, Distributor Match.</p>
+      <h2 data-en="Coming soon" data-th="กำลังจะเปิด">Coming soon</h2>
+      <ul class="plain">
+        <li data-en="Batch 2: Australia, New Zealand, USA, Canada." data-th="ชุดที่ 2: ออสเตรเลีย นิวซีแลนด์ สหรัฐอเมริกา แคนาดา">Batch 2: Australia, New Zealand, USA, Canada.</li>
+        <li data-en="Batch 3: UK, Spain, Italy, Saudi Arabia." data-th="ชุดที่ 3: สหราชอาณาจักร สเปน อิตาลี ซาอุดีอาระเบีย">Batch 3: UK, Spain, Italy, Saudi Arabia.</li>
+      </ul>
+    </section>
+  </main>
+  <footer data-en="Request Country · static page · no form is posted to a server · Malee Group internal discussion." data-th="ขอเปิดประเทศ · หน้าแบบคงที่ · ไม่มีการส่งแบบฟอร์มไปเซิร์ฟเวอร์ · ใช้คุยภายในมาลี กรุ๊ป">Request Country · static page · no form is posted to a server · Malee Group internal discussion.</footer>
+  <script>
+    const INBOX = "piya+ibops-country@mail.grokbot.com";
+    let LANG = "en";
+    const $ = (id) => document.getElementById(id);
+    function focusList() {
+      return Array.from(document.querySelectorAll('input[name=focus]:checked')).map(x => x.value);
+    }
+    function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function payload() {
+      const country = $("country").value.trim();
+      const name = $("rname").value.trim();
+      const email = $("remail").value.trim();
+      const notes = $("notes").value.trim();
+      const focus = focusList();
+      const date = new Date().toISOString().slice(0, 10);
+      const subject = "[IB-Ops Country Request] " + country;
+      const body = [
+        "Country: " + country,
+        "Requester Name: " + (name || "(not given)"),
+        "Requester Email: " + email,
+        "Focus: " + (focus.length ? focus.join(", ") : "(none selected)"),
+        "Notes: " + (notes || "(none)"),
+        "Request Date: " + date
+      ].join("\n");
+      return { country, email, subject, body };
+    }
+    function check() {
+      const p = payload();
+      if (!p.country) return LANG === "th" ? "กรุณากรอกชื่อประเทศ" : "Enter a country or market name.";
+      if (!validEmail(p.email)) return LANG === "th" ? "กรุณากรอกอีเมลที่ถูกต้อง" : "Enter a valid requester email.";
+      return "";
+    }
+    function urls() {
+      const p = payload();
+      const mailto = "mailto:" + INBOX + "?subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+      const gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(INBOX) + "&su=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+      const outlook = "https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(INBOX) + "&subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+      return { p, mailto, gmail, outlook, full: "To: " + INBOX + "\nSubject: " + p.subject + "\n\n" + p.body };
+    }
+    function refresh() {
+      const msg = check();
+      $("err").textContent = msg;
+      const u = urls();
+      $("mailto").href = msg ? "#" : u.mailto;
+      $("gmail").href = msg ? "#" : u.gmail;
+      $("outlook").href = msg ? "#" : u.outlook;
+      return !msg;
+    }
+    function copyText(text, ok) {
+      const done = () => { $("status").textContent = ok; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+      else fallback(text, done);
+    }
+    function fallback(text, done) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+    ["country", "rname", "remail", "notes"].forEach(id => $(id).addEventListener("input", refresh));
+    document.querySelectorAll('input[name=focus]').forEach(x => x.addEventListener("change", refresh));
+    ["mailto", "gmail", "outlook"].forEach(id => $(id).addEventListener("click", (e) => { if (!refresh()) e.preventDefault(); }));
+    $("copyreq").onclick = () => { if (refresh()) copyText(urls().full, LANG === "th" ? "คัดลอกอีเมลคำขอแล้ว" : "Request email copied"); };
+    $("copyinbox").onclick = () => copyText(INBOX, LANG === "th" ? "คัดลอกที่อยู่กล่องรับแล้ว" : "Inbox address copied");
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.textContent = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      $("mailto").textContent = LANG === "th" ? "เปิดแอปอีเมล" : "Open Mail App";
+      $("gmail").textContent = LANG === "th" ? "เปิดใน Gmail" : "Open in Gmail";
+      $("outlook").textContent = LANG === "th" ? "เปิดใน Outlook Web" : "Open in Outlook Web";
+      $("copyreq").textContent = LANG === "th" ? "คัดลอกอีเมลคำขอ" : "Copy Request Email";
+      $("copyinbox").textContent = LANG === "th" ? "คัดลอกที่อยู่กล่องรับ" : "Copy Inbox Address";
+      document.title = LANG === "th" ? "ขอเปิดประเทศ — มาลี กรุ๊ป" : "Request a Country — Malee Group";
+    }
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    window.addEventListener("message", (ev) => { if (ev.data && ev.data.ibo === "lang") { LANG = ev.data.lang; applyLang(); } });
+    const m = location.search.match(/[?&]lang=(en|th)/);
+    if (m) LANG = m[1];
+    if (/[?&]embed=1/.test(location.search)) document.querySelector(".langbar").style.display = "none";
+    applyLang(); refresh();
+    try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+  </script>
+  <script src="../gate.js"></script>
+</body>
+</html>
