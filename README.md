@@ -6,6 +6,7 @@ One dashboard for Malee Group international business. Navigation is grouped by r
 - Asia-Pacific: Thailand (#thailand), China (#china), Japan (#japan), South Korea (#south-korea), Vietnam (#vietnam), Indonesia (#indonesia)
 - Europe: Romania (#romania), Turkey (#turkey)
 - Middle East & CIS: Kazakhstan (#kazakhstan), Jordan (#jordan)
+- Oceania & North America: Australia (#australia), New Zealand (#new-zealand), USA (#usa), Canada (#canada)
 - Tools: Distributor Match (#distributor-match), Request Country (#request-country)
 
 Each country tab keeps that market's map, filters, shortlist, directory, contacts and sources.
@@ -14,7 +15,6 @@ Request Country is a static form: GitHub Pages has no backend, so the send butto
 EN / ไทย switch at the top.
 
 Roadmap, not yet live:
-- Batch 2: Australia, New Zealand, USA, Canada
 - Batch 3: UK, Spain, Italy, Saudi Arabia
 
 GitHub Pages serves the docs/ folder on main.

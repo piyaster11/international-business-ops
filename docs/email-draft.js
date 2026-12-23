@@ -15,10 +15,14 @@
     japan:      { loc: "ja", code: "JA", name: { en: "Japan", th: "ญี่ปุ่น" }, country: { en: "Japan", ja: "日本" } },
     "south-korea": { loc: "ko", code: "KO", name: { en: "South Korea", th: "เกาหลีใต้" }, country: { en: "South Korea", ko: "대한민국" } },
     vietnam:    { loc: "vi", code: "VI", name: { en: "Vietnam", th: "เวียดนาม" }, country: { en: "Vietnam", vi: "Việt Nam" } },
-    indonesia:  { loc: "id", code: "ID", name: { en: "Indonesia", th: "อินโดนีเซีย" }, country: { en: "Indonesia", id: "Indonesia" } }
+    indonesia:  { loc: "id", code: "ID", name: { en: "Indonesia", th: "อินโดนีเซีย" }, country: { en: "Indonesia", id: "Indonesia" } },
+    australia:  { loc: "en", code: "EN", name: { en: "Australia", th: "ออสเตรเลีย" }, country: { en: "Australia" } },
+    "new-zealand": { loc: "en", code: "EN", name: { en: "New Zealand", th: "นิวซีแลนด์" }, country: { en: "New Zealand" } },
+    usa:        { loc: "en", code: "EN", name: { en: "USA", th: "สหรัฐอเมริกา" }, country: { en: "the United States" } },
+    canada:     { loc: "fr", code: "FR", name: { en: "Canada", th: "แคนาดา" }, country: { en: "Canada", fr: "Canada" } }
   };
   function detectMarket() {
-    var re = /\/(turkey|jordan|romania|kazakhstan|china|japan|south-korea|vietnam|indonesia)(?:\/|[?#]|$)/;
+    var re = /\/(turkey|jordan|romania|kazakhstan|china|japan|south-korea|vietnam|indonesia|australia|new-zealand|usa|canada)(?:\/|[?#]|$)/;
     var cands = [location.pathname, location.href];
     try { var bs = document.querySelector("base[href]"); if (bs) cands.push(bs.href); } catch (e) {}
     try { var me = document.querySelector('script[src*="email-draft.js"]'); if (me) cands.push(me.src); } catch (e) {}
@@ -60,6 +64,7 @@
   /* ---------- business focus, from the row's own category / role ---------- */
   var FOCUS = {
     horeca:    { en: "food-service and HoReCa distribution",
+                 fr: "la distribution food-service et HoReCa",
                  tr: "yiyecek-içecek hizmetleri (HoReCa) dağıtımı",
                  ar: "التوزيع لقطاع الفنادق والمطاعم والمقاهي (HoReCa)",
                  ro: "distribuției pentru HoReCa și food-service",
@@ -70,6 +75,7 @@
                  vi: "phân phối thực phẩm dịch vụ và HoReCa",
                  id: "distribusi food service dan HoReCa" },
     asian:     { en: "Asian and international specialty food distribution",
+                 fr: "la distribution de produits alimentaires asiatiques et internationaux de spécialité",
                  tr: "Asya ve uluslararası özel gıda ürünleri dağıtımı",
                  ar: "توزيع المنتجات الغذائية الآسيوية والعالمية المتخصصة",
                  ro: "distribuției de produse alimentare asiatice și internaționale de specialitate",
@@ -80,6 +86,7 @@
                  vi: "phân phối thực phẩm đặc sản châu Á và quốc tế",
                  id: "distribusi makanan khusus Asia dan internasional" },
     beverages: { en: "beverage distribution",
+                 fr: "la distribution de boissons",
                  tr: "içecek dağıtımı",
                  ar: "توزيع المشروبات",
                  ro: "distribuției de băuturi",
@@ -90,6 +97,7 @@
                  vi: "phân phối đồ uống",
                  id: "distribusi minuman" },
     retail:    { en: "retail and the grocery trade",
+                 fr: "le commerce de détail et l'épicerie",
                  tr: "perakende ve market kanalı",
                  ar: "قطاع التجزئة والأسواق",
                  ro: "retailului și comerțului alimentar",
@@ -101,6 +109,7 @@
                  vi: "bán lẻ và ngành hàng tạp hóa",
                  id: "ritel dan perdagangan bahan pangan" },
     general:   { en: "FMCG import and distribution",
+                 fr: "l'importation et la distribution de produits de grande consommation (PGC)",
                  tr: "hızlı tüketim ürünleri (FMCG) ithalatı ve dağıtımı",
                  ar: "استيراد وتوزيع السلع الاستهلاكية سريعة الدوران",
                  ro: "importului și distribuției de bunuri de larg consum (FMCG)",
@@ -291,6 +300,25 @@
       },
       sign: "Trân trọng,\n[Họ tên]\nNhóm Kinh doanh Quốc tế, Malee Group PCL (Thái Lan)"
     },
+    fr: {
+      subject: function (n, co) { return "Malee Group (Thaïlande) × " + n + " – partenariat de distribution au " + co; },
+      subjectRetail: function (n, co) { return "Malee Group (Thaïlande) × " + n + " – opportunité de référencement au " + co; },
+      greetNamed: function (p) { return "Bonjour " + p + ","; },
+      greetTeam: function (n) { return "Bonjour l'équipe " + n + ","; },
+      body: function (n, co, f) {
+        return "Je vous écris au nom de l'équipe International Business de Malee Group PCL, l'un des principaux producteurs de jus de fruits et d'eau de coco en Thaïlande.\n\n" +
+          "Nous avons étudié le travail de " + n + " dans " + f + " au " + co + ", et nous pensons que notre portefeuille pourrait bien convenir à vos clients. Notre gamme comprend des jus de fruits 100 %, l'eau de coco Malee Coco et des fruits en conserve, et nous proposons aussi une production OEM / marque de distributeur.\n\n" +
+          "Seriez-vous disponible pour un court appel de présentation dans les prochaines semaines ? Nous serions heureux de partager notre catalogue et d'envoyer des échantillons pour évaluation.\n\n" +
+          "Merci pour votre temps. Dans l'attente de votre retour.";
+      },
+      bodyRetail: function (n, co, f) {
+        return "Je vous écris au nom de l'équipe International Business de Malee Group PCL, l'un des principaux producteurs de jus de fruits et d'eau de coco en Thaïlande.\n\n" +
+          "Nous suivons la présence de " + n + " dans " + f + " au " + co + ", et nous aimerions étudier le référencement des produits Malee chez vous. Notre gamme comprend des jus de fruits 100 %, l'eau de coco Malee Coco et des fruits en conserve, ainsi qu'une production OEM / marque de distributeur.\n\n" +
+          "Seriez-vous disponible pour un court appel de présentation dans les prochaines semaines ? Nous serions heureux de partager notre catalogue, nos conditions et des échantillons pour évaluation.\n\n" +
+          "Merci pour votre temps. Dans l'attente de votre retour.";
+      },
+      sign: "Cordialement,\n[Votre nom]\nÉquipe International Business, Malee Group PCL (Thaïlande)"
+    },
     id: {
       subject: function (n, co) { return "Malee Group (Thailand) × " + n + " – kemitraan distribusi di " + co; },
       subjectRetail: function (n, co) { return "Malee Group (Thailand) × " + n + " – peluang listing di " + co; },
@@ -325,7 +353,7 @@
   var U = {
     draftEn:   { en: "Draft outreach email in English", th: "ร่างอีเมลติดต่อเป็นภาษาอังกฤษ" },
     draftLoc:  { en: "Draft outreach email in ", th: "ร่างอีเมลติดต่อเป็น" },
-    langName:  { tr: { en: "Turkish", th: "ภาษาตุรกี" }, ar: { en: "Arabic", th: "ภาษาอาหรับ" }, ro: { en: "Romanian", th: "ภาษาโรมาเนีย" }, ru: { en: "Russian", th: "ภาษารัสเซีย" }, zh: { en: "Chinese", th: "ภาษาจีน" }, ja: { en: "Japanese", th: "ภาษาญี่ปุ่น" }, ko: { en: "Korean", th: "ภาษาเกาหลี" }, vi: { en: "Vietnamese", th: "ภาษาเวียดนาม" }, id: { en: "Indonesian", th: "ภาษาอินโดนีเซีย" } },
+    langName:  { tr: { en: "Turkish", th: "ภาษาตุรกี" }, ar: { en: "Arabic", th: "ภาษาอาหรับ" }, ro: { en: "Romanian", th: "ภาษาโรมาเนีย" }, ru: { en: "Russian", th: "ภาษารัสเซีย" }, zh: { en: "Chinese", th: "ภาษาจีน" }, ja: { en: "Japanese", th: "ภาษาญี่ปุ่น" }, ko: { en: "Korean", th: "ภาษาเกาหลี" }, vi: { en: "Vietnamese", th: "ภาษาเวียดนาม" }, id: { en: "Indonesian", th: "ภาษาอินโดนีเซีย" }, fr: { en: "French", th: "ภาษาฝรั่งเศส" }, en: { en: "English", th: "ภาษาอังกฤษ" } },
     title:     { en: "Outreach email draft", th: "ร่างอีเมลติดต่อ" },
     to:        { en: "To", th: "ถึง" },
     subject:   { en: "Subject", th: "หัวเรื่อง" },
@@ -394,7 +422,7 @@
     var wrap = document.createElement("div");
     wrap.className = "em-draft";
     wrap.setAttribute("data-ibo-nodict", "1");
-    [["en", "EN"], [LOC, M.code]].forEach(function (pair) {
+    (LOC === "en" ? [["en", "EN"]] : [["en", "EN"], [LOC, M.code]]).forEach(function (pair) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "em-draft-btn";
@@ -469,7 +497,7 @@
   function q(sel) { return back.querySelector(sel); }
   function langLabel(l) {
     if (l === "en") return "English";
-    return { tr: "Türkçe", ar: "العربية", ro: "Română", ru: "Русский", zh: "中文", ja: "日本語", ko: "한국어", vi: "Tiếng Việt", id: "Bahasa Indonesia" }[l] || l.toUpperCase();
+    return { tr: "Türkçe", ar: "العربية", ro: "Română", ru: "Русский", zh: "中文", ja: "日本語", ko: "한국어", vi: "Tiếng Việt", id: "Bahasa Indonesia", fr: "Français" }[l] || l.toUpperCase();
   }
   function setText(sel, txt) { var el = q(sel); if (el.textContent !== txt) el.textContent = txt; }
   function applyUiText() {
@@ -537,7 +565,7 @@
     setText("#emd-title", c.name);
     var tabs = q("#emd-tabs");
     tabs.innerHTML = "";
-    ["en", LOC].forEach(function (l) {
+    (LOC === "en" ? ["en"] : ["en", LOC]).forEach(function (l) {
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "tab");

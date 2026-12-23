@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Australia Food Importers &amp; Distributors — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c; --bg-2: #0d0f15; --card: #14161e; --card-2: #1a1d27;
+      --ink: #eceae3; --muted: #9a978c; --line: #2a2d38; --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14); --green: #5ecf9a; --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8; --blue-soft: rgba(122,166,232,.14); --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14); --red: #e08a7a; --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .controls button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    @media (min-width: 1100px) {
+      #table { width: min(1440px, calc(100vw - 40px)); margin-left: calc((100% - min(1440px, 100vw - 40px)) / 2); }
+    }
+    #dir { table-layout: fixed; width: 100%; min-width: 1180px; }
+    #dir th, #dir td { padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
+    #dir th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+    #dir td.webcell, #dir td.emcell, #dir td.kccell { min-width: 0; }
+    #dir td.webcell a, #dir .web a { white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+    #dir td a { white-space: normal; overflow-wrap: break-word; }
+    #dir .em a.mailto, #dir .kc a.mailto { word-break: break-all; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 700px) { #map { height: 420px; } .kpi .val { font-size: 22px; } }
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .pc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .pc-card h3{margin:0 0 8px;font-size:17px}
+    .pc-card h4{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    .pc-web{font-size:12px;font-weight:400;margin-left:6px}
+    .pc-src{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+    .pc-none{font-size:13px;color:var(--muted);margin:4px 0}
+    .pc-ch{margin:4px 0}
+    .pc-lab{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card-2)}
+    .pc-MT{border-color:#4f8fd6}.pc-GT{border-color:#6fb56f}.pc-HoReCa{border-color:#d4b06a}.pc-EC{border-color:#b07fd6}
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+    <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
+      <h1 data-en="Australia food importers &amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในออสเตรเลีย">Australia food importers &amp; distributors</h1>
+      <p data-en="A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Australia: Asian grocery importers, Thai wholesalers, foodservice distributors and national retailers." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย มาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ในออสเตรเลีย ทั้งผู้นำเข้าของชำเอเชีย ผู้ค้าส่งไทย ผู้จัดจำหน่ายฟู้ดเซอร์วิส และผู้ค้าปลีกระดับประเทศ">A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Australia: Asian grocery importers, Thai wholesalers, foodservice distributors and national retailers.</p>
+      <p><span class="badge mock" data-en="Working list" data-th="รายการทำงาน">Working list</span> <span data-en="Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. Manassen Foods was left off because a public company-data listing reported that it ceased operations in September 2023, even though an old about page still opened." data-th="รวบรวมเมื่อ 23 ธันวาคม 2026 (เวลาไทย) หมุดเป็นแบบโดยประมาณ ไม่ใส่ Manassen Foods เพราะรายชื่อข้อมูลบริษัทสาธารณะรายงานว่าหยุดดำเนินงานในเดือนกันยายน 2023 แม้หน้าเกี่ยวกับเราเก่ายังเปิดได้">Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. Manassen Foods was left off because a public company-data listing reported that it ceased operations in September 2023, even though an old about page still opened.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#products-channels" data-en="Channels" data-th="ช่องทาง">Channels</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Twelve companies with live public websites. Asian and Thai wholesalers are the closest first conversations; national retailers usually buy through a local importer." data-th="12 บริษัทที่มีเว็บสาธารณะและเปิดได้ ผู้ค้าส่งเอเชียและไทยเป็นคู่คุยแรกที่ใกล้ที่สุด ผู้ค้าปลีกระดับประเทศมักซื้อผ่านผู้นำเข้าในประเทศ">Twelve companies with live public websites. Asian and Thai wholesalers are the closest first conversations; national retailers usually buy through a local importer.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลใช้เฉพาะการเข้าถึงตลาดจากแหล่งสาธารณะ ความเข้ากันของสินค้า และแบรนด์น้ำผลไม้หรือน้ำมะพร้าวคู่แข่งที่ระบุชื่อ ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Tangola</h3><div class="cardemail" data-ids="tangola"></div><p data-en="Thai-restaurant wholesaler since 1991, with a published sales email and east-coast warehouses." data-th="ผู้ค้าส่งร้านอาหารไทยตั้งแต่ปี 1991 มีอีเมลฝ่ายขายที่เปิดเผย และคลังฝั่งตะวันออก">Thai-restaurant wholesaler since 1991, with a published sales email and east-coast warehouses.</p></article>
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Oriental Merchant Australia</h3><div class="cardemail" data-ids="om"></div><p data-en="Asian-food specialist with a published Victorian sales office and a Thai paste brand already in range." data-th="ผู้เชี่ยวชาญอาหารเอเชีย มีสำนักงานขายในวิกตอเรีย และมีน้ำพริกไทยในสินค้าอยู่แล้ว">Asian-food specialist with a published Victorian sales office and a Thai paste brand already in range.</p></article>
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Ettason</h3><div class="cardemail" data-ids="etta"></div><p data-en="National Asian distributor supplying supermarkets and restaurants, with a published Villawood email." data-th="ผู้จัดจำหน่ายอาหารเอเชียทั่วประเทศที่ส่งซูเปอร์มาร์เก็ตและร้านอาหาร มีอีเมลวิลลาวูดที่เปิดเผย">National Asian distributor supplying supermarkets and restaurants, with a published Villawood email.</p></article>
+        <article class="card"><div class="badge conflict" data-en="Category conflict" data-th="ชนหมวดสินค้า">Category conflict</div><h3>Mur Thai Food</h3><div class="cardemail" data-ids="mur"></div><p data-en="Asian wholesaler that already lists a Thai frozen young coconut juice." data-th="ผู้ค้าส่งเอเชียที่ระบุน้ำมะพร้าวอ่อนแช่แข็งจากไทยอยู่แล้ว">Asian wholesaler that already lists a Thai frozen young coconut juice.</p></article>
+      </div>
+    </section>
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ อีเมลและชื่อผู้ติดต่อแสดงเฉพาะเมื่อบริษัทเปิดเผย ขีดหมายถึงไม่เปิดเผยต่อสาธารณะ">Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <colgroup><col style="width:14%"><col style="width:9.5%"><col style="width:7%"><col style="width:14.5%"><col style="width:4.5%"><col style="width:15.5%"><col style="width:9%"><col style="width:10.5%"><col style="width:8.5%"><col style="width:7%"></colgroup>
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block" id="products-channels">
+      <h2 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h2>
+      <p class="lead" data-en="Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so." data-th="ป้ายช่องทางแสดงเฉพาะเมื่อหน้าสาธารณะของบริษัทรบุไว้ แท็บใหม่เหล่านี้ยังไม่ได้รวบรวมรูปสินค้า หากไม่ระบุช่องทาง การ์ดจะบอกไว้">Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so.</p>
+      <div class="pc-grid">
+<article class="pc-card" id="pc-om"><h3>Oriental Merchant Australia <a class="pc-web" href="https://au.orientalmerchant.com/" target="_blank" rel="noopener">au.orientalmerchant.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="HoReCa: not publicly stated." data-th="HoReCa: ไม่ระบุในแหล่งสาธารณะ">HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-tangola"><h3>Tangola <a class="pc-web" href="https://tangola.com.au/about-us/" target="_blank" rel="noopener">tangola.com.au/about-us ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-mur"><h3>Mur Thai Food <a class="pc-web" href="https://www.murthaifood.com.au/" target="_blank" rel="noopener">murthaifood.com.au ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div></article>
+<article class="pc-card" id="pc-etta"><h3>Ettason <a class="pc-web" href="https://www.ettason.com/" target="_blank" rel="noopener">ettason.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="GT: not publicly stated." data-th="GT: ไม่ระบุในแหล่งสาธารณะ">GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-bkk"><h3>BKK Australia <a class="pc-web" href="https://bkk.com.au/about-us/" target="_blank" rel="noopener">bkk.com.au/about-us ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-bid"><h3>Bidfood Australia <a class="pc-web" href="https://www.bidfood.com.au/" target="_blank" rel="noopener">bidfood.com.au ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-pfd"><h3>PFD Food Services <a class="pc-web" href="https://www.pfdfoods.com.au/about-us" target="_blank" rel="noopener">pfdfoods.com.au/about-us ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-camp"><h3>Campbells Wholesale <a class="pc-web" href="https://www.campbells.com.au/" target="_blank" rel="noopener">campbells.com.au ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="MT, HoReCa: not publicly stated." data-th="MT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">MT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-conga"><h3>Conga Foods <a class="pc-web" href="https://www.congafoods.com.au/" target="_blank" rel="noopener">congafoods.com.au ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><p class="pc-none" data-en="Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked." data-th="ช่องทางจำหน่าย (MT, GT, HoReCa): ไม่ระบุในแหล่งสาธารณะที่ตรวจสอบ">Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked.</p></article>
+<article class="pc-card" id="pc-wow"><h3>Woolworths Group <a class="pc-web" href="https://www.woolworthsgroup.com.au/" target="_blank" rel="noopener">woolworthsgroup.com.au ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-coles"><h3>Coles Group <a class="pc-web" href="https://www.colesgroup.com.au/" target="_blank" rel="noopener">colesgroup.com.au ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-costco"><h3>Costco Australia <a class="pc-web" href="https://www.costco.com.au/" target="_blank" rel="noopener">costco.com.au ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+      </div>
+    </section>
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 23 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found." data-th="นำมาจากหน้าสาธารณะของบริษัทเท่านั้น เมื่อเห็นอีเมลนั้น ไม่มีการเดาหรือสร้างอีเมล ขีดหมายถึงไม่พบอีเมลสาธารณะ">Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Pins use approximate city or published-office coordinates. They are not a surveyed door location." data-th="หมุดใช้พิกัดโดยประมาณระดับเมืองหรือสำนักงานที่เปิดเผย ไม่ใช่ตำแหน่งหน้าอาคารที่สำรวจแล้ว">Pins use approximate city or published-office coordinates. They are not a surveyed door location.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons. Company names, addresses and emails stay as published." data-th="ใช้ปุ่ม EN / ไทย ชื่อบริษัท ที่อยู่ และอีเมลคงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons. Company names, addresses and emails stay as published.</span></li>
+        <li><strong data-en="Left out." data-th="สิ่งที่ไม่ได้ใส่">Left out.</strong> <span data-en="Manassen Foods still had an about page, but a public company-data listing said it ceased operations in September 2023, so it was not added. Metcash group pages returned 403 to automated checks; Campbells, a Metcash wholesale brand, opened in a browser fetch and is listed instead." data-th="Manassen Foods ยังมีหน้าเกี่ยวกับเรา แต่รายชื่อข้อมูลบริษัทสาธารณะระบุว่าหยุดดำเนินงานในเดือนกันยายน 2023 จึงไม่ได้ใส่ หน้ากลุ่มเมทแคชได้รหัส 403 ในการตรวจอัตโนมัติ ส่วนแคมป์เบลส์ซึ่งเป็นแบรนด์ค้าส่งของเมทแคชเปิดได้เมื่อดึงแบบเบราว์เซอร์ จึงใส่รายการนี้แทน">Manassen Foods still had an about page, but a public company-data listing said it ceased operations in September 2023, so it was not added. Metcash group pages returned 403 to automated checks; Campbells, a Metcash wholesale brand, opened in a browser fetch and is listed instead.</span></li>
+      </ul>
+    </section>
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Australia. FSANZ sets the Food Standards Code. DAFF runs biosecurity and the Imported Food Inspection Scheme." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือพืชของมาลีที่จะไปออสเตรเลีย FSANZ กำหนดประมวลมาตรฐานอาหาร DAFF ดูแลความปลอดภัยทางชีวภาพและโครงการตรวจอาหารนำเข้า">Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Australia. FSANZ sets the Food Standards Code. DAFF runs biosecurity and the Imported Food Inspection Scheme.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="FSANZ fruit-juice standard" data-th="มาตรฐานน้ำผลไม้ของ FSANZ">FSANZ fruit-juice standard</h3>
+          <p data-en="Standard 2.6.1 of the Australia New Zealand Food Standards Code says food sold as fruit juice must be fruit juice or a blend of fruit juices, and may contain no more than 40 g/kg of sugars plus salt, herbs and spices. Juice drinks that are not sold as juice still have to meet the Code, including naming rules." data-th="มาตรฐาน 2.6.1 ของประมวลมาตรฐานอาหารออสเตรเลียและนิวซีแลนด์ ระบุว่าอาหารที่ขายเป็นน้ำผลไม้ต้องเป็นน้ำผลไม้หรือน้ำผลไม้ผสม และใส่น้ำตาลได้ไม่เกิน 40 กรัมต่อกิโลกรัม รวมเกลือ สมุนไพร และเครื่องเทศ เครื่องดื่มน้ำผลไม้ที่ไม่ได้ขายเป็นน้ำผลไม้ยังต้องเป็นไปตามประมวล รวมกฎการตั้งชื่อ">Standard 2.6.1 of the Australia New Zealand Food Standards Code says food sold as fruit juice must be fruit juice or a blend of fruit juices, and may contain no more than 40 g/kg of sugars plus salt, herbs and spices. Juice drinks that are not sold as juice still have to meet the Code, including naming rules.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Map each Malee SKU to juice, juice blend or a named drink before artwork is locked. Do not call a sweetened drink fruit juice." data-th="จับคู่สินค้ามาลีแต่ละรายการเป็นน้ำผลไม้ น้ำผลไม้ผสม หรือเครื่องดื่มที่มีชื่อ ก่อนล็อกอาร์ตเวิร์ก อย่าเรียกเครื่องดื่มที่เติมความหวานว่าน้ำผลไม้">Map each Malee SKU to juice, juice blend or a named drink before artwork is locked. Do not call a sweetened drink fruit juice.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.foodstandards.gov.au/food-standards-code" target="_blank" rel="noopener">FSANZ Food Standards Code</a> · <a href="https://www.foodstandards.gov.au/food-standards-code/legislation" target="_blank" rel="noopener">FSANZ Code legislation</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Labels, claims and country of origin" data-th="ฉลาก การกล่าวอ้าง และประเทศแหล่งกำเนิด">Labels, claims and country of origin</h3>
+          <p data-en="USDA FAS Australia FAIRS reports that retail labels must follow Part 1.2 of the Code, including name, lot, Australian or New Zealand supplier, ingredients, date mark, nutrition information panel and country of origin. Standard 1.2.7 controls nutrition and health claims. The ACCC administers the Country of Origin Food Labelling Information Standard 2016. The ACCC page returned 403 to the automated check, so open it in a browser." data-th="รายงาน USDA FAS ออสเตรเลียระบุว่าฉลากขายปลีกต้องเป็นไปตามส่วน 1.2 ของประมวล รวมชื่อ ล็อต ผู้จัดหาในออสเตรเลียหรือนิวซีแลนด์ ส่วนประกอบ วันที่ ตารางโภชนาการ และประเทศแหล่งกำเนิด มาตรฐาน 1.2.7 ควบคุมการกล่าวอ้างด้านโภชนาการและสุขภาพ ACCC ดูแลมาตรฐานฉลากแหล่งกำเนิดอาหารปี 2016 หน้า ACCC ได้รหัส 403 ในการตรวจอัตโนมัติ จึงควรเปิดในเบราว์เซอร์">USDA FAS Australia FAIRS reports that retail labels must follow Part 1.2 of the Code, including name, lot, Australian or New Zealand supplier, ingredients, date mark, nutrition information panel and country of origin. Standard 1.2.7 controls nutrition and health claims. The ACCC administers the Country of Origin Food Labelling Information Standard 2016. The ACCC page returned 403 to the automated check, so open it in a browser.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Prepare an Australian nutrition panel and a CoOL statement. Do not reuse a Thai or US label." data-th="เตรียมตารางโภชนาการแบบออสเตรเลียและข้อความแหล่งกำเนิด อย่านำฉลากไทยหรือสหรัฐมาใช้ซ้ำ">Prepare an Australian nutrition panel and a CoOL statement. Do not reuse a Thai or US label.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.foodstandards.gov.au/business/labelling" target="_blank" rel="noopener">FSANZ labelling</a> · <a href="https://www.foodstandards.gov.au/business/labelling/nutrition-health-and-related-claims" target="_blank" rel="noopener">FSANZ claims Standard 1.2.7</a> · <a href="https://www.accc.gov.au/business/advertising-and-promotions/country-of-origin-claims" target="_blank" rel="noopener">ACCC country of origin (browser check)</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Canberra_Australia_AS2025-0012.pdf" target="_blank" rel="noopener">USDA FAS Australia FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="DAFF inspection and biosecurity" data-th="การตรวจของ DAFF และความปลอดภัยทางชีวภาพ">DAFF inspection and biosecurity</h3>
+          <p data-en="DAFF inspects imported food for sale under the Imported Food Inspection Scheme after biosecurity conditions are met. Fruit, dairy and some coconut products can also face BICON biosecurity conditions, permits or treatments. DAFF pages timed out on the automated check on 23 December 2026, so confirm the current IFIS and BICON text with the importer." data-th="DAFF ตรวจอาหารนำเข้าเพื่อขายภายใต้โครงการตรวจอาหารนำเข้า หลังผ่านเงื่อนไขความปลอดภัยทางชีวภาพ ผลไม้ นม และผลิตภัณฑ์มะพร้าวบางชนิดอาจมีเงื่อนไข ใบอนุญาต หรือการบำบัดใน BICON หน้า DAFF หมดเวลาในการตรวจอัตโนมัติเมื่อ 23 ธันวาคม 2026 จึงควรยืนยันข้อความ IFIS และ BICON ปัจจุบันกับผู้นำเข้า">DAFF inspects imported food for sale under the Imported Food Inspection Scheme after biosecurity conditions are met. Fruit, dairy and some coconut products can also face BICON biosecurity conditions, permits or treatments. DAFF pages timed out on the automated check on 23 December 2026, so confirm the current IFIS and BICON text with the importer.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Ask the importer to run BICON for each SKU before the first shipment, especially canned fruit, coconut and any dairy drink." data-th="ให้ผู้นำเข้าตรวจ BICON ของสินค้าแต่ละรายการก่อนส่งครั้งแรก โดยเฉพาะผลไม้กระป๋อง มะพร้าว และเครื่องดื่มนม">Ask the importer to run BICON for each SKU before the first shipment, especially canned fruit, coconut and any dairy drink.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.agriculture.gov.au/biosecurity-trade/import/goods/food/inspection-testing/ifis" target="_blank" rel="noopener">DAFF IFIS (browser check)</a> · <a href="https://www.agriculture.gov.au/import/goods/food/info-for-food-importers" target="_blank" rel="noopener">DAFF import food guide (browser check)</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Canberra_Australia_AS2025-0012.pdf" target="_blank" rel="noopener">USDA FAS Australia FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="State container deposit schemes" data-th="โครงการมัดจำภาชนะของแต่ละมลรัฐ">State container deposit schemes</h3>
+          <p data-en="Drink containers are covered by state and territory container deposit schemes, not one national scheme. NSW Return and Earn pays a 10-cent refund on eligible containers and requires beverage suppliers to register eligible containers. NSW EPA notes that juice bottles of 1 litre and over are not eligible in that scheme. Other states set their own rules." data-th="ภาชนะเครื่องดื่มอยู่ภายใต้โครงการมัดจำของแต่ละมลรัฐและดินแดน ไม่ใช่โครงการเดียวทั้งประเทศ Return and Earn ของ NSW คืน 10 เซนต์สำหรับภาชนะที่เข้าเกณฑ์ และให้ผู้จัดหาเครื่องดื่มลงทะเบียนภาชนะ EPA ของ NSW ระบุว่าขวดน้ำผลไม้ขนาด 1 ลิตรขึ้นไปไม่เข้าเกณฑ์ในโครงการนั้น มลรัฐอื่นกำหนดกฎของตนเอง">Drink containers are covered by state and territory container deposit schemes, not one national scheme. NSW Return and Earn pays a 10-cent refund on eligible containers and requires beverage suppliers to register eligible containers. NSW EPA notes that juice bottles of 1 litre and over are not eligible in that scheme. Other states set their own rules.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check pack size against each state scheme before printing a refund mark. A 1 litre juice bottle can be treated differently from a smaller can." data-th="ตรวจขนาดบรรจุกับโครงการของแต่ละมลรัฐก่อนพิมพ์เครื่องหมายคืนเงิน ขวดน้ำผลไม้ 1 ลิตรอาจถูกปฏิบัติต่างจากกระป๋องขนาดเล็ก">Check pack size against each state scheme before printing a refund mark. A 1 litre juice bottle can be treated differently from a smaller can.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/Return-and-earn" target="_blank" rel="noopener">NSW EPA Return and Earn</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Permitted additives and pesticide MRLs" data-th="วัตถุเจือปนที่อนุญาตและค่าสารตกค้าง">Permitted additives and pesticide MRLs</h3>
+          <p data-en="USDA FAS reports that a food additive may be used only where Standard 1.3.1 permits it, and that Australian MRLs must be adopted into the Food Standards Code. If an MRL is not listed, the tolerance is zero. Australia does not automatically default to Codex MRLs." data-th="รายงาน USDA FAS ระบุว่าใช้วัตถุเจือปนได้เฉพาะเมื่อมาตรฐาน 1.3.1 อนุญาต และค่า MRL ของออสเตรเลียต้องบรรจุในประมวลมาตรฐานอาหาร หากไม่มีค่าในรายการ ค่าที่ยอมรับคือศูนย์ ออสเตรเลียไม่ใช้ค่า Codex โดยอัตโนมัติ">USDA FAS reports that a food additive may be used only where Standard 1.3.1 permits it, and that Australian MRLs must be adopted into the Food Standards Code. If an MRL is not listed, the tolerance is zero. Australia does not automatically default to Codex MRLs.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check every additive and fruit residue against the current Code before a shipment." data-th="ตรวจวัตถุเจือปนและสารตกค้างในผลไม้ทุกรายการกับประมวลปัจจุบัน ก่อนส่งสินค้า">Check every additive and fruit residue against the current Code before a shipment.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.foodstandards.gov.au/food-standards-code" target="_blank" rel="noopener">FSANZ Food Standards Code</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Canberra_Australia_AS2025-0012.pdf" target="_blank" rel="noopener">USDA FAS Australia FAIRS 2025</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches." data-th="ตรวจเมื่อ 23 ธันวาคม 2026 จากหน้าหน่วยงานทางการ รายงาน USDA FAS หรือแหล่งที่อ้าง กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย พอร์ทัลราชการบางแห่งต้องเปิดในเบราว์เซอร์หรือให้ผู้นำเข้าตรวจ หากระบบบล็อกการดึงอัตโนมัติ">Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches.</p>
+    </section>
+  </main>
+  <footer>
+    <div data-en="Australia Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion." data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในออสเตรเลีย · รวบรวม 23 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ใช้คุยภายในมาลี กรุ๊ป">Australia Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const PAGE_TITLE = {"en": "Australia Food Importers & Distributors — Malee Group", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในออสเตรเลีย — มาลี กรุ๊ป"};
+const MAP_CENTER = [-25.3, 133.8];
+const MAP_ZOOM = 4;
+const SRC = {
+  "om": [
+    "Oriental Merchant Australia — home",
+    "https://au.orientalmerchant.com/"
+  ],
+  "omc": [
+    "Oriental Merchant Australia — contact",
+    "https://au.orientalmerchant.com/contact-us/"
+  ],
+  "tangola": [
+    "Tangola — About",
+    "https://tangola.com.au/about-us/"
+  ],
+  "mur": [
+    "Mur Thai Food — home",
+    "https://www.murthaifood.com.au/"
+  ],
+  "etta": [
+    "Ettason — home",
+    "https://www.ettason.com/"
+  ],
+  "ettac": [
+    "Ettason — contact",
+    "https://www.ettason.com/contact-us/"
+  ],
+  "bkk": [
+    "BKK Australia — About",
+    "https://bkk.com.au/about-us/"
+  ],
+  "bid": [
+    "Bidfood Australia — home",
+    "https://www.bidfood.com.au/"
+  ],
+  "pfd": [
+    "PFD Food Services — About",
+    "https://www.pfdfoods.com.au/about-us"
+  ],
+  "camp": [
+    "Campbells — home",
+    "https://www.campbells.com.au/"
+  ],
+  "conga": [
+    "Conga Foods — home",
+    "https://www.congafoods.com.au/"
+  ],
+  "wow": [
+    "Woolworths Group — home",
+    "https://www.woolworthsgroup.com.au/"
+  ],
+  "coles": [
+    "Coles Group — home",
+    "https://www.colesgroup.com.au/"
+  ],
+  "costco": [
+    "Costco Australia — home",
+    "https://www.costco.com.au/"
+  ],
+  "fairs": [
+    "USDA FAS Australia FAIRS 2025 (AS2025-0012)",
+    "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Canberra_Australia_AS2025-0012.pdf"
+  ],
+  "code": [
+    "FSANZ — Food Standards Code",
+    "https://www.foodstandards.gov.au/food-standards-code"
+  ],
+  "leg": [
+    "FSANZ — Food Standards Code legislation",
+    "https://www.foodstandards.gov.au/food-standards-code/legislation"
+  ],
+  "lab": [
+    "FSANZ — Labelling",
+    "https://www.foodstandards.gov.au/business/labelling"
+  ],
+  "claims": [
+    "FSANZ — Nutrition, health and related claims",
+    "https://www.foodstandards.gov.au/business/labelling/nutrition-health-and-related-claims"
+  ],
+  "ifis": [
+    "DAFF — Imported Food Inspection Scheme",
+    "https://www.agriculture.gov.au/biosecurity-trade/import/goods/food/inspection-testing/ifis"
+  ],
+  "import": [
+    "DAFF — How to import food into Australia",
+    "https://www.agriculture.gov.au/import/goods/food/info-for-food-importers"
+  ],
+  "cool": [
+    "ACCC — Country of origin claims",
+    "https://www.accc.gov.au/business/advertising-and-promotions/country-of-origin-claims"
+  ],
+  "cds": [
+    "NSW EPA — Return and Earn",
+    "https://www.epa.nsw.gov.au/Your-environment/Recycling-and-reuse/Return-and-earn"
+  ]
+};
+const COMPANIES = [
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Published Victorian sales office and warehouse; group also operates in New Zealand, the UK, Europe, Canada and Japan.",
+          "th": "มีสำนักงานขายและคลังในวิกตอเรีย กลุ่มยังดำเนินงานในนิวซีแลนด์ สหราชอาณาจักร ยุโรป แคนาดา และญี่ปุ่น"
+        },
+        "src": "omc"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT",
+      "GT"
+    ],
+    "id": "om",
+    "name": "Oriental Merchant Australia",
+    "nameTh": "โอเรียนทัล เมอร์แชนท์ ออสเตรเลีย",
+    "category": "asian",
+    "role": {
+      "en": "Asian food importer and distributor",
+      "th": "ผู้นำเข้าและจัดจำหน่ายอาหารเอเชีย"
+    },
+    "city": "Melbourne",
+    "area": {
+      "en": "Sales office Mulgrave; warehouse Laverton North",
+      "th": "สำนักงานขายมัลเกรฟ คลังลาเวอร์ตันนอร์ท"
+    },
+    "address": "22-28 Compark Circuit, Mulgrave VIC 3170",
+    "lat": -37.928,
+    "lon": 145.177,
+    "brands": {
+      "en": "Asian pantry brands including Valcom Thai paste, ABC sauces, Yeo's, Indomie and Japanese staples.",
+      "th": "แบรนด์อาหารเอเชีย รวมน้ำพริกไทย Valcom ซอส ABC Yeo's อินโดมี และของใช้ญี่ปุ่น"
+    },
+    "channels": {
+      "en": "Retail and wholesale Asian grocery.",
+      "th": "ค้าปลีกและค้าส่งของชำเอเชีย"
+    },
+    "website": "https://au.orientalmerchant.com/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Asian-food specialist with a published Victorian sales office. A natural first conversation for Thai juices and Malee Coco.",
+      "th": "ผู้เชี่ยวชาญอาหารเอเชีย มีสำนักงานขายในวิกตอเรีย เหมาะเริ่มคุยเรื่องน้ำผลไม้ไทยและมาลี โคโค่"
+    },
+    "source": "omc",
+    "phone": "+61 3 9250 8133"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "sales@tangola.com.au",
+      "kind": {
+        "en": "General",
+        "th": "อีเมลทั่วไป"
+      },
+      "src": "tangola"
+    },
+    "coordNote": "approximate",
+    "founded": 1991,
+    "ch": [
+      "HoReCa",
+      "GT"
+    ],
+    "id": "tangola",
+    "name": "Tangola",
+    "nameTh": "แทนโกลา",
+    "category": "asian",
+    "role": {
+      "en": "Thai and Asian grocery wholesaler",
+      "th": "ผู้ค้าส่งของชำไทยและเอเชีย"
+    },
+    "city": "Melbourne",
+    "area": {
+      "en": "Bangholme, Victoria; also NSW and QLD sites",
+      "th": "บางโฮล์ม วิกตอเรีย และมีจุดใน NSW และ QLD"
+    },
+    "address": "31-35 Letcon Drive, Bangholme VIC 3175",
+    "lat": -38.043,
+    "lon": 145.185,
+    "brands": {
+      "en": "Thai groceries and other Asian food, more than 1,000 lines, with a stated focus on Thai restaurants.",
+      "th": "ของชำไทยและอาหารเอเชีย กว่า 1,000 รายการ เน้นร้านอาหารไทย"
+    },
+    "channels": {
+      "en": "Trade wholesale to restaurants and grocers.",
+      "th": "ค้าส่งให้ร้านอาหารและร้านของชำ"
+    },
+    "website": "https://tangola.com.au/about-us/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Thai-restaurant wholesaler since 1991. Strong HoReCa path for Malee juices, coconut water and canned fruit.",
+      "th": "ผู้ค้าส่งร้านอาหารไทยตั้งแต่ปี 1991 ช่องทาง HoReCa ที่เหมาะกับน้ำผลไม้ น้ำมะพร้าว และผลไม้กระป๋องของมาลี"
+    },
+    "source": "tangola",
+    "phone": "(03) 9588 1811"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "sydney@murthaifoods.com.au",
+      "kind": {
+        "en": "General",
+        "th": "อีเมลทั่วไป"
+      },
+      "src": "mur"
+    },
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT",
+      "GT",
+      "HoReCa"
+    ],
+    "id": "mur",
+    "name": "Mur Thai Food",
+    "nameTh": "เมอร์ ไทย ฟู้ด",
+    "category": "asian",
+    "role": {
+      "en": "Asian grocery importer and wholesaler",
+      "th": "ผู้นำเข้าและค้าส่งของชำเอเชีย"
+    },
+    "city": "Sydney",
+    "area": {
+      "en": "Minto NSW; warehouses also Melbourne and Brisbane",
+      "th": "มินโต NSW มีคลังที่เมลเบิร์นและบริสเบนด้วย"
+    },
+    "address": "3 Holmes Road, Minto NSW 2566",
+    "lat": -34.027,
+    "lon": 150.851,
+    "brands": {
+      "en": "Asian groceries including a listed frozen young coconut juice from Thailand, plus rice, beverages and frozen fruit.",
+      "th": "ของชำเอเชีย รวมน้ำมะพร้าวอ่อนแช่แข็งจากไทยที่ระบุในเว็บ รวมข้าว เครื่องดื่ม และผลไม้แช่แข็ง"
+    },
+    "channels": {
+      "en": "Supermarkets, independent grocers, cafes and restaurants on the east coast.",
+      "th": "ซูเปอร์มาร์เก็ต ร้านของชำ คาเฟ่ และร้านอาหารฝั่งตะวันออก"
+    },
+    "website": "https://www.murthaifood.com.au/",
+    "fit": "conflict",
+    "fitNote": {
+      "en": "Already lists a Thai frozen young coconut juice. Category conflict for Malee Coco unless that line is not exclusive.",
+      "th": "ระบุน้ำมะพร้าวอ่อนแช่แข็งจากไทยอยู่แล้ว ชนหมวดกับมาลี โคโค่ หากสินค้านั้นไม่ใช่เอกสิทธิ์จึงคุยได้"
+    },
+    "source": "mur",
+    "phone": "02 8783 0952"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "ettason@ettason.com.au",
+      "kind": {
+        "en": "General",
+        "th": "อีเมลทั่วไป"
+      },
+      "src": "ettac"
+    },
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT",
+      "HoReCa"
+    ],
+    "id": "etta",
+    "name": "Ettason",
+    "nameTh": "เอ็ตตาซัน",
+    "category": "asian",
+    "role": {
+      "en": "Asian food importer and distributor",
+      "th": "ผู้นำเข้าและจัดจำหน่ายอาหารเอเชีย"
+    },
+    "city": "Sydney",
+    "area": {
+      "en": "Villawood NSW; also VIC, QLD, WA and Auckland",
+      "th": "วิลลาวูด NSW และมี VIC, QLD, WA และโอ๊คแลนด์"
+    },
+    "address": "2A Birmingham Avenue, Villawood NSW 2163",
+    "lat": -33.879,
+    "lon": 150.985,
+    "brands": {
+      "en": "More than 45 Asian brands, including Aroy-D, Mama, VITA and other Thai and regional lines.",
+      "th": "แบรนด์เอเชียกว่า 45 แบรนด์ รวม Aroy-D มาม่า VITA และสินค้าไทยหรือภูมิภาคอื่น"
+    },
+    "channels": {
+      "en": "Major supermarkets, restaurants and stores in Australia and New Zealand.",
+      "th": "ซูเปอร์มาร์เก็ตใหญ่ ร้านอาหาร และร้านค้าในออสเตรเลียและนิวซีแลนด์"
+    },
+    "website": "https://www.ettason.com/",
+    "fit": "high",
+    "fitNote": {
+      "en": "National Asian distributor that already handles Thai brands such as Aroy-D. Confirm whether coconut drinks in that range would block Malee Coco.",
+      "th": "ผู้จัดจำหน่ายอาหารเอเชียทั่วประเทศที่ถือแบรนด์ไทยอย่าง Aroy-D อยู่แล้ว ควรยืนยันว่าเครื่องดื่มมะพร้าวในพอร์ตนั้นจะกันมาลี โคโค่หรือไม่"
+    },
+    "source": "ettac",
+    "phone": "(02) 9728 2288"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "enquiry@bkk.com.au",
+      "kind": {
+        "en": "General",
+        "th": "อีเมลทั่วไป"
+      },
+      "src": "bkk"
+    },
+    "coordNote": "approximate",
+    "founded": 1980,
+    "ch": [
+      "GT",
+      "HoReCa"
+    ],
+    "id": "bkk",
+    "name": "BKK Australia",
+    "nameTh": "บีเคเค ออสเตรเลีย",
+    "category": "asian",
+    "role": {
+      "en": "Asian food and beverage wholesaler",
+      "th": "ผู้ค้าส่งอาหารและเครื่องดื่มเอเชีย"
+    },
+    "city": "Sydney",
+    "area": {
+      "en": "Smithfield NSW warehouse",
+      "th": "คลังสมิธฟิลด์ NSW"
+    },
+    "address": "27 Chifley St, Smithfield NSW 2164",
+    "lat": -33.851,
+    "lon": 150.941,
+    "brands": {
+      "en": "Thai jasmine rice and other Asian food and beverage products for retail, food service and commercial buyers.",
+      "th": "ข้าวหอมมะลิไทย และอาหารกับเครื่องดื่มเอเชียสำหรับค้าปลีก ฟู้ดเซอร์วิส และลูกค้าธุรกิจ"
+    },
+    "channels": {
+      "en": "Trade accounts for restaurants, grocers, caterers and manufacturers.",
+      "th": "บัญชีการค้าสำหรับร้านอาหาร ร้านของชำ จัดเลี้ยง และโรงงาน"
+    },
+    "website": "https://bkk.com.au/about-us/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Long-running Thai-linked wholesaler. Useful for independent grocery and food-service placement.",
+      "th": "ผู้ค้าส่งที่เชื่อมกับไทยมานาน เหมาะวางสินค้าในร้านของชำอิสระและฟู้ดเซอร์วิส"
+    },
+    "source": "bkk",
+    "phone": "(02) 9632 0072"
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "States 40+ foodservice branches and 38,000 foodservice operators.",
+          "th": "ระบุสาขาฟู้ดเซอร์วิสมากกว่า 40 แห่ง และผู้ประกอบการ 38,000 ราย"
+        },
+        "src": "bid"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "HoReCa"
+    ],
+    "id": "bid",
+    "name": "Bidfood Australia",
+    "nameTh": "บิดฟู้ด ออสเตรเลีย",
+    "category": "horeca",
+    "role": {
+      "en": "National foodservice distributor",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสทั่วประเทศ"
+    },
+    "city": "Sydney",
+    "area": {
+      "en": "National foodservice network; pin is Sydney city level",
+      "th": "เครือข่ายฟู้ดเซอร์วิสทั่วประเทศ หมุดระดับเมืองซิดนีย์"
+    },
+    "address": "Sydney (city-level pin)",
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "brands": {
+      "en": "Foodservice range covering food, meat, seafood, liquor, packaging and beverages.",
+      "th": "สินค้าฟู้ดเซอร์วิส ครอบคลุมอาหาร เนื้อ อาหารทะเล สุรา บรรจุภัณฑ์ และเครื่องดื่ม"
+    },
+    "channels": {
+      "en": "Foodservice operators, restaurants, cafes and licensed venues.",
+      "th": "ผู้ประกอบการฟู้ดเซอร์วิส ร้านอาหาร คาเฟ่ และร้านที่มีใบอนุญาต"
+    },
+    "website": "https://www.bidfood.com.au/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Large HoReCa distributor. A first listing would likely go through a category buyer, not a small importer.",
+      "th": "ผู้จัดจำหน่าย HoReCa รายใหญ่ การวางสินค้าครั้งแรกน่าจะต้องผ่านผู้ซื้อหมวด ไม่ใช่ผู้นำเข้ารายเล็ก"
+    },
+    "source": "bid",
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "About page: 2,800+ people, 50 branches, 55,000+ customers, 1,000+ suppliers.",
+          "th": "หน้าเกี่ยวกับเรา: พนักงานกว่า 2,800 คน สาขา 50 แห่ง ลูกค้ากว่า 55,000 ราย ซัพพลายเออร์กว่า 1,000 ราย"
+        },
+        "src": "pfd"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "HoReCa"
+    ],
+    "id": "pfd",
+    "name": "PFD Food Services",
+    "nameTh": "พีเอฟดี ฟู้ด เซอร์วิสเซส",
+    "category": "horeca",
+    "role": {
+      "en": "National foodservice distributor",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสทั่วประเทศ"
+    },
+    "city": "Melbourne",
+    "area": {
+      "en": "National office Knoxfield; branches in every state and territory",
+      "th": "สำนักงานชาติที่น็อกซ์ฟิลด์ มีสาขาทุกมลรัฐและดินแดน"
+    },
+    "address": "Knoxfield, Melbourne VIC (national office area)",
+    "lat": -37.888,
+    "lon": 145.25,
+    "brands": {
+      "en": "Chilled, frozen and ambient food for foodservice, plus packaging and cleaning.",
+      "th": "อาหารแช่เย็น แช่แข็ง และอุณหภูมิห้องสำหรับฟู้ดเซอร์วิส รวมบรรจุภัณฑ์และของทำความสะอาด"
+    },
+    "channels": {
+      "en": "Cafes, independent operators and national chains.",
+      "th": "คาเฟ่ ผู้ประกอบการอิสระ และเชนระดับประเทศ"
+    },
+    "website": "https://www.pfdfoods.com.au/about-us",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Woolworths Group subsidiary and a large foodservice distributor. Useful for HoReCa reach after a specialist importer conversation.",
+      "th": "บริษัทย่อยของวูลเวิร์ธ กรุ๊ป และผู้จัดจำหน่ายฟู้ดเซอร์วิสรายใหญ่ เหมาะขยาย HoReCa หลังคุยกับผู้นำเข้าเฉพาะทาง"
+    },
+    "source": "pfd"
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "States 80,000+ business customers, 14 branches and 30,000+ products.",
+          "th": "ระบุลูกค้าธุรกิจกว่า 80,000 ราย สาขา 14 แห่ง และสินค้ากว่า 30,000 รายการ"
+        },
+        "src": "camp"
+      }
+    ],
+    "key": [],
+    "contact": {
+      "email": "campbells.sales@metcashfg.com",
+      "kind": {
+        "en": "General",
+        "th": "อีเมลทั่วไป"
+      },
+      "src": "camp"
+    },
+    "coordNote": "approximate",
+    "founded": 1933,
+    "ch": [
+      "GT",
+      "EC"
+    ],
+    "id": "camp",
+    "name": "Campbells Wholesale",
+    "nameTh": "แคมป์เบลส์ โฮลเซล",
+    "category": "general",
+    "role": {
+      "en": "Cash-and-carry and convenience wholesaler",
+      "th": "ผู้ค้าส่งแบบแคชแอนด์แคร์รีและร้านสะดวกซื้อ"
+    },
+    "city": "Sydney",
+    "area": {
+      "en": "Metcash convenience wholesale; 14 branches nationally",
+      "th": "ค้าส่งร้านสะดวกซื้อของเมทแคช มี 14 สาขาทั่วประเทศ"
+    },
+    "address": "Australia (national branch network; city-level pin)",
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "brands": {
+      "en": "Bulk foods, beverages and everyday essentials for businesses with an ABN.",
+      "th": "อาหาร เครื่องดื่ม และของใช้ประจำสำหรับธุรกิจที่มี ABN"
+    },
+    "channels": {
+      "en": "Wholesale branches, online ordering and convenience distribution.",
+      "th": "สาขาค้าส่ง สั่งออนไลน์ และกระจายร้านสะดวกซื้อ"
+    },
+    "website": "https://www.campbells.com.au/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Metcash wholesale arm serving 80,000+ businesses. Practical for independent retail and convenience, less so as a brand importer.",
+      "th": "หน่วยงานค้าส่งของเมทแคชที่ให้บริการธุรกิจกว่า 80,000 ราย เหมาะร้านค้าอิสระและร้านสะดวกซื้อ มากกว่าการเป็นผู้นำเข้าแบรนด์"
+    },
+    "source": "camp",
+    "phone": "1300 226 723",
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [],
+    "id": "conga",
+    "name": "Conga Foods",
+    "nameTh": "คองกา ฟู้ดส์",
+    "category": "general",
+    "role": {
+      "en": "Imported specialty food distributor",
+      "th": "ผู้จัดจำหน่ายอาหารนำเข้าเฉพาะทาง"
+    },
+    "city": "Melbourne",
+    "area": {
+      "en": "Victorian head office; NSW, SA and QLD offices listed",
+      "th": "สำนักงานใหญ่วิกตอเรีย และระบุสำนักงาน NSW, SA และ QLD"
+    },
+    "address": "Melbourne (city-level pin)",
+    "lat": -37.8136,
+    "lon": 144.9631,
+    "brands": {
+      "en": "Mediterranean and imported grocery: oils, cheese, preserved fruit and vegetables, seafood, sauces and pasta.",
+      "th": "ของชำเมดิเตอร์เรเนียนและนำเข้า ทั้งน้ำมัน ชีส ผักผลไม้ดอง อาหารทะเล ซอส และพาสต้า"
+    },
+    "channels": {
+      "en": "Retail and foodservice grocery distribution.",
+      "th": "กระจายของชำสู่ค้าปลีกและฟู้ดเซอร์วิส"
+    },
+    "website": "https://www.congafoods.com.au/",
+    "fit": "low",
+    "fitNote": {
+      "en": "Imported-food distributor, but the published range is Mediterranean rather than Asian. Secondary conversation.",
+      "th": "ผู้จัดจำหน่ายอาหารนำเข้า แต่สินค้าที่เผยแพร่เป็นแนวเมดิเตอร์เรเนียน ไม่ใช่เอเชีย เป็นคู่คุยรอง"
+    },
+    "source": "conga",
+    "phone": "03 9487 9500"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "wow",
+    "name": "Woolworths Group",
+    "nameTh": "วูลเวิร์ธ กรุ๊ป",
+    "category": "general",
+    "role": {
+      "en": "National supermarket retailer",
+      "th": "ผู้ค้าปลีกซูเปอร์มาร์เก็ตระดับประเทศ"
+    },
+    "city": "Sydney",
+    "area": {
+      "en": "Group headquarters area; pin is Sydney city level",
+      "th": "พื้นที่สำนักงานใหญ่กลุ่ม หมุดระดับเมืองซิดนีย์"
+    },
+    "address": "Sydney (city-level pin)",
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "brands": {
+      "en": "Mainstream supermarket grocery, including imported packaged food.",
+      "th": "ของชำซูเปอร์มาร์เก็ตกระแสหลัก รวมอาหารบรรจุนำเข้า"
+    },
+    "channels": {
+      "en": "Woolworths supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตวูลเวิร์ธ"
+    },
+    "website": "https://www.woolworthsgroup.com.au/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Major retail listing target. Usually reached through a local importer or distributor, not a first cold listing.",
+      "th": "เป้าหมายวางสินค้าในค้าปลีกรายใหญ่ โดยทั่วไปเข้าผ่านผู้นำเข้าหรือผู้จัดจำหน่ายในประเทศ ไม่ใช่การยื่นครั้งแรกโดยตรง"
+    },
+    "source": "wow"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "coles",
+    "name": "Coles Group",
+    "nameTh": "โคลส์ กรุ๊ป",
+    "category": "general",
+    "role": {
+      "en": "National supermarket retailer",
+      "th": "ผู้ค้าปลีกซูเปอร์มาร์เก็ตระดับประเทศ"
+    },
+    "city": "Melbourne",
+    "area": {
+      "en": "Group headquarters area; pin is Melbourne city level",
+      "th": "พื้นที่สำนักงานใหญ่กลุ่ม หมุดระดับเมืองเมลเบิร์น"
+    },
+    "address": "Melbourne (city-level pin)",
+    "lat": -37.8136,
+    "lon": 144.9631,
+    "brands": {
+      "en": "Mainstream supermarket grocery.",
+      "th": "ของชำซูเปอร์มาร์เก็ตกระแสหลัก"
+    },
+    "channels": {
+      "en": "Coles supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตโคลส์"
+    },
+    "website": "https://www.colesgroup.com.au/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Second major supermarket listing target. Confirm ranging through the importer who will hold the Australian label.",
+      "th": "เป้าหมายวางสินค้าในซูเปอร์มาร์เก็ตรายใหญ่รายที่สอง ควรยืนยันการจัดเรียงสินค้าผ่านผู้นำเข้าที่จะถือฉลากออสเตรเลีย"
+    },
+    "source": "coles"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "costco",
+    "name": "Costco Australia",
+    "nameTh": "คอสต์โก ออสเตรเลีย",
+    "category": "general",
+    "role": {
+      "en": "Warehouse-club retailer",
+      "th": "ผู้ค้าปลีกแบบคลังสินค้า"
+    },
+    "city": "Sydney",
+    "area": {
+      "en": "National warehouse clubs; pin is Sydney city level",
+      "th": "คลังสินค้าระดับประเทศ หมุดระดับเมืองซิดนีย์"
+    },
+    "address": "Sydney (city-level pin)",
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "brands": {
+      "en": "Warehouse-club grocery, including imported packaged food and beverages.",
+      "th": "ของชำแบบคลังสินค้า รวมอาหารและเครื่องดื่มบรรจุนำเข้า"
+    },
+    "channels": {
+      "en": "Costco warehouse-club retail.",
+      "th": "ค้าปลีกคลังสินค้าคอสต์โก"
+    },
+    "website": "https://www.costco.com.au/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Club channel that can trial imported beverages in larger packs. Listing still needs an Australian importer of record.",
+      "th": "ช่องทางคลับที่ทดลองเครื่องดื่มนำเข้าแบบแพ็กใหญ่ได้ การวางสินค้ายังต้องมีผู้นำเข้าในออสเตรเลีย"
+    },
+    "source": "costco"
+  }
+];
+
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = { high: {en:"High", th:"เหมาะมาก"}, medium: {en:"Medium", th:"ปานกลาง"}, low: {en:"Secondary", th:"รอง"}, conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"} };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+    let activeCat = "all", query = "", sortKey = "fitRank", sortDir = 1, map, markers = {};
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ใช้เฉพาะแหล่งสาธารณะที่ตรวจแล้ว" : "Public sources only, checked for this tab") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + COMPANIES.filter(c => c.fit === "high").map(c => c.name.split(" (")[0]).join(", ") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ไม่เดาอีเมล" : "From each company's own site · no guessed addresses") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      el.querySelector("input").addEventListener("input", (ev) => { query = ev.target.value.trim(); refresh(); });
+    }
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = (c.scale || []).map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' + scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) + t(UI.email) + ': ' + emailHtml(c) + t(UI.key) + ': ' + keyHtml(c);
+    }
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView(MAP_CENTER, MAP_ZOOM);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map); markers[c.id] = m;
+      });
+      map.fitBounds(L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon])), { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>', iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8] });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) => '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>').join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id]; if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      document.querySelector("#dir tbody").innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr><td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td><td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td><td class="emcell">' + emailHtml(c) + '</td><td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td></tr>';
+      }).join("");
+    }
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัดโดยประมาณจากที่ตั้งสำนักงานหรือเมืองที่บริษัทเปิดเผย แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Approximate coordinates from the published office or city. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? PAGE_TITLE.th : PAGE_TITLE.en;
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers(); renderTable();
+    }
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang(); refresh();
+
+  </script>
+<!-- IBO-START -->
+<script>
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
+  <script src="../email-draft.js?v=4"></script>
+</body>
+</html>

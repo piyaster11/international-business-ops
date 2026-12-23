@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Canada Food Importers &amp; Distributors — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c; --bg-2: #0d0f15; --card: #14161e; --card-2: #1a1d27;
+      --ink: #eceae3; --muted: #9a978c; --line: #2a2d38; --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14); --green: #5ecf9a; --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8; --blue-soft: rgba(122,166,232,.14); --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14); --red: #e08a7a; --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .controls button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    @media (min-width: 1100px) {
+      #table { width: min(1440px, calc(100vw - 40px)); margin-left: calc((100% - min(1440px, 100vw - 40px)) / 2); }
+    }
+    #dir { table-layout: fixed; width: 100%; min-width: 1180px; }
+    #dir th, #dir td { padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
+    #dir th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+    #dir td.webcell, #dir td.emcell, #dir td.kccell { min-width: 0; }
+    #dir td.webcell a, #dir .web a { white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+    #dir td a { white-space: normal; overflow-wrap: break-word; }
+    #dir .em a.mailto, #dir .kc a.mailto { word-break: break-all; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 700px) { #map { height: 420px; } .kpi .val { font-size: 22px; } }
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .pc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .pc-card h3{margin:0 0 8px;font-size:17px}
+    .pc-card h4{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    .pc-web{font-size:12px;font-weight:400;margin-left:6px}
+    .pc-src{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+    .pc-none{font-size:13px;color:var(--muted);margin:4px 0}
+    .pc-ch{margin:4px 0}
+    .pc-lab{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card-2)}
+    .pc-MT{border-color:#4f8fd6}.pc-GT{border-color:#6fb56f}.pc-HoReCa{border-color:#d4b06a}.pc-EC{border-color:#b07fd6}
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+    <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
+      <h1 data-en="Canada food importers &amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในแคนาดา">Canada food importers &amp; distributors</h1>
+      <p data-en="A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Canada: Asian importers, Asian supermarket banners, specialty distributors and national retailers." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย มาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ในแคนาดา ทั้งผู้นำเข้าเอเชีย แบนเนอร์ซูเปอร์มาร์เก็ตเอเชีย ผู้จัดจำหน่ายเฉพาะทาง และผู้ค้าปลีกระดับประเทศ">A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Canada: Asian importers, Asian supermarket banners, specialty distributors and national retailers.</p>
+      <p><span class="badge mock" data-en="Working list" data-th="รายการทำงาน">Working list</span> <span data-en="Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. Sobeys returned 403 and did not open in a browser fetch, so it was left off." data-th="รวบรวมเมื่อ 23 ธันวาคม 2026 (เวลาไทย) หมุดเป็นแบบโดยประมาณ Sobeys ได้รหัส 403 และเปิดไม่ได้เมื่อดึงแบบเบราว์เซอร์ จึงไม่ได้ใส่">Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. Sobeys returned 403 and did not open in a browser fetch, so it was left off.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#products-channels" data-en="Channels" data-th="ช่องทาง">Channels</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Thirteen companies with live public websites. Asian importers and T&amp;T are the closest first conversations; Loblaw and Metro usually buy through a licensed importer." data-th="13 บริษัทที่มีเว็บสาธารณะและเปิดได้ ผู้นำเข้าเอเชียและทีแอนด์ทีเป็นคู่คุยแรกที่ใกล้ที่สุด ลอบลอว์และเมโทรมักซื้อผ่านผู้นำเข้าที่มีใบอนุญาต">Thirteen companies with live public websites. Asian importers and T&amp;T are the closest first conversations; Loblaw and Metro usually buy through a licensed importer.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลใช้เฉพาะการเข้าถึงตลาดจากแหล่งสาธารณะ ความเข้ากันของสินค้า และแบรนด์น้ำผลไม้หรือน้ำมะพร้าวคู่แข่งที่ระบุชื่อ ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>T&amp;T Supermarket</h3><div class="cardemail" data-ids="tnt"></div><p data-en="Canada&#x27;s largest Asian supermarket chain, with a published customer-service email." data-th="เชนซูเปอร์มาร์เก็ตเอเชียที่ใหญ่สุดในแคนาดา มีอีเมลบริการลูกค้าที่เปิดเผย">Canada&#x27;s largest Asian supermarket chain, with a published customer-service email.</p></article>
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Tree of Life Canada</h3><div class="cardemail" data-ids="tol"></div><p data-en="National specialty distributor covering retail and foodservice." data-th="ผู้จัดจำหน่ายเฉพาะทางทั่วประเทศ ครอบคลุมค้าปลีกและฟู้ดเซอร์วิส">National specialty distributor covering retail and foodservice.</p></article>
+        <article class="card"><div class="badge medium" data-en="Medium fit" data-th="เหมาะปานกลาง">Medium fit</div><h3>UNFI Canada</h3><div class="cardemail" data-ids="unfi"></div><p data-en="National natural and specialty distributor serving independent grocers and chains." data-th="ผู้จัดจำหน่ายสินค้าธรรมชาติและเฉพาะทางทั่วประเทศ ที่ส่งร้านอิสระและเชน">National natural and specialty distributor serving independent grocers and chains.</p></article>
+        <article class="card"><div class="badge conflict" data-en="Category conflict" data-th="ชนหมวดสินค้า">Category conflict</div><h3>TI Foods</h3><div class="cardemail" data-ids="ti"></div><p data-en="Asian importer that already lists coconut juice and Thai coconut brands." data-th="ผู้นำเข้าเอเชียที่ระบุน้ำมะพร้าวและแบรนด์มะพร้าวไทยอยู่แล้ว">Asian importer that already lists coconut juice and Thai coconut brands.</p></article>
+      </div>
+    </section>
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ อีเมลและชื่อผู้ติดต่อแสดงเฉพาะเมื่อบริษัทเปิดเผย ขีดหมายถึงไม่เปิดเผยต่อสาธารณะ">Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <colgroup><col style="width:14%"><col style="width:9.5%"><col style="width:7%"><col style="width:14.5%"><col style="width:4.5%"><col style="width:15.5%"><col style="width:9%"><col style="width:10.5%"><col style="width:8.5%"><col style="width:7%"></colgroup>
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block" id="products-channels">
+      <h2 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h2>
+      <p class="lead" data-en="Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so." data-th="ป้ายช่องทางแสดงเฉพาะเมื่อหน้าสาธารณะของบริษัทรบุไว้ แท็บใหม่เหล่านี้ยังไม่ได้รวบรวมรูปสินค้า หากไม่ระบุช่องทาง การ์ดจะบอกไว้">Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so.</p>
+      <div class="pc-grid">
+<article class="pc-card" id="pc-ti"><h3>TI Foods <a class="pc-web" href="https://www.ti-foods.com/" target="_blank" rel="noopener">ti-foods.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="HoReCa: not publicly stated." data-th="HoReCa: ไม่ระบุในแหล่งสาธารณะ">HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-tnt"><h3>T&amp;T Supermarket <a class="pc-web" href="https://www.tntsupermarket.com/" target="_blank" rel="noopener">tntsupermarket.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-nat"><h3>Nations Fresh Foods <a class="pc-web" href="https://www.nationsfreshfoods.ca/about-us.html" target="_blank" rel="noopener">nationsfreshfoods.ca/about-us.html ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-hmart"><h3>H Mart Canada <a class="pc-web" href="https://www.hmart.ca/" target="_blank" rel="noopener">hmart.ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-gal"><h3>Galleria Supermarket <a class="pc-web" href="https://www.galleria.ca/" target="_blank" rel="noopener">galleria.ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-tol"><h3>Tree of Life Canada <a class="pc-web" href="https://treeoflife.ca/" target="_blank" rel="noopener">treeoflife.ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="GT: not publicly stated." data-th="GT: ไม่ระบุในแหล่งสาธารณะ">GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-unfi"><h3>UNFI Canada <a class="pc-web" href="https://www.unfi.ca/" target="_blank" rel="noopener">unfi.ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-sysco"><h3>Sysco Canada <a class="pc-web" href="https://www.sysco.ca/" target="_blank" rel="noopener">sysco.ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-gfs"><h3>Gordon Food Service Canada <a class="pc-web" href="https://gfs.ca/en-ca/" target="_blank" rel="noopener">gfs.ca/en-ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-flan"><h3>Flanagan Foodservice <a class="pc-web" href="https://www.flanagan.ca/about" target="_blank" rel="noopener">flanagan.ca/about ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-col"><h3>Colabor <a class="pc-web" href="https://colabor.com/en/about-us/" target="_blank" rel="noopener">colabor.com/en/about-us ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-lob"><h3>Loblaw Companies <a class="pc-web" href="https://www.loblaw.ca/" target="_blank" rel="noopener">loblaw.ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-metro"><h3>Metro Inc. <a class="pc-web" href="https://www.metro.ca/" target="_blank" rel="noopener">metro.ca ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 2 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 2 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 2 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+      </div>
+    </section>
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 23 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found." data-th="นำมาจากหน้าสาธารณะของบริษัทเท่านั้น เมื่อเห็นอีเมลนั้น ไม่มีการเดาหรือสร้างอีเมล ขีดหมายถึงไม่พบอีเมลสาธารณะ">Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Pins use approximate city or published-office coordinates. They are not a surveyed door location." data-th="หมุดใช้พิกัดโดยประมาณระดับเมืองหรือสำนักงานที่เปิดเผย ไม่ใช่ตำแหน่งหน้าอาคารที่สำรวจแล้ว">Pins use approximate city or published-office coordinates. They are not a surveyed door location.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons. Company names, addresses and emails stay as published." data-th="ใช้ปุ่ม EN / ไทย ชื่อบริษัท ที่อยู่ และอีเมลคงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons. Company names, addresses and emails stay as published.</span></li>
+        <li><strong data-en="Left out." data-th="สิ่งที่ไม่ได้ใส่">Left out.</strong> <span data-en="Sobeys returned 403 and did not open in a browser fetch, so it was not added. T&amp;T&#x27;s published email is a customer-service address, not a buying contact." data-th="Sobeys ได้รหัส 403 และเปิดไม่ได้เมื่อดึงแบบเบราว์เซอร์ จึงไม่ได้ใส่ อีเมลที่ทีแอนด์ทีเปิดเผยเป็นที่อยู่บริการลูกค้า ไม่ใช่ผู้ติดต่อฝ่ายจัดซื้อ">Sobeys returned 403 and did not open in a browser fetch, so it was not added. T&amp;T&#x27;s published email is a customer-service address, not a buying contact.</span></li>
+      </ul>
+    </section>
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Canada. CFIA runs SFCR licensing. Health Canada sets labelling rules, including the front-of-package symbol." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือพืชของมาลีที่จะไปแคนาดา CFIA ดูแลใบอนุญาต SFCR Health Canada กำหนดกฎฉลาก รวมสัญลักษณ์หน้าบรรจุภัณฑ์">Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Canada. CFIA runs SFCR licensing. Health Canada sets labelling rules, including the front-of-package symbol.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="SFCR licence and preventive control plan" data-th="ใบอนุญาต SFCR และแผนควบคุมเชิงป้องกัน">SFCR licence and preventive control plan</h3>
+          <p data-en="CFIA states that businesses that import food need a Safe Food for Canadians licence for that activity. Licensed importers that need a preventive control plan must keep a written PCP covering hazards, labelling and foreign-supplier controls. USDA FAS Canada FAIRS repeats that licensing, preventive controls and traceability apply to imported beverages and processed foods." data-th="CFIA ระบุว่าธุรกิจที่นำเข้าอาหารต้องมีใบอนุญาต Safe Food for Canadians สำหรับกิจกรรมนั้น ผู้นำเข้าที่มีใบอนุญาตและต้องมีแผนควบคุมเชิงป้องกัน ต้องมีแผนเป็นลายลักษณ์อักษรครอบคลุมอันตราย ฉลาก และการควบคุมซัพพลายเออร์ต่างประเทศ รายงาน USDA FAS แคนาดาย้ำว่าใบอนุญาต การควบคุมเชิงป้องกัน และการตรวจสอบย้อนกลับใช้กับเครื่องดื่มนำเข้าและอาหารแปรรูป">CFIA states that businesses that import food need a Safe Food for Canadians licence for that activity. Licensed importers that need a preventive control plan must keep a written PCP covering hazards, labelling and foreign-supplier controls. USDA FAS Canada FAIRS repeats that licensing, preventive controls and traceability apply to imported beverages and processed foods.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="The Canadian importer holds the SFCR licence. Send ingredient, process and label files in time for that importer&#x27;s PCP." data-th="ผู้นำเข้าแคนาดาเป็นผู้ถือใบอนุญาต SFCR ส่งแฟ้มส่วนประกอบ กระบวนการ และฉลากให้ทันแผนของผู้นำเข้านั้น">The Canadian importer holds the SFCR licence. Send ingredient, process and label files in time for that importer&#x27;s PCP.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://inspection.canada.ca/en/making-trading-food/food-licences" target="_blank" rel="noopener">CFIA food licences</a> · <a href="https://inspection.canada.ca/en/food-safety-industry/preventive-control-plans/importers" target="_blank" rel="noopener">CFIA importer PCP guide</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Ottawa_Canada_CA2025-0023.pdf" target="_blank" rel="noopener">USDA FAS Canada FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Bilingual labels and the nutrition facts table" data-th="ฉลากสองภาษาและตารางโภชนาการ">Bilingual labels and the nutrition facts table</h3>
+          <p data-en="CFIA requires mandatory label information in English and French, with limited exemptions. The nutrition facts table, ingredient list and allergen statements follow the Food and Drug Regulations and the Industry Labelling Tool. A US or Thai label is not a Canadian label." data-th="CFIA กำหนดให้ข้อมูลฉลากบังคับเป็นภาษาอังกฤษและฝรั่งเศส โดยมีข้อยกเว้นจำกัด ตารางโภชนาการ รายการส่วนประกอบ และข้อความสารก่อภูมิแพ้เป็นไปตามกฎอาหารและยาและเครื่องมือฉลากสำหรับอุตสาหกรรม ฉลากสหรัฐหรือไทยไม่ใช่ฉลากแคนาดา">CFIA requires mandatory label information in English and French, with limited exemptions. The nutrition facts table, ingredient list and allergen statements follow the Food and Drug Regulations and the Industry Labelling Tool. A US or Thai label is not a Canadian label.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Prepare bilingual artwork, including the Canadian nutrition facts table, before the goods arrive." data-th="เตรียมอาร์ตเวิร์กสองภาษา รวมตารางโภชนาการแบบแคนาดา ก่อนสินค้าถึง">Prepare bilingual artwork, including the Canadian nutrition facts table, before the goods arrive.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://inspection.canada.ca/en/food-labels/labelling/industry/bilingual-food-labelling" target="_blank" rel="noopener">CFIA bilingual labelling</a> · <a href="https://inspection.canada.ca/en/food-labels/labelling/industry/nutrition-labelling" target="_blank" rel="noopener">CFIA nutrition labelling</a> · <a href="https://inspection.canada.ca/en/food-labels/labelling/industry" target="_blank" rel="noopener">CFIA Industry Labelling Tool</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Front-of-package nutrition symbol" data-th="สัญลักษณ์โภชนาการหน้าบรรจุภัณฑ์">Front-of-package nutrition symbol</h3>
+          <p data-en="CFIA states that the front-of-package nutrition symbol is mandatory from 1 January 2026 for most prepackaged foods high in saturated fat, sugars or sodium, at or above the set thresholds. The symbol must be in English and French. Products imported or manufactured before that date may still be sold, but goods imported on or after 1 January 2026 must comply." data-th="CFIA ระบุว่าสัญลักษณ์โภชนาการหน้าบรรจุภัณฑ์บังคับตั้งแต่วันที่ 1 มกราคม 2026 สำหรับอาหารบรรจุส่วนใหญ่ที่มีไขมันอิ่มตัว น้ำตาล หรือโซเดียมสูงถึงเกณฑ์ สัญลักษณ์ต้องเป็นภาษาอังกฤษและฝรั่งเศส สินค้าที่นำเข้าหรือผลิตก่อนวันนั้นยังขายได้ แต่สินค้าที่นำเข้าตั้งแต่วันที่ 1 มกราคม 2026 ต้องปฏิบัติตาม">CFIA states that the front-of-package nutrition symbol is mandatory from 1 January 2026 for most prepackaged foods high in saturated fat, sugars or sodium, at or above the set thresholds. The symbol must be in English and French. Products imported or manufactured before that date may still be sold, but goods imported on or after 1 January 2026 must comply.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check each Malee juice or sweetened drink against the sugars threshold. A high-sugar SKU needs the FOP symbol on Canadian packs imported now." data-th="ตรวจน้ำผลไม้หรือเครื่องดื่มเติมหวานของมาลีแต่ละรายการกับเกณฑ์น้ำตาล สินค้าที่น้ำตาลสูงต้องมีสัญลักษณ์หน้าบรรจุภัณฑ์บนแพ็กแคนาดาที่นำเข้าในตอนนี้">Check each Malee juice or sweetened drink against the sugars threshold. A high-sugar SKU needs the FOP symbol on Canadian packs imported now.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://inspection.canada.ca/en/food-labels/labelling/industry/nutrition-labelling/fop-nutrition-symbol" target="_blank" rel="noopener">CFIA FOP nutrition symbol</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Ottawa_Canada_CA2025-0023.pdf" target="_blank" rel="noopener">USDA FAS Canada FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Fruit juice, nectar and canned-fruit standards" data-th="มาตรฐานน้ำผลไม้ น้ำหวานผลไม้ และผลไม้กระป๋อง">Fruit juice, nectar and canned-fruit standards</h3>
+          <p data-en="CFIA compositional standards and standards of identity set rules for fruit juice, mixed juice, nectars and processed fruit in hermetically sealed packages. A drink sold as juice or nectar must meet the named standard. Confirm the Malee SKU name with the importer before printing Canadian artwork." data-th="มาตรฐานส่วนประกอบและมาตรฐานเอกลักษณ์ของ CFIA กำหนดกฎสำหรับน้ำผลไม้ น้ำผลไม้ผสม น้ำหวานผลไม้ และผลไม้แปรรูปในบรรจุภัณฑ์ปิดผนึก เครื่องดื่มที่ขายเป็นน้ำผลไม้หรือน้ำหวานผลไม้ต้องเป็นไปตามมาตรฐานที่ตั้งชื่อ ควรยืนยันชื่อสินค้ามาลีกับผู้นำเข้าก่อนพิมพ์อาร์ตเวิร์กแคนาดา">CFIA compositional standards and standards of identity set rules for fruit juice, mixed juice, nectars and processed fruit in hermetically sealed packages. A drink sold as juice or nectar must meet the named standard. Confirm the Malee SKU name with the importer before printing Canadian artwork.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Do not call a sweetened drink juice or nectar unless it meets the Canadian standard." data-th="อย่าเรียกเครื่องดื่มที่เติมความหวานว่าน้ำผลไม้หรือน้ำหวานผลไม้ หากยังไม่ผ่านมาตรฐานแคนาดา">Do not call a sweetened drink juice or nectar unless it meets the Canadian standard.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://inspection.canada.ca/en/about-cfia/acts-and-regulations/list-acts-and-regulations/documents-incorporated-reference/canadian-food-compositional-standards-0" target="_blank" rel="noopener">CFIA compositional standards</a> · <a href="https://inspection.canada.ca/en/about-cfia/acts-and-regulations/list-acts-and-regulations/documents-incorporated-reference/canadian-standards-identity-volume-4" target="_blank" rel="noopener">CFIA standards of identity, Volume 4</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Additives, MRLs and dairy imports" data-th="วัตถุเจือปน ค่าสารตกค้าง และการนำเข้านม">Additives, MRLs and dairy imports</h3>
+          <p data-en="Health Canada publishes searchable pesticide maximum residue limits. Only permitted food additives may be used. CFIA dairy-import rules add licensing, a preventive control plan and, depending on origin, a zoosanitary certificate for milk products. Confirm whether a Malee dairy drink is in that class." data-th="Health Canada เผยแพร่ค่าสารกำจัดศัตรูพืชตกค้างสูงสุดที่ค้นได้ ใช้ได้เฉพาะวัตถุเจือปนที่อนุญาต กฎนำเข้านมของ CFIA เพิ่มใบอนุญาต แผนควบคุมเชิงป้องกัน และใบรับรองสุขอนามัยสัตว์สำหรับผลิตภัณฑ์นม ขึ้นกับแหล่งกำเนิด ควรยืนยันว่าเครื่องดื่มนมของมาลีอยู่ในหมวดนั้นหรือไม่">Health Canada publishes searchable pesticide maximum residue limits. Only permitted food additives may be used. CFIA dairy-import rules add licensing, a preventive control plan and, depending on origin, a zoosanitary certificate for milk products. Confirm whether a Malee dairy drink is in that class.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check fruit residues against the Health Canada MRL list, and ask the importer whether a dairy SKU needs extra animal-health papers." data-th="ตรวจสารตกค้างในผลไม้กับรายการ MRL ของ Health Canada และถามผู้นำเข้าว่าสินค้าประเภทนมต้องมีเอกสารสุขภาพสัตว์เพิ่มหรือไม่">Check fruit residues against the Health Canada MRL list, and ask the importer whether a dairy SKU needs extra animal-health papers.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://pest-control.canada.ca/pesticide-registry/en/mrl-search.html" target="_blank" rel="noopener">Health Canada MRL search</a> · <a href="https://inspection.canada.ca/en/importing-food-plants-animals/food-imports/food-specific-requirements/dairy" target="_blank" rel="noopener">CFIA importing dairy products</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Ottawa_Canada_CA2025-0023.pdf" target="_blank" rel="noopener">USDA FAS Canada FAIRS 2025</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches." data-th="ตรวจเมื่อ 23 ธันวาคม 2026 จากหน้าหน่วยงานทางการ รายงาน USDA FAS หรือแหล่งที่อ้าง กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย พอร์ทัลราชการบางแห่งต้องเปิดในเบราว์เซอร์หรือให้ผู้นำเข้าตรวจ หากระบบบล็อกการดึงอัตโนมัติ">Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches.</p>
+    </section>
+  </main>
+  <footer>
+    <div data-en="Canada Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion." data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในแคนาดา · รวบรวม 23 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ใช้คุยภายในมาลี กรุ๊ป">Canada Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const PAGE_TITLE = {"en": "Canada Food Importers & Distributors — Malee Group", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในแคนาดา — มาลี กรุ๊ป"};
+const MAP_CENTER = [56.1, -106.3];
+const MAP_ZOOM = 3;
+const SRC = {
+  "ti": [
+    "TI Foods — home",
+    "https://www.ti-foods.com/"
+  ],
+  "tnt": [
+    "T&T Supermarket — home",
+    "https://www.tntsupermarket.com/"
+  ],
+  "nat": [
+    "Nations Fresh Foods — About",
+    "https://www.nationsfreshfoods.ca/about-us.html"
+  ],
+  "hmart": [
+    "H Mart Canada — home",
+    "https://www.hmart.ca/"
+  ],
+  "gal": [
+    "Galleria Supermarket — home",
+    "https://www.galleria.ca/"
+  ],
+  "tol": [
+    "Tree of Life Canada — home",
+    "https://treeoflife.ca/"
+  ],
+  "unfi": [
+    "UNFI Canada — home",
+    "https://www.unfi.ca/"
+  ],
+  "sysco": [
+    "Sysco Canada — home",
+    "https://www.sysco.ca/"
+  ],
+  "gfs": [
+    "Gordon Food Service Canada — home",
+    "https://gfs.ca/en-ca/"
+  ],
+  "flan": [
+    "Flanagan Foodservice — About",
+    "https://www.flanagan.ca/about"
+  ],
+  "col": [
+    "Colabor — About",
+    "https://colabor.com/en/about-us/"
+  ],
+  "lob": [
+    "Loblaw Companies — home",
+    "https://www.loblaw.ca/"
+  ],
+  "metro": [
+    "Metro Inc. — home",
+    "https://www.metro.ca/"
+  ],
+  "fairs": [
+    "USDA FAS Canada FAIRS 2025 (CA2025-0023)",
+    "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Ottawa_Canada_CA2025-0023.pdf"
+  ],
+  "lic": [
+    "CFIA — Food licences",
+    "https://inspection.canada.ca/en/making-trading-food/food-licences"
+  ],
+  "pcp": [
+    "CFIA — Preventive control plan for importers",
+    "https://inspection.canada.ca/en/food-safety-industry/preventive-control-plans/importers"
+  ],
+  "lab": [
+    "CFIA — Industry labelling tool",
+    "https://inspection.canada.ca/en/food-labels/labelling/industry"
+  ],
+  "bil": [
+    "CFIA — Bilingual food labelling",
+    "https://inspection.canada.ca/en/food-labels/labelling/industry/bilingual-food-labelling"
+  ],
+  "nft": [
+    "CFIA — Nutrition labelling",
+    "https://inspection.canada.ca/en/food-labels/labelling/industry/nutrition-labelling"
+  ],
+  "fop": [
+    "CFIA — Front-of-package nutrition symbol",
+    "https://inspection.canada.ca/en/food-labels/labelling/industry/nutrition-labelling/fop-nutrition-symbol"
+  ],
+  "comp": [
+    "CFIA — Canadian Food Compositional Standards",
+    "https://inspection.canada.ca/en/about-cfia/acts-and-regulations/list-acts-and-regulations/documents-incorporated-reference/canadian-food-compositional-standards-0"
+  ],
+  "id4": [
+    "CFIA — Standards of identity, processed fruit or vegetable",
+    "https://inspection.canada.ca/en/about-cfia/acts-and-regulations/list-acts-and-regulations/documents-incorporated-reference/canadian-standards-identity-volume-4"
+  ],
+  "mrl": [
+    "Health Canada — MRL search",
+    "https://pest-control.canada.ca/pesticide-registry/en/mrl-search.html"
+  ],
+  "dairy": [
+    "CFIA — Importing dairy products",
+    "https://inspection.canada.ca/en/importing-food-plants-animals/food-imports/food-specific-requirements/dairy"
+  ]
+};
+const COMPANIES = [
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: six storage spaces and more than 120,000 square feet of warehousing.",
+          "th": "หน้าแรก: พื้นที่เก็บ 6 แห่ง และคลังกว่า 120,000 ตารางฟุต"
+        },
+        "src": "ti"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": 1985,
+    "ch": [
+      "MT",
+      "GT"
+    ],
+    "id": "ti",
+    "name": "TI Foods",
+    "nameTh": "ทีไอ ฟู้ดส์",
+    "category": "asian",
+    "role": {
+      "en": "Asian food importer and wholesaler",
+      "th": "ผู้นำเข้าและค้าส่งอาหารเอเชีย"
+    },
+    "city": "Markham",
+    "area": {
+      "en": "Markham, Ontario warehouse",
+      "th": "คลังมาร์กแฮม รัฐออนแทรีโอ"
+    },
+    "address": "50 Travail Rd, Markham, ON L3S 3J1",
+    "lat": 43.856,
+    "lon": -79.337,
+    "brands": {
+      "en": "Asian grocery including coconut juice, canned fruit, Aroy-D, Foco, Chaokoh and Coconut Tree, as listed on the company site.",
+      "th": "ของชำเอเชีย รวมน้ำมะพร้าว ผลไม้กระป๋อง Aroy-D Foco Chaokoh และ Coconut Tree ตามที่เว็บบริษัทระบุ"
+    },
+    "channels": {
+      "en": "Independent Asian supermarkets and mainstream retailers.",
+      "th": "ซูเปอร์มาร์เก็ตเอเชียอิสระและผู้ค้าปลีกกระแสหลัก"
+    },
+    "website": "https://www.ti-foods.com/",
+    "fit": "conflict",
+    "fitNote": {
+      "en": "Already lists coconut juice and Thai coconut brands such as Foco and Chaokoh. Category conflict for Malee Coco unless those lines are not exclusive.",
+      "th": "ระบุน้ำมะพร้าวและแบรนด์มะพร้าวไทยอย่าง Foco และ Chaokoh อยู่แล้ว ชนหมวดกับมาลี โคโค่ หากสินค้าเหล่านั้นไม่ใช่เอกสิทธิ์จึงคุยได้"
+    },
+    "source": "ti",
+    "phone": "+1 416-292-2228"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "customer.service@tntsupermarket.com",
+      "kind": {
+        "en": "Customer service",
+        "th": "บริการลูกค้า"
+      },
+      "src": "tnt"
+    },
+    "coordNote": "approximate",
+    "founded": 1993,
+    "ch": [
+      "MT",
+      "EC"
+    ],
+    "id": "tnt",
+    "name": "T&T Supermarket",
+    "nameTh": "ทีแอนด์ที ซูเปอร์มาร์เก็ต",
+    "category": "asian",
+    "role": {
+      "en": "Asian supermarket chain",
+      "th": "เชนซูเปอร์มาร์เก็ตเอเชีย"
+    },
+    "city": "Richmond",
+    "area": {
+      "en": "Headquarters Richmond, British Columbia",
+      "th": "สำนักงานใหญ่ริชมอนด์ รัฐบริติชโคลัมเบีย"
+    },
+    "address": "Richmond, BC (city-level pin)",
+    "lat": 49.166,
+    "lon": -123.134,
+    "brands": {
+      "en": "Asian grocery retail, including imported packaged food and beverages.",
+      "th": "ค้าปลีกของชำเอเชีย รวมอาหารและเครื่องดื่มบรรจุนำเข้า"
+    },
+    "channels": {
+      "en": "Asian supermarket retail and online shop.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตเอเชียและร้านออนไลน์"
+    },
+    "website": "https://www.tntsupermarket.com/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Largest Asian supermarket chain in Canada, owned by Loblaw. A first retail conversation for Malee juices and coconut water.",
+      "th": "เชนซูเปอร์มาร์เก็ตเอเชียที่ใหญ่สุดในแคนาดา เป็นของลอบลอว์ เหมาะเริ่มคุยค้าปลีกเรื่องน้ำผลไม้และน้ำมะพร้าวของมาลี"
+    },
+    "source": "tnt",
+    "phone": "833-868-1616",
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": 2012,
+    "ch": [
+      "MT"
+    ],
+    "id": "nat",
+    "name": "Nations Fresh Foods",
+    "nameTh": "เนชันส์ เฟรช ฟู้ดส์",
+    "category": "asian",
+    "role": {
+      "en": "Multi-ethnic grocery retailer",
+      "th": "ผู้ค้าปลีกของชำหลายชาติพันธุ์"
+    },
+    "city": "Vaughan",
+    "area": {
+      "en": "Greater Toronto stores, including Woodbridge",
+      "th": "ร้านในเกรเทอร์โทรอนโต รวมวูดบริดจ์"
+    },
+    "address": "Vaughan / Woodbridge, ON (city-level pin)",
+    "lat": 43.837,
+    "lon": -79.508,
+    "brands": {
+      "en": "Grocery from around the world, including Asian products.",
+      "th": "ของชำจากทั่วโลก รวมสินค้าเอเชีย"
+    },
+    "channels": {
+      "en": "Multi-ethnic supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตหลายชาติพันธุ์"
+    },
+    "website": "https://www.nationsfreshfoods.ca/about-us.html",
+    "fit": "medium",
+    "fitNote": {
+      "en": "GTA ethnic grocer. Useful for a first Ontario retail trial.",
+      "th": "ร้านของชำชาติพันธุ์ในจีทีเอ เหมาะทดลองค้าปลีกในออนแทรีโอครั้งแรก"
+    },
+    "source": "nat"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "hmart",
+    "name": "H Mart Canada",
+    "nameTh": "เอช มาร์ท แคนาดา",
+    "category": "asian",
+    "role": {
+      "en": "Asian supermarket retailer",
+      "th": "ผู้ค้าปลีกซูเปอร์มาร์เก็ตเอเชีย"
+    },
+    "city": "Toronto",
+    "area": {
+      "en": "Canadian stores; pin is Toronto city level",
+      "th": "ร้านในแคนาดา หมุดระดับเมืองโทรอนโต"
+    },
+    "address": "Toronto (city-level pin)",
+    "lat": 43.653,
+    "lon": -79.383,
+    "brands": {
+      "en": "Asian grocery retail.",
+      "th": "ค้าปลีกของชำเอเชีย"
+    },
+    "channels": {
+      "en": "Asian supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตเอเชีย"
+    },
+    "website": "https://www.hmart.ca/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Asian retail banner in Canada. Listing usually goes through an importer.",
+      "th": "แบนเนอร์ค้าปลีกเอเชียในแคนาดา การวางสินค้ามักผ่านผู้นำเข้า"
+    },
+    "source": "hmart"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "gal",
+    "name": "Galleria Supermarket",
+    "nameTh": "แกลเลอเรีย ซูเปอร์มาร์เก็ต",
+    "category": "asian",
+    "role": {
+      "en": "Korean and Asian supermarket chain",
+      "th": "เชนซูเปอร์มาร์เก็ตเกาหลีและเอเชีย"
+    },
+    "city": "Vaughan",
+    "area": {
+      "en": "Greater Toronto stores; pin is Vaughan",
+      "th": "ร้านในเกรเทอร์โทรอนโต หมุดที่วอห์น"
+    },
+    "address": "Vaughan, ON (city-level pin)",
+    "lat": 43.837,
+    "lon": -79.508,
+    "brands": {
+      "en": "Korean and Asian grocery retail.",
+      "th": "ค้าปลีกของชำเกาหลีและเอเชีย"
+    },
+    "channels": {
+      "en": "Asian supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตเอเชีย"
+    },
+    "website": "https://www.galleria.ca/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "GTA Asian retail banner. Useful after an importer conversation.",
+      "th": "แบนเนอร์ค้าปลีกเอเชียในจีทีเอ เหมาะหลังคุยกับผู้นำเข้า"
+    },
+    "source": "gal"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT",
+      "HoReCa"
+    ],
+    "id": "tol",
+    "name": "Tree of Life Canada",
+    "nameTh": "ทรี ออฟ ไลฟ์ แคนาดา",
+    "category": "general",
+    "role": {
+      "en": "National grocery and foodservice distributor",
+      "th": "ผู้จัดจำหน่ายของชำและฟู้ดเซอร์วิสทั่วประเทศ"
+    },
+    "city": "Toronto",
+    "area": {
+      "en": "Three warehouses nationwide; pin is Toronto city level",
+      "th": "คลัง 3 แห่งทั่วประเทศ หมุดระดับเมืองโทรอนโต"
+    },
+    "address": "Canada (city-level pin)",
+    "lat": 43.653,
+    "lon": -79.383,
+    "brands": {
+      "en": "Natural, organic, gourmet and specialty food and beverages.",
+      "th": "อาหารและเครื่องดื่มธรรมชาติ ออร์แกนิก กูร์เมต์ และเฉพาะทาง"
+    },
+    "channels": {
+      "en": "Retail and foodservice distribution.",
+      "th": "กระจายสู่ค้าปลีกและฟู้ดเซอร์วิส"
+    },
+    "website": "https://treeoflife.ca/",
+    "fit": "high",
+    "fitNote": {
+      "en": "KeHE's Canadian operation, with retail and foodservice reach. A practical national distributor conversation.",
+      "th": "หน่วยงานแคนาดาของคีฮี ครอบคลุมค้าปลีกและฟู้ดเซอร์วิส เหมาะคุยกับผู้จัดจำหน่ายทั่วประเทศ"
+    },
+    "source": "tol",
+    "phone": "1-800-263-7054",
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: 5,000+ customer locations, 650+ suppliers and 8,000+ SKUs.",
+          "th": "หน้าแรก: จุดลูกค้ากว่า 5,000 แห่ง ซัพพลายเออร์กว่า 650 ราย และสินค้ากว่า 8,000 รายการ"
+        },
+        "src": "unfi"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "unfi",
+    "name": "UNFI Canada",
+    "nameTh": "ยูเอ็นเอฟไอ แคนาดา",
+    "category": "general",
+    "role": {
+      "en": "Natural, organic and specialty distributor",
+      "th": "ผู้จัดจำหน่ายสินค้าธรรมชาติ ออร์แกนิก และเฉพาะทาง"
+    },
+    "city": "Concord",
+    "area": {
+      "en": "Canadian distribution; pin is Concord, Ontario",
+      "th": "กระจายสินค้าในแคนาดา หมุดที่คอนคอร์ด รัฐออนแทรีโอ"
+    },
+    "address": "Concord, ON (city-level pin)",
+    "lat": 43.8,
+    "lon": -79.48,
+    "brands": {
+      "en": "Natural, organic, specialty and conventional grocery.",
+      "th": "ของชำธรรมชาติ ออร์แกนิก เฉพาะทาง และทั่วไป"
+    },
+    "channels": {
+      "en": "Independent grocers and retail chains.",
+      "th": "ร้านของชำอิสระและเชนค้าปลีก"
+    },
+    "website": "https://www.unfi.ca/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "National specialty distributor. Useful for independent and natural retail.",
+      "th": "ผู้จัดจำหน่ายเฉพาะทางทั่วประเทศ เหมาะร้านอิสระและร้านธรรมชาติ"
+    },
+    "source": "unfi"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "HoReCa"
+    ],
+    "id": "sysco",
+    "name": "Sysco Canada",
+    "nameTh": "ซิสโก แคนาดา",
+    "category": "horeca",
+    "role": {
+      "en": "National foodservice distributor",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสทั่วประเทศ"
+    },
+    "city": "Mississauga",
+    "area": {
+      "en": "Canadian foodservice; pin is Mississauga",
+      "th": "ฟู้ดเซอร์วิสในแคนาดา หมุดที่มิสซิสซอกา"
+    },
+    "address": "Mississauga, ON (city-level pin)",
+    "lat": 43.589,
+    "lon": -79.644,
+    "brands": {
+      "en": "Foodservice produce, meat, seafood and grocery.",
+      "th": "ผักผลไม้ เนื้อ อาหารทะเล และของชำสำหรับฟู้ดเซอร์วิส"
+    },
+    "channels": {
+      "en": "Restaurants, lodging, healthcare and education.",
+      "th": "ร้านอาหาร ที่พัก สาธารณสุข และการศึกษา"
+    },
+    "website": "https://www.sysco.ca/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "National HoReCa distributor. Useful after a specialist importer is in place.",
+      "th": "ผู้จัดจำหน่าย HoReCa ทั่วประเทศ เหมาะหลังมีผู้นำเข้าเฉพาะทางแล้ว"
+    },
+    "source": "sysco"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "HoReCa"
+    ],
+    "id": "gfs",
+    "name": "Gordon Food Service Canada",
+    "nameTh": "กอร์ดอน ฟู้ด เซอร์วิส แคนาดา",
+    "category": "horeca",
+    "role": {
+      "en": "National foodservice distributor",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสทั่วประเทศ"
+    },
+    "city": "Milton",
+    "area": {
+      "en": "Canadian headquarters Milton, Ontario",
+      "th": "สำนักงานใหญ่แคนาดาที่มิลตัน รัฐออนแทรีโอ"
+    },
+    "address": "Milton, ON (city-level pin)",
+    "lat": 43.518,
+    "lon": -79.877,
+    "brands": {
+      "en": "Foodservice grocery, fresh and frozen.",
+      "th": "ของชำ ของสด และของแช่แข็งสำหรับฟู้ดเซอร์วิส"
+    },
+    "channels": {
+      "en": "Restaurants, hospitals and schools.",
+      "th": "ร้านอาหาร โรงพยาบาล และโรงเรียน"
+    },
+    "website": "https://gfs.ca/en-ca/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "National foodservice distributor with nine Canadian DCs. Secondary to an Asian importer for a first listing.",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสทั่วประเทศ มีศูนย์กระจายในแคนาดา 9 แห่ง เป็นคู่คุยรองจากผู้นำเข้าเอเชียสำหรับการวางครั้งแรก"
+    },
+    "source": "gfs"
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "About page: 8,500+ customers and 10,000+ products.",
+          "th": "หน้าเกี่ยวกับเรา: ลูกค้ากว่า 8,500 ราย และสินค้ากว่า 10,000 รายการ"
+        },
+        "src": "flan"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": 1977,
+    "ch": [
+      "HoReCa"
+    ],
+    "id": "flan",
+    "name": "Flanagan Foodservice",
+    "nameTh": "แฟลนาแกน ฟู้ดเซอร์วิส",
+    "category": "horeca",
+    "role": {
+      "en": "Ontario and Atlantic foodservice distributor",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสออนแทรีโอและแอตแลนติก"
+    },
+    "city": "Kitchener",
+    "area": {
+      "en": "Divisions in Kitchener, Whitby and Moncton",
+      "th": "หน่วยงานที่คิทเชนเนอร์ วิตบี และมองตัน"
+    },
+    "address": "Kitchener, ON (city-level pin)",
+    "lat": 43.451,
+    "lon": -80.493,
+    "brands": {
+      "en": "Foodservice grocery, beverages, produce, meat and frozen.",
+      "th": "ของชำ เครื่องดื่ม ผักผลไม้ เนื้อ และของแช่แข็งสำหรับฟู้ดเซอร์วิส"
+    },
+    "channels": {
+      "en": "Restaurants and foodservice operators.",
+      "th": "ร้านอาหารและผู้ประกอบการฟู้ดเซอร์วิส"
+    },
+    "website": "https://www.flanagan.ca/about",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Canadian-owned foodservice distributor serving 8,500+ customers in Ontario and Atlantic Canada.",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสของแคนาดา ให้บริการลูกค้ากว่า 8,500 รายในออนแทรีโอและแอตแลนติกแคนาดา"
+    },
+    "source": "flan",
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": 1962,
+    "ch": [
+      "HoReCa",
+      "GT"
+    ],
+    "id": "col",
+    "name": "Colabor",
+    "nameTh": "โคลาบอร์",
+    "category": "horeca",
+    "role": {
+      "en": "Quebec foodservice distributor",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสควิเบก"
+    },
+    "city": "Boucherville",
+    "area": {
+      "en": "Quebec and northern New Brunswick",
+      "th": "ควิเบกและนิวบรันสวิกตอนเหนือ"
+    },
+    "address": "Boucherville, QC (city-level pin)",
+    "lat": 45.591,
+    "lon": -73.436,
+    "brands": {
+      "en": "Foodservice and retail grocery distribution.",
+      "th": "กระจายของชำสู่ฟู้ดเซอร์วิสและค้าปลีก"
+    },
+    "channels": {
+      "en": "Hotels, restaurants, institutions and grocery stores.",
+      "th": "โรงแรม ร้านอาหาร สถาบัน และร้านของชำ"
+    },
+    "website": "https://colabor.com/en/about-us/",
+    "fit": "low",
+    "fitNote": {
+      "en": "Quebec foodservice distributor. Needed if Malee wants French-language retail and HoReCa outside Ontario.",
+      "th": "ผู้จัดจำหน่ายฟู้ดเซอร์วิสควิเบก จำเป็นหากมาลีต้องการค้าปลีกและ HoReCa ภาษาฝรั่งเศสนอกออนแทรีโอ"
+    },
+    "source": "col",
+    "webNote": {
+      "en": "Automated check returned 403; about page opened in a search result on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่หน้าเกี่ยวกับเราเปิดได้จากผลการค้นหาเมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "lob",
+    "name": "Loblaw Companies",
+    "nameTh": "ลอบลอว์ คอมพานีส์",
+    "category": "general",
+    "role": {
+      "en": "National supermarket retailer",
+      "th": "ผู้ค้าปลีกซูเปอร์มาร์เก็ตระดับประเทศ"
+    },
+    "city": "Brampton",
+    "area": {
+      "en": "Corporate headquarters area; pin is Brampton",
+      "th": "พื้นที่สำนักงานใหญ่องค์กร หมุดที่แบรมป์ตัน"
+    },
+    "address": "Brampton, ON (city-level pin)",
+    "lat": 43.731,
+    "lon": -79.762,
+    "brands": {
+      "en": "Mainstream supermarket grocery. Also owns T&T Supermarket.",
+      "th": "ของชำซูเปอร์มาร์เก็ตกระแสหลัก และเป็นเจ้าของทีแอนด์ที ซูเปอร์มาร์เก็ต"
+    },
+    "channels": {
+      "en": "Loblaw supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตลอบลอว์"
+    },
+    "website": "https://www.loblaw.ca/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Major retail listing target and parent of T&T. Usually reached through a licensed Canadian importer.",
+      "th": "เป้าหมายวางสินค้าในค้าปลีกรายใหญ่ และเป็นบริษัทแม่ของทีแอนด์ที โดยทั่วไปเข้าผ่านผู้นำเข้าแคนาดาที่มีใบอนุญาต"
+    },
+    "source": "lob"
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "ch": [
+      "MT"
+    ],
+    "id": "metro",
+    "name": "Metro Inc.",
+    "nameTh": "เมโทร อิงค์",
+    "category": "general",
+    "role": {
+      "en": "Supermarket retailer in Quebec and Ontario",
+      "th": "ผู้ค้าปลีกซูเปอร์มาร์เก็ตในควิเบกและออนแทรีโอ"
+    },
+    "city": "Montreal",
+    "area": {
+      "en": "Corporate headquarters Montreal",
+      "th": "สำนักงานใหญ่องค์กรที่มอนทรีออล"
+    },
+    "address": "Montreal, QC (city-level pin)",
+    "lat": 45.502,
+    "lon": -73.567,
+    "brands": {
+      "en": "Mainstream supermarket grocery.",
+      "th": "ของชำซูเปอร์มาร์เก็ตกระแสหลัก"
+    },
+    "channels": {
+      "en": "Metro supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตเมโทร"
+    },
+    "website": "https://www.metro.ca/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Major Quebec and Ontario retailer. Bilingual labels matter here.",
+      "th": "ผู้ค้าปลีกรายใหญ่ในควิเบกและออนแทรีโอ ฉลากสองภาษามีความสำคัญที่นี่"
+    },
+    "source": "metro"
+  }
+];
+
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = { high: {en:"High", th:"เหมาะมาก"}, medium: {en:"Medium", th:"ปานกลาง"}, low: {en:"Secondary", th:"รอง"}, conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"} };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+    let activeCat = "all", query = "", sortKey = "fitRank", sortDir = 1, map, markers = {};
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ใช้เฉพาะแหล่งสาธารณะที่ตรวจแล้ว" : "Public sources only, checked for this tab") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + COMPANIES.filter(c => c.fit === "high").map(c => c.name.split(" (")[0]).join(", ") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ไม่เดาอีเมล" : "From each company's own site · no guessed addresses") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      el.querySelector("input").addEventListener("input", (ev) => { query = ev.target.value.trim(); refresh(); });
+    }
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = (c.scale || []).map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' + scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) + t(UI.email) + ': ' + emailHtml(c) + t(UI.key) + ': ' + keyHtml(c);
+    }
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView(MAP_CENTER, MAP_ZOOM);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map); markers[c.id] = m;
+      });
+      map.fitBounds(L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon])), { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>', iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8] });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) => '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>').join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id]; if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      document.querySelector("#dir tbody").innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr><td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td><td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td><td class="emcell">' + emailHtml(c) + '</td><td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td></tr>';
+      }).join("");
+    }
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัดโดยประมาณจากที่ตั้งสำนักงานหรือเมืองที่บริษัทเปิดเผย แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Approximate coordinates from the published office or city. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? PAGE_TITLE.th : PAGE_TITLE.en;
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers(); renderTable();
+    }
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang(); refresh();
+
+  </script>
+<!-- IBO-START -->
+<script>
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
+  <script src="../email-draft.js?v=4"></script>
+</body>
+</html>
