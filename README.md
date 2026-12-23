@@ -2,11 +2,20 @@
 
 Live: https://piyaster11.github.io/international-business-ops/
 
-One dashboard for Malee Group international business, with a tab for each country:
-Romania (#romania), Kazakhstan (#kazakhstan), Jordan (#jordan), Turkey (#turkey), Thailand (#thailand: domestic strategy, contacts, coconut water collection centers ล้ง), and Distributor Match (#distributor-match: public buyer requests and distributor shortlists).
-Each tab keeps that country's map, filters, shortlist, directory, contacts and sources.
+One dashboard for Malee Group international business. Navigation is grouped by region so the tab bar stays compact as more markets are added:
+- Asia-Pacific: Thailand (#thailand), China (#china), Japan (#japan), South Korea (#south-korea), Vietnam (#vietnam), Indonesia (#indonesia)
+- Europe: Romania (#romania), Turkey (#turkey)
+- Middle East & CIS: Kazakhstan (#kazakhstan), Jordan (#jordan)
+- Tools: Distributor Match (#distributor-match), Request Country (#request-country)
+
+Each country tab keeps that market's map, filters, shortlist, directory, contacts and sources.
 Each country tab also ends with sourced FDA and regulatory watch-outs for Malee juices, coconut water, canned fruit and dairy or plant drinks.
+Request Country is a static form: GitHub Pages has no backend, so the send buttons open a pre-filled email from the requester's own mailbox.
 EN / ไทย switch at the top.
+
+Roadmap, not yet live:
+- Batch 2: Australia, New Zealand, USA, Canada
+- Batch 3: UK, Spain, Italy, Saudi Arabia
 
 GitHub Pages serves the docs/ folder on main.
 

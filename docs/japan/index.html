@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Japan Food Importers & Distributors — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c; --bg-2: #0d0f15; --card: #14161e; --card-2: #1a1d27;
+      --ink: #eceae3; --muted: #9a978c; --line: #2a2d38; --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14); --green: #5ecf9a; --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8; --blue-soft: rgba(122,166,232,.14); --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14); --red: #e08a7a; --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .controls button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    @media (min-width: 1100px) {
+      #table { width: min(1440px, calc(100vw - 40px)); margin-left: calc((100% - min(1440px, 100vw - 40px)) / 2); }
+    }
+    #dir { table-layout: fixed; width: 100%; min-width: 1180px; }
+    #dir th, #dir td { padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
+    #dir th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+    #dir td.webcell, #dir td.emcell, #dir td.kccell { min-width: 0; }
+    #dir td.webcell a, #dir .web a { white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+    #dir td a { white-space: normal; overflow-wrap: break-word; }
+    #dir .em a.mailto, #dir .kc a.mailto { word-break: break-all; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 700px) { #map { height: 420px; } .kpi .val { font-size: 22px; } }
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .pc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .pc-card h3{margin:0 0 8px;font-size:17px}
+    .pc-card h4{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    .pc-web{font-size:12px;font-weight:400;margin-left:6px}
+    .pc-src{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+    .pc-none{font-size:13px;color:var(--muted);margin:4px 0}
+    .pc-ch{margin:4px 0}
+    .pc-lab{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card-2)}
+    .pc-MT{border-color:#4f8fd6}.pc-GT{border-color:#6fb56f}.pc-HoReCa{border-color:#d4b06a}.pc-EC{border-color:#b07fd6}
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+  <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
+      <h1 data-en="Japan food importers &amp;amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในญี่ปุ่น">Japan food importers &amp; distributors</h1>
+      <p data-en="A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Japan: national food wholesalers, imported-food specialists, Asian beverage importers, and premium retailers." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย มาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ในญี่ปุ่น ทั้งผู้ค้าส่งอาหารระดับประเทศ ผู้เชี่ยวชาญอาหารนำเข้า ผู้นำเข้าเครื่องดื่มเอเชีย และร้านค้าปลีกพรีเมียม">A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Japan: national food wholesalers, imported-food specialists, Asian beverage importers, and premium retailers.</p>
+      <p><span class="badge mock" data-en="Working list" data-th="รายการทำงาน">Working list</span> <span data-en="Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. P.K. Siam and Thai Orient were left off because their sites did not respond on the check date." data-th="รวบรวมเมื่อ 23 ธันวาคม 2026 (เวลาไทย) หมุดเป็นแบบโดยประมาณ ไม่ใส่ P.K. Siam และไทยโอเรียนท์ เพราะเว็บไม่ตอบกลับในวันที่ตรวจ">Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. P.K. Siam and Thai Orient were left off because their sites did not respond on the check date.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#products-channels" data-en="Channels" data-th="ช่องทาง">Channels</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Ten companies with live public websites. National wholesalers are large; a first conversation may still start with an imported-food specialist." data-th="10 บริษัทที่มีเว็บสาธารณะและเปิดได้ ผู้ค้าส่งระดับประเทศมีขนาดใหญ่ การคุยครั้งแรกอาจเริ่มจากผู้เชี่ยวชาญอาหารนำเข้า">Ten companies with live public websites. National wholesalers are large; a first conversation may still start with an imported-food specialist.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลใช้เฉพาะการเข้าถึงตลาดจากแหล่งสาธารณะ ความเข้ากันของสินค้า และแบรนด์น้ำผลไม้หรือน้ำมะพร้าวคู่แข่งที่ระบุชื่อ ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>NIS Foods Service</h3>
+          <div class="cardemail" data-ids="nis"></div>
+          <p data-en="Imported-food specialist inside the Nippon Access / ITOCHU group, with a named president and a nationwide retail network." data-th="ผู้เชี่ยวชาญอาหารนำเข้าในกลุ่มนิปปอน แอคเซส / อิโตชู มีชื่อประธานและเครือข่ายค้าปลีกทั่วประเทศ">Imported-food specialist inside the Nippon Access / ITOCHU group, with a named president and a nationwide retail network.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>KOKUBU Group</h3>
+          <div class="cardemail" data-ids="kokubu"></div>
+          <p data-en="National wholesaler with 328 distribution centres and coverage of retail and food service." data-th="ผู้ค้าส่งทั่วประเทศ มีศูนย์กระจาย 328 แห่ง ครอบคลุมค้าปลีกและฟู้ดเซอร์วิส">National wholesaler with 328 distribution centres and coverage of retail and food service.</p>
+        </article>
+        <article class="card">
+          <div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div>
+          <h3>Mitsubishi Shokuhin</h3>
+          <div class="cardemail" data-ids="mitsu"></div>
+          <p data-en="National distributor that already sells imported brands as a Japan agent." data-th="ผู้จัดจำหน่ายทั่วประเทศที่ขายแบรนด์นำเข้าในฐานะตัวแทนในญี่ปุ่นอยู่แล้ว">National distributor that already sells imported brands as a Japan agent.</p>
+        </article>
+        <article class="card">
+          <div class="badge conflict" data-en="Category conflict" data-th="ชนหมวดสินค้า">Category conflict</div>
+          <h3>Dai-ichi Japan</h3>
+          <div class="cardemail" data-ids="daiichi"></div>
+          <p data-en="Asian beverage importer that already lists Coco Fresh coconut water." data-th="ผู้นำเข้าเครื่องดื่มเอเชียที่ระบุน้ำมะพร้าว Coco Fresh อยู่แล้ว">Asian beverage importer that already lists Coco Fresh coconut water.</p>
+        </article>
+      </div>
+    </section>
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ อีเมลและชื่อผู้ติดต่อแสดงเฉพาะเมื่อบริษัทเปิดเผย ขีดหมายถึงไม่เปิดเผยต่อสาธารณะ">Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <colgroup><col style="width:14%"><col style="width:9.5%"><col style="width:7%"><col style="width:14.5%"><col style="width:4.5%"><col style="width:15.5%"><col style="width:9%"><col style="width:10.5%"><col style="width:8.5%"><col style="width:7%"></colgroup>
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block" id="products-channels">
+      <h2 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h2>
+      <p class="lead" data-en="Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so." data-th="ป้ายช่องทางแสดงเฉพาะเมื่อหน้าสาธารณะของบริษัทรบุไว้ แท็บใหม่เหล่านี้ยังไม่ได้รวบรวมรูปสินค้า หากไม่ระบุช่องทาง การ์ดจะบอกไว้">Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so.</p>
+      <div class="pc-grid">
+<article class="pc-card" id="pc-daiichi"><h3>Dai-ichi Japan <a class="pc-web" href="https://dai-ichijapan.com/en/beverages/" target="_blank" rel="noopener">dai-ichijapan.com/en/beverages ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><p class="pc-none" data-en="Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked." data-th="ช่องทางจำหน่าย (MT, GT, HoReCa): ไม่ระบุในแหล่งสาธารณะที่ตรวจสอบ">Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked.</p></article>
+<article class="pc-card" id="pc-qof"><h3>Qualia Oriental Foods <a class="pc-web" href="https://qof.co.jp/en/" target="_blank" rel="noopener">qof.co.jp/en ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-kokubu"><h3>KOKUBU Group <a class="pc-web" href="https://www.kokubu.co.jp/english/company/" target="_blank" rel="noopener">kokubu.co.jp/english/company ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div></article>
+<article class="pc-card" id="pc-mitsu"><h3>Mitsubishi Shokuhin <a class="pc-web" href="https://www.mitsubishi-shokuhin.com/en/index.html" target="_blank" rel="noopener">mitsubishi-shokuhin.com/en/index.html ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><p class="pc-none" data-en="Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked." data-th="ช่องทางจำหน่าย (MT, GT, HoReCa): ไม่ระบุในแหล่งสาธารณะที่ตรวจสอบ">Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked.</p></article>
+<article class="pc-card" id="pc-nacc"><h3>Nippon Access <a class="pc-web" href="https://www.nippon-access.co.jp/en/corporate/aboutus/" target="_blank" rel="noopener">nippon-access.co.jp/en/corporate/aboutus ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="GT: not publicly stated." data-th="GT: ไม่ระบุในแหล่งสาธารณะ">GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-nis"><h3>NIS Foods Service <a class="pc-web" href="https://www.nis.co.jp/english" target="_blank" rel="noopener">nis.co.jp/english ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-kato"><h3>Kato Sangyo <a class="pc-web" href="https://www.katosangyo.co.jp/en/" target="_blank" rel="noopener">katosangyo.co.jp/en ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><p class="pc-none" data-en="Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked." data-th="ช่องทางจำหน่าย (MT, GT, HoReCa): ไม่ระบุในแหล่งสาธารณะที่ตรวจสอบ">Distribution channels (MT, GT, HoReCa): not publicly stated in the sources checked.</p></article>
+<article class="pc-card" id="pc-kaldi"><h3>Kaldi Coffee Farm <a class="pc-web" href="https://www.kaldi.co.jp/" target="_blank" rel="noopener">kaldi.co.jp ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-seijo"><h3>Seijo Ishii <a class="pc-web" href="https://corporate.seijoishii.com/pages/en" target="_blank" rel="noopener">corporate.seijoishii.com/pages/en ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-azabu"><h3>National Azabu <a class="pc-web" href="https://www.national-azabu.net/" target="_blank" rel="noopener">national-azabu.net ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 1 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 1 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 1 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+      </div>
+    </section>
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 23 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken only from the company's own public page when that address was visible. No address was guessed or built. A dash means no public email was found." data-th="นำมาจากหน้าสาธารณะของบริษัทเท่านั้น เมื่อเห็นอีเมลนั้น ไม่มีการเดาหรือสร้างอีเมล ขีดหมายถึงไม่พบอีเมลสาธารณะ">Taken only from the company's own public page when that address was visible. No address was guessed or built. A dash means no public email was found.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Pins use approximate city or published-office coordinates. They are not a surveyed door location." data-th="หมุดใช้พิกัดโดยประมาณระดับเมืองหรือสำนักงานที่เปิดเผย ไม่ใช่ตำแหน่งหน้าอาคารที่สำรวจแล้ว">Pins use approximate city or published-office coordinates. They are not a surveyed door location.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons. Company names, addresses and emails stay as published." data-th="ใช้ปุ่ม EN / ไทย ชื่อบริษัท ที่อยู่ และอีเมลคงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons. Company names, addresses and emails stay as published.</span></li>
+        <li><strong data-en="Left out." data-th="สิ่งที่ไม่ได้ใส่">Left out.</strong> <span data-en="P.K. Siam and Thai Orient Shoji appeared in public listings as Thai-food traders, but their websites did not respond on 23 December 2026, so they were not added." data-th="P.K. Siam และไทยโอเรียนท์ โชจิ ปรากฏในรายชื่อสาธารณะในฐานะผู้ค้าอาหารไทย แต่ว็บไม่ตอบกลับเมื่อ 23 ธันวาคม 2026 จึงไม่ได้ใส่">P.K. Siam and Thai Orient Shoji appeared in public listings as Thai-food traders, but their websites did not respond on 23 December 2026, so they were not added.</span></li>
+      </ul>
+    </section>
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp;amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Japan. MHLW runs import notification under the Food Sanitation Act. CAA runs food labelling." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือพืชของมาลีที่จะไปญี่ปุ่น MHLW ดูแลการแจ้งนำเข้าตามกฎหมายสุขาภิบาลอาหาร CAA ดูแลฉลากอาหาร">Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Japan. MHLW runs import notification under the Food Sanitation Act. CAA runs food labelling.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="MHLW import notification" data-th="การแจ้งนำเข้าต่อ MHLW">MHLW import notification</h3>
+          <p data-en="MHLW states that anyone importing food for sale must notify the Minister under Article 27 of the Food Sanitation Act, by filing a Notification Form for Importation of Foods with the quarantine station. USDA FAS Japan FAIRS 2025 repeats that MHLW is the lead agency and that importers submit this notification before goods can be sold." data-th="MHLW ระบุว่าผู้นำเข้าอาหารเพื่อขายต้องแจ้งรัฐมนตรีตามมาตรา 27 ของกฎหมายสุขาภิบาลอาหาร โดยยื่นแบบแจ้งนำเข้าอาหารต่อด่านกักกัน รายงาน USDA FAS Japan FAIRS 2025 ย้ำว่า MHLW เป็นหน่วยงานหลัก และผู้นำเข้าต้องยื่นแบบนี้ก่อนนำสินค้าออกขาย">MHLW states that anyone importing food for sale must notify the Minister under Article 27 of the Food Sanitation Act, by filing a Notification Form for Importation of Foods with the quarantine station. USDA FAS Japan FAIRS 2025 repeats that MHLW is the lead agency and that importers submit this notification before goods can be sold.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="The Japanese importer files the notification. Send ingredients, process notes and any required certificates in time for that filing." data-th="ผู้นำเข้าญี่ปุ่นเป็นผู้ยื่นแบบแจ้ง ส่งส่วนประกอบ บันทึกกระบวนการ และใบรับรองที่ต้องใช้ให้ทันการยื่นนั้น">The Japanese importer files the notification. Send ingredients, process notes and any required certificates in time for that filing.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/yunyu_kanshi/kanshi/index_00004.html" target="_blank" rel="noopener">MHLW import procedure</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Tokyo_Japan_JA2025-0065.pdf" target="_blank" rel="noopener">USDA FAS Japan FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Japanese labels: allergens, nutrition, origin, dates" data-th="ฉลากญี่ปุ่น: สารก่อภูมิแพ้ โภชนาการ แหล่งกำเนิด วันที่">Japanese labels: allergens, nutrition, origin, dates</h3>
+          <p data-en="USDA FAS reports that retail labels for imported processed food must be in Japanese and show the product name, country of origin, importer name and address, ingredients in descending weight, and designated allergens. Nutrition labelling follows the Food Labeling Standards. US labels are not acceptable." data-th="รายงาน USDA FAS ระบุว่าฉลากขายปลีกของอาหารแปรรูปนำเข้าต้องเป็นภาษาญี่ปุ่น และแสดงชื่อสินค้า ประเทศแหล่งกำเนิด ชื่อและที่อยู่ผู้นำเข้า ส่วนประกอบเรียงตามน้ำหนัก และสารก่อภูมิแพ้ที่กำหนด ฉลากโภชนาการเป็นไปตามมาตรฐานฉลากอาหาร ฉลากสหรัฐใช้ไม่ได้">USDA FAS reports that retail labels for imported processed food must be in Japanese and show the product name, country of origin, importer name and address, ingredients in descending weight, and designated allergens. Nutrition labelling follows the Food Labeling Standards. US labels are not acceptable.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="The importer affixes the Japanese label before retail sale. Prepare origin, ingredient and date data in the Japanese format." data-th="ผู้นำเข้าติดฉลากภาษาญี่ปุ่นก่อนขายปลีก เตรียมข้อมูลแหล่งกำเนิด ส่วนประกอบ และวันที่ในรูปแบบญี่ปุ่น">The importer affixes the Japanese label before retail sale. Prepare origin, ingredient and date data in the Japanese format.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.caa.go.jp/policies/policy/food_labeling/food_labeling_act" target="_blank" rel="noopener">CAA Food Labeling Act</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Tokyo_Japan_JA2025-0065.pdf" target="_blank" rel="noopener">USDA FAS Japan FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="JAS fruit-juice rules" data-th="กฎน้ำผลไม้ของ JAS">JAS fruit-juice rules</h3>
+          <p data-en="MAFF lists Fruit juice as JAS 1075. The 2023 revised standard covers fruit juices, mixed juices and juice drinks, including Brix and labelling quality rules. JAS is a quality standard; confirm with the importer whether a Malee SKU will carry a JAS claim." data-th="MAFF ระบุน้ำผลไม้เป็น JAS 1075 มาตรฐานฉบับปรับปรุงปี 2023 ครอบคลุมน้ำผลไม้ น้ำผลไม้ผสม และเครื่องดื่มน้ำผลไม้ รวมเกณฑ์บริกซ์และคุณภาพฉลาก JAS เป็นมาตรฐานคุณภาพ ควรยืนยันกับผู้นำเข้าว่าสินค้ามาลีจะกล่าวอ้าง JAS หรือไม่">MAFF lists Fruit juice as JAS 1075. The 2023 revised standard covers fruit juices, mixed juices and juice drinks, including Brix and labelling quality rules. JAS is a quality standard; confirm with the importer whether a Malee SKU will carry a JAS claim.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Do not print a Japanese juice name until the importer maps the SKU to the Food Labeling Standard and, if claimed, JAS 1075." data-th="อย่าพิมพ์ชื่อน้ำผลไม้ภาษาญี่ปุ่นจนกว่าผู้นำเข้าจะจับคู่สินค้ากับมาตรฐานฉลากอาหาร และกับ JAS 1075 หากจะกล่าวอ้าง">Do not print a Japanese juice name until the importer maps the SKU to the Food Labeling Standard and, if claimed, JAS 1075.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.maff.go.jp/e/policies/standard/jas/list.html" target="_blank" rel="noopener">MAFF JAS list</a> · <a href="https://www.maff.go.jp/j/jas/jas_standard/attach/pdf/index-278.pdf" target="_blank" rel="noopener">JAS 1075 PDF</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Positive List pesticide MRLs and approved additives" data-th="ค่าสารตกค้างแบบ Positive List และวัตถุเจือปนที่อนุญาต">Positive List pesticide MRLs and approved additives</h3>
+          <p data-en="MHLW's Positive List System prohibits foods with agricultural-chemical residues above the set MRLs, and applies a uniform limit where no MRL exists. CAA now publishes the food-additive lists after the April 2024 transfer of food-safety standards administration." data-th="ระบบ Positive List ของ MHLW ห้ามอาหารที่มีสารเคมีการเกษตรตกค้างเกินค่าที่กำหนด และใช้ค่าเดียวกันเมื่อยังไม่มีค่า MRL CAA เป็นผู้เผยแพร่รายการวัตถุเจือปนอาหาร หลังโอนงานมาตรฐานความปลอดภัยอาหารในเดือนเมษายน 2024">MHLW's Positive List System prohibits foods with agricultural-chemical residues above the set MRLs, and applies a uniform limit where no MRL exists. CAA now publishes the food-additive lists after the April 2024 transfer of food-safety standards administration.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check fruit residues and every additive against the current Japanese lists before a Japan shipment." data-th="ตรวจสารตกค้างในผลไม้และวัตถุเจือปนทุกรายการกับรายการปัจจุบันของญี่ปุ่น ก่อนส่งสินค้าไปญี่ปุ่น">Check fruit residues and every additive against the current Japanese lists before a Japan shipment.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/zanryu/index_00016.html" target="_blank" rel="noopener">MHLW Positive List</a> · <a href="https://www.caa.go.jp/en/policy/standards_evaluation/food_additives_en" target="_blank" rel="noopener">CAA food additives</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches." data-th="ตรวจเมื่อ 23 ธันวาคม 2026 จากหน้าหน่วยงานทางการ รายงาน USDA FAS หรือแหล่งที่อ้าง กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย พอร์ทัลราชการบางแห่งต้องเปิดในเบราว์เซอร์หรือให้ผู้นำเข้าตรวจ หากระบบบล็อกการดึงอัตโนมัติ">Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches.</p>
+    </section>
+  </main>
+  <footer>
+    <div data-en="Japan Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion." data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในญี่ปุ่น · รวบรวม 23 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ใช้คุยภายในมาลี กรุ๊ป">Japan Food Importers & Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const PAGE_TITLE = {"en": "Japan Food Importers & Distributors — Malee Group", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในญี่ปุ่น — มาลี กรุ๊ป"};
+const MAP_CENTER = [36.2, 138.2];
+const MAP_ZOOM = 5;
+const SRC = {
+  "daiichi": [
+    "Dai-ichi Japan — Beverages",
+    "https://dai-ichijapan.com/en/beverages/"
+  ],
+  "qof": [
+    "Qualia Oriental Foods — English home",
+    "https://qof.co.jp/en/"
+  ],
+  "kokubu": [
+    "KOKUBU Group — Company",
+    "https://www.kokubu.co.jp/english/company/"
+  ],
+  "mitsu": [
+    "Mitsubishi Shokuhin — English home",
+    "https://www.mitsubishi-shokuhin.com/en/index.html"
+  ],
+  "mitsu_agent": [
+    "Mitsubishi Shokuhin — overseas brand sales agent",
+    "https://www.mitsubishi-shokuhin.com/en/business/solution/merchandising/"
+  ],
+  "nacc": [
+    "Nippon Access — About",
+    "https://www.nippon-access.co.jp/en/corporate/aboutus/"
+  ],
+  "nis": [
+    "NIS Foods Service — English profile",
+    "https://www.nis.co.jp/english"
+  ],
+  "kato": [
+    "Kato Sangyo — English home",
+    "https://www.katosangyo.co.jp/en/"
+  ],
+  "kaldi": [
+    "Kaldi Coffee Farm — home",
+    "https://www.kaldi.co.jp/"
+  ],
+  "seijo": [
+    "Seijo Ishii — English corporate",
+    "https://corporate.seijoishii.com/pages/en"
+  ],
+  "azabu": [
+    "National Azabu — home",
+    "https://www.national-azabu.net/"
+  ],
+  "fairs": [
+    "USDA FAS Japan FAIRS 2025 (JA2025-0065)",
+    "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Tokyo_Japan_JA2025-0065.pdf"
+  ],
+  "mhlw": [
+    "MHLW — Import procedure under the Food Sanitation Act",
+    "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/yunyu_kanshi/kanshi/index_00004.html"
+  ],
+  "caa": [
+    "CAA — Food Labeling Act",
+    "https://www.caa.go.jp/policies/policy/food_labeling/food_labeling_act"
+  ],
+  "jas": [
+    "MAFF — List of JAS, including fruit juice JAS 1075",
+    "https://www.maff.go.jp/e/policies/standard/jas/list.html"
+  ],
+  "jas_pdf": [
+    "MAFF — JAS 1075 fruit juices and nectars (2023)",
+    "https://www.maff.go.jp/j/jas/jas_standard/attach/pdf/index-278.pdf"
+  ],
+  "pls": [
+    "MHLW — Positive List System for agricultural chemical residues",
+    "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/zanryu/index_00016.html"
+  ],
+  "add": [
+    "CAA — Food additives",
+    "https://www.caa.go.jp/en/policy/standards_evaluation/food_additives_en"
+  ]
+};
+const COMPANIES = [
+  {
+    "id": "daiichi",
+    "name": "Dai-ichi Japan",
+    "nameTh": "ไดอิจิ เจแปน",
+    "category": "asian",
+    "role": {
+      "en": "Importer and distributor of Asian beverages",
+      "th": "ผู้นำเข้าและจัดจำหน่ายเครื่องดื่มเอเชีย"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Adachi City",
+      "th": "เมืองอาดาจิ"
+    },
+    "address": "4-37-15 Hokima, Adachi City, Tokyo 121-0064",
+    "lat": 35.792,
+    "lon": 139.804,
+    "brands": {
+      "en": "Asian drinks including Coco Fresh coconut water, as listed on the beverages page.",
+      "th": "เครื่องดื่มเอเชีย รวมน้ำมะพร้าว Coco Fresh ตามหน้าเครื่องดื่ม"
+    },
+    "channels": {
+      "en": "Beverage wholesale.",
+      "th": "ค้าส่งเครื่องดื่ม"
+    },
+    "website": "https://dai-ichijapan.com/en/beverages/",
+    "fit": "conflict",
+    "fitNote": {
+      "en": "Already sells Coco Fresh coconut water, a direct rival to Malee Coco. Category conflict unless that brand is not exclusive.",
+      "th": "ขายน้ำมะพร้าว Coco Fresh ซึ่งแข่งตรงกับมาลี โคโค่ ถือว่าชนหมวดสินค้า หากแบรนด์นั้นไม่ใช่เอกสิทธิ์จึงคุยได้"
+    },
+    "source": "daiichi",
+    "phone": "03-5831-5458",
+    "contact": {
+      "email": "info@dai-ichijapan.com",
+      "kind": {
+        "en": "General",
+        "th": "อีเมลทั่วไป"
+      },
+      "src": "daiichi"
+    },
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "coordNote": "approximate",
+    "founded": null
+  },
+  {
+    "id": "qof",
+    "name": "Qualia Oriental Foods",
+    "nameTh": "ควอเลีย โอเรียนทัล ฟู้ดส์",
+    "category": "asian",
+    "role": {
+      "en": "Importer of Thai food ingredients, mainly for business use",
+      "th": "ผู้นำเข้าวัตถุดิบอาหารไทย เน้นใช้ในธุรกิจ"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Nishi-Waseda, Shinjuku",
+      "th": "นิชิวาเซดะ ชินจูกุ"
+    },
+    "address": "103 Patio Nishi-Waseda, 2-10-18 Nishi-Waseda, Shinjuku-ku, Tokyo",
+    "lat": 35.708,
+    "lon": 139.719,
+    "brands": {
+      "en": "Thai seasonings, coconut milk, coconut sugar, tapioca, curry paste and related ingredients.",
+      "th": "เครื่องปรุงไทย กะทิ น้ำตาลมะพร้าว แป้งมัน เครื่องแกง และวัตถุดิบที่เกี่ยวข้อง"
+    },
+    "channels": {
+      "en": "Business-use Thai ingredients; store and courier sales.",
+      "th": "วัตถุดิบไทยสำหรับธุรกิจ ขายที่ร้านและส่งพัสดุ"
+    },
+    "website": "https://qof.co.jp/en/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Thai-ingredient specialist. Useful for HoReCa kitchens; drinks are not the stated core range.",
+      "th": "ผู้เชี่ยวชาญวัตถุดิบไทย มีประโยชน์กับครัวโรงแรม/ร้านอาหาร แต่เครื่องดื่มไม่ใช่สินค้าหลักที่ระบุ"
+    },
+    "source": "qof",
+    "ch": [
+      "HoReCa"
+    ],
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null
+  },
+  {
+    "id": "kokubu",
+    "name": "KOKUBU Group",
+    "nameTh": "โคคุบุ กรุ๊ป",
+    "category": "general",
+    "role": {
+      "en": "National food wholesaler",
+      "th": "ผู้ค้าส่งอาหารระดับประเทศ"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Group headquarters; pin is Tokyo city level",
+      "th": "สำนักงานใหญ่กลุ่ม หมุดระดับเมืองโตเกียว"
+    },
+    "address": "Tokyo (city-level pin)",
+    "lat": 35.6762,
+    "lon": 139.6503,
+    "founded": 1712,
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "About 600,000 items; 328 domestic distribution centres; about 35,000 customer companies; FY ended December 2025 sales JPY 2,243.1 billion",
+          "th": "สินค้าประมาณ 600,000 รายการ ศูนย์กระจายในประเทศ 328 แห่ง ลูกค้าประมาณ 35,000 บริษัท ยอดขายปีสิ้นสุดธันวาคม 2025 จำนวน 2,243.1 พันล้านเยน"
+        },
+        "src": "kokubu"
+      }
+    ],
+    "brands": {
+      "en": "Processed foods, drinks, confectionery, frozen, chilled and fresh food.",
+      "th": "อาหารแปรรูป เครื่องดื่ม ขนม อาหารแช่แข็ง แช่เย็น และอาหารสด"
+    },
+    "channels": {
+      "en": "Supermarkets, convenience stores, department stores, drug stores, food service and online.",
+      "th": "ซูเปอร์มาร์เก็ต ร้านสะดวกซื้อ ห้าง ร้านยา ฟู้ดเซอร์วิส และออนไลน์"
+    },
+    "website": "https://www.kokubu.co.jp/english/company/",
+    "fit": "high",
+    "fitNote": {
+      "en": "One of Japan's largest food wholesalers, with national logistics. A large company may ask for volume and a Japanese importer of record.",
+      "th": "หนึ่งในผู้ค้าส่งอาหารรายใหญ่ของญี่ปุ่น มีโลจิสติกส์ทั่วประเทศ บริษัทใหญ่อาจต้องการยอดมาก และต้องมีผู้นำเข้าในญี่ปุ่น"
+    },
+    "source": "kokubu",
+    "ch": [
+      "MT",
+      "GT",
+      "HoReCa",
+      "EC"
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate"
+  },
+  {
+    "id": "mitsu",
+    "name": "Mitsubishi Shokuhin",
+    "nameTh": "มิตซูบิชิ โชคุฮิน",
+    "category": "general",
+    "role": {
+      "en": "National food distributor and imported-brand sales agent",
+      "th": "ผู้จัดจำหน่ายอาหารระดับประเทศและตัวแทนขายแบรนด์นำเข้า"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Pin is Tokyo city level",
+      "th": "หมุดระดับเมืองโตเกียว"
+    },
+    "address": "Tokyo (city-level pin)",
+    "lat": 35.6812,
+    "lon": 139.7671,
+    "founded": 1925,
+    "staff": 5239,
+    "scale": [
+      {
+        "v": {
+          "en": "Net sales 2,123 billion yen; 5,239 employees as of 31 March 2026",
+          "th": "ยอดขายสุทธิ 2,123 พันล้านเยน พนักงาน 5,239 คน ณ 31 มีนาคม 2026"
+        },
+        "src": "mitsu"
+      },
+      {
+        "v": {
+          "en": "Sole-agent sales of imported brands including Haribo, Walkers and Barilla",
+          "th": "ขายแบรนด์นำเข้าแบบตัวแทนผู้เดียว รวม Haribo, Walkers และ Barilla"
+        },
+        "src": "mitsu_agent"
+      }
+    ],
+    "brands": {
+      "en": "Broad food distribution plus selected imported confectionery and pasta brands.",
+      "th": "กระจายอาหารกว้าง และแบรนด์ขนมและพาสต้านำเข้าที่คัดเลือก"
+    },
+    "channels": {
+      "en": "National food wholesale.",
+      "th": "ค้าส่งอาหารทั่วประเทศ"
+    },
+    "website": "https://www.mitsubishi-shokuhin.com/en/index.html",
+    "fit": "high",
+    "fitNote": {
+      "en": "National distributor that already acts as a Japan sales agent for imported brands. Confirm whether a juice listing fits its current agency book.",
+      "th": "ผู้จัดจำหน่ายทั่วประเทศที่ทำหน้าที่ตัวแทนขายแบรนด์นำเข้าในญี่ปุ่นอยู่แล้ว ควรยืนยันว่าการวางน้ำผลไม้เข้ากับงานตัวแทนปัจจุบันหรือไม่"
+    },
+    "source": "mitsu",
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate"
+  },
+  {
+    "id": "nacc",
+    "name": "Nippon Access",
+    "nameTh": "นิปปอน แอคเซส",
+    "category": "general",
+    "role": {
+      "en": "Comprehensive food wholesaler, ITOCHU Group",
+      "th": "ผู้ค้าส่งอาหารครบวงจร กลุ่มอิโตชู"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Pin is Tokyo city level",
+      "th": "หมุดระดับเมืองโตเกียว"
+    },
+    "address": "Tokyo (city-level pin)",
+    "lat": 35.6895,
+    "lon": 139.6917,
+    "brands": {
+      "en": "Chilled, frozen, processed foods, drinks, confectionery and imported foods.",
+      "th": "อาหารแช่เย็น แช่แข็ง แปรรูป เครื่องดื่ม ขนม และอาหารนำเข้า"
+    },
+    "channels": {
+      "en": "Supermarkets, convenience stores, drugstores, discount stores and food service.",
+      "th": "ซูเปอร์มาร์เก็ต ร้านสะดวกซื้อ ร้านยา ร้านดิสเคานต์ และฟู้ดเซอร์วิส"
+    },
+    "website": "https://www.nippon-access.co.jp/en/corporate/aboutus/",
+    "fit": "high",
+    "fitNote": {
+      "en": "National wholesaler with retail and food-service coverage. Its subsidiary NIS Foods Service specialises in imported foods.",
+      "th": "ผู้ค้าส่งทั่วประเทศ ครอบคลุมค้าปลีกและฟู้ดเซอร์วิส บริษัทลูก NIS Foods Service เชี่ยวชาญอาหารนำเข้า"
+    },
+    "source": "nacc",
+    "ch": [
+      "MT",
+      "HoReCa"
+    ],
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null
+  },
+  {
+    "id": "nis",
+    "name": "NIS Foods Service",
+    "nameTh": "เอ็นไอเอส ฟู้ดส์ เซอร์วิส",
+    "category": "general",
+    "role": {
+      "en": "Importer and distributor of processed foods and confectionery",
+      "th": "ผู้นำเข้าและจัดจำหน่ายอาหารแปรรูปและขนม"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Nishishinagawa, Shinagawa",
+      "th": "นิชิชินากาวะ ชินากาวะ"
+    },
+    "address": "Sumitomo Fudosan Osaki Garden Tower, 1-1-1 Nishishinagawa, Shinagawa-ku, Tokyo 141-8582",
+    "lat": 35.619,
+    "lon": 139.728,
+    "founded": 1998,
+    "scale": [
+      {
+        "v": {
+          "en": "ITOCHU group company and 100% subsidiary of Nippon Access; Kansai office in Suita",
+          "th": "บริษัทในกลุ่มอิโตชู และบริษัทย่อย 100% ของนิปปอน แอคเซส มีสำนักงานคันไซที่ซุอิตะ"
+        },
+        "src": "nis"
+      }
+    ],
+    "brands": {
+      "en": "Imported foods named on its English page include nutella, SKIPPY, SPAM, FERRERO ROCHER and Lotus Biscoff.",
+      "th": "อาหารนำเข้าที่ระบุในหน้าภาษาอังกฤษ รวม nutella, SKIPPY, SPAM, FERRERO ROCHER และ Lotus Biscoff"
+    },
+    "channels": {
+      "en": "GMS, department stores, specialty stores, convenience stores and drugstores.",
+      "th": "ห้างขนาดใหญ่ ห้างสรรพสินค้า ร้านเฉพาะทาง ร้านสะดวกซื้อ และร้านยา"
+    },
+    "website": "https://www.nis.co.jp/english",
+    "fit": "high",
+    "fitNote": {
+      "en": "Imported-food specialist with a nationwide retail network. Named brands are spreads, canned meat and confectionery, not juice.",
+      "th": "ผู้เชี่ยวชาญอาหารนำเข้า มีเครือข่ายค้าปลีกทั่วประเทศ แบรนด์ที่ระบุเป็นสเปรด เนื้อกระป๋อง และขนม ไม่ใช่น้ำผลไม้"
+    },
+    "source": "nis",
+    "phone": "03-5435-5901",
+    "key": [
+      {
+        "name": "Katsunori Ukai",
+        "title": {
+          "en": "President",
+          "th": "ประธาน"
+        },
+        "asof": {
+          "en": "English profile, checked 23 Dec 2026",
+          "th": "หน้าโปรไฟล์ภาษาอังกฤษ ตรวจเมื่อ 23 ธ.ค. 2026"
+        },
+        "src": "nis"
+      }
+    ],
+    "ch": [
+      "MT"
+    ],
+    "staff": null,
+    "contact": {},
+    "coordNote": "approximate"
+  },
+  {
+    "id": "kato",
+    "name": "Kato Sangyo",
+    "nameTh": "คาโตะ ซังเกียว",
+    "category": "general",
+    "role": {
+      "en": "National food wholesaler",
+      "th": "ผู้ค้าส่งอาหารระดับประเทศ"
+    },
+    "city": "Nishinomiya",
+    "area": {
+      "en": "Hyogo; pin is Nishinomiya city level",
+      "th": "เฮียวโก หมุดระดับเมืองนิชิโนะมิยะ"
+    },
+    "address": "Nishinomiya, Hyogo (city-level pin)",
+    "lat": 34.7376,
+    "lon": 135.3416,
+    "brands": {
+      "en": "Processed foods, confectionery, frozen and chilled foods, and alcohol.",
+      "th": "อาหารแปรรูป ขนม อาหารแช่แข็งและแช่เย็น และเครื่องดื่มแอลกอฮอล์"
+    },
+    "channels": {
+      "en": "National wholesale.",
+      "th": "ค้าส่งทั่วประเทศ"
+    },
+    "website": "https://www.katosangyo.co.jp/en/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Large regional-to-national wholesaler based in Kansai. Useful if the first Japan volumes are west of Tokyo.",
+      "th": "ผู้ค้าส่งรายใหญ่จากระดับภูมิภาคถึงทั่วประเทศ ฐานอยู่คันไซ มีประโยชน์หากล็อตแรกของญี่ปุ่นอยู่ทางตะวันตกของโตเกียว"
+    },
+    "source": "kato",
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null
+  },
+  {
+    "id": "kaldi",
+    "name": "Kaldi Coffee Farm",
+    "nameTh": "แคลดี คอฟฟี่ ฟาร์ม",
+    "category": "general",
+    "role": {
+      "en": "Imported-food and coffee retailer",
+      "th": "ร้านค้าปลีกอาหารนำเข้าและกาแฟ"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Pin is Tokyo city level",
+      "th": "หมุดระดับเมืองโตเกียว"
+    },
+    "address": "Tokyo (city-level pin)",
+    "lat": 35.6595,
+    "lon": 139.7005,
+    "brands": {
+      "en": "Coffee, imported foods, snacks, tea and wine.",
+      "th": "กาแฟ อาหารนำเข้า ขนม ชา และไวน์"
+    },
+    "channels": {
+      "en": "Specialty retail.",
+      "th": "ค้าปลีกเฉพาะทาง"
+    },
+    "website": "https://www.kaldi.co.jp/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Imported-food retailer. A listing door after a Japanese importer is appointed.",
+      "th": "ร้านค้าปลีกอาหารนำเข้า เป็นประตูวางสินค้าหลังแต่งตั้งผู้นำเข้าในญี่ปุ่น"
+    },
+    "source": "kaldi",
+    "ch": [
+      "MT"
+    ],
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null
+  },
+  {
+    "id": "seijo",
+    "name": "Seijo Ishii",
+    "nameTh": "เซโจ อิชิอิ",
+    "category": "general",
+    "role": {
+      "en": "Premium supermarket importing and selling specialty foods",
+      "th": "ซูเปอร์มาร์เก็ตพรีเมียมที่นำเข้าและขายอาหารเฉพาะทาง"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Kanto-centred stores; pin is Tokyo city level",
+      "th": "สาขาเน้นคันโต หมุดระดับเมืองโตเกียว"
+    },
+    "address": "Tokyo (city-level pin)",
+    "lat": 35.658,
+    "lon": 139.701,
+    "founded": 1927,
+    "brands": {
+      "en": "Imported wines, cheeses and gourmet foods.",
+      "th": "ไวน์ ชีส และอาหารกูร์เมนำเข้า"
+    },
+    "channels": {
+      "en": "Premium supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตพรีเมียม"
+    },
+    "website": "https://corporate.seijoishii.com/pages/en",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Premium retailer that says it purchases from Japan and overseas. A listing conversation, not a national distributor.",
+      "th": "ร้านค้าปลีกพรีเมียมที่ระบุว่าจัดซื้อจากญี่ปุ่นและต่างประเทศ เป็นการคุยเรื่องวางสินค้า ไม่ใช่ผู้จัดจำหน่ายทั่วประเทศ"
+    },
+    "source": "seijo",
+    "ch": [
+      "MT"
+    ],
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate"
+  },
+  {
+    "id": "azabu",
+    "name": "National Azabu",
+    "nameTh": "เนชันแนล อาซาบุ",
+    "category": "general",
+    "role": {
+      "en": "International supermarket",
+      "th": "ซูเปอร์มาร์เก็ตนานาชาติ"
+    },
+    "city": "Tokyo",
+    "area": {
+      "en": "Minato / Hiroo area; pin is neighbourhood level",
+      "th": "ย่านมินาโตะ/ฮิโรโอ หมุดระดับย่าน"
+    },
+    "address": "Tokyo (neighbourhood-level pin)",
+    "lat": 35.651,
+    "lon": 139.722,
+    "brands": {
+      "en": "Imported groceries, wine, fruit, vegetables and meat.",
+      "th": "ของชำ ไวน์ ผลไม้ ผัก และเนื้อนำเข้า"
+    },
+    "channels": {
+      "en": "International supermarket retail.",
+      "th": "ค้าปลีกซูเปอร์มาร์เก็ตนานาชาติ"
+    },
+    "website": "https://www.national-azabu.net/",
+    "fit": "low",
+    "fitNote": {
+      "en": "International supermarket used by imported-food shoppers in Tokyo. Small reach compared with national wholesalers.",
+      "th": "ซูเปอร์มาร์เก็ตนานาชาติที่ผู้ซื้ออาหารนำเข้าในโตเกียวใช้ เข้าถึงน้อยกว่าผู้ค้าส่งทั่วประเทศ"
+    },
+    "source": "azabu",
+    "ch": [
+      "MT"
+    ],
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null
+  }
+];
+
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = { high: {en:"High", th:"เหมาะมาก"}, medium: {en:"Medium", th:"ปานกลาง"}, low: {en:"Secondary", th:"รอง"}, conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"} };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+    let activeCat = "all", query = "", sortKey = "fitRank", sortDir = 1, map, markers = {};
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ใช้เฉพาะแหล่งสาธารณะที่ตรวจแล้ว" : "Public sources only, checked for this tab") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + COMPANIES.filter(c => c.fit === "high").map(c => c.name.split(" (")[0]).join(", ") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ไม่เดาอีเมล" : "From each company's own site · no guessed addresses") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      el.querySelector("input").addEventListener("input", (ev) => { query = ev.target.value.trim(); refresh(); });
+    }
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = (c.scale || []).map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' + scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) + t(UI.email) + ': ' + emailHtml(c) + t(UI.key) + ': ' + keyHtml(c);
+    }
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView(MAP_CENTER, MAP_ZOOM);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map); markers[c.id] = m;
+      });
+      map.fitBounds(L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon])), { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>', iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8] });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) => '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>').join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id]; if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      document.querySelector("#dir tbody").innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr><td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td><td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td><td class="emcell">' + emailHtml(c) + '</td><td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td></tr>';
+      }).join("");
+    }
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัดโดยประมาณจากที่ตั้งสำนักงานหรือเมืองที่บริษัทเปิดเผย แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Approximate coordinates from the published office or city. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? PAGE_TITLE.th : PAGE_TITLE.en;
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers(); renderTable();
+    }
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang(); refresh();
+
+  </script>
+<!-- IBO-START -->
+<script>
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
+  <script src="../email-draft.js?v=3"></script>
+</body>
+</html>

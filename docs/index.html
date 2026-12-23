@@ -26,17 +26,34 @@
     .langbar { display: flex; gap: 6px; flex: none; }
     .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
     .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
-    .tabs { display: flex; gap: 4px; overflow-x: auto; }
-    .tabs button { appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 15px; font-weight: 500; padding: 10px 16px; cursor: pointer; white-space: nowrap; }
+    .nav { padding: 0 0 8px; }
+    .regions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .regions button { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
+    .regions button:hover { color: var(--ink); }
+    .regions button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .jump { margin-left: auto; }
+    .jump input { width: min(220px, 42vw); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; }
+    .tabs { display: flex; gap: 4px; overflow-x: auto; margin-top: 4px; }
+    .tabs button { appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
     .tabs button:hover { color: var(--ink); }
     .tabs button.on { color: var(--ink); border-bottom-color: var(--gold); }
-    .tabs button .n { color: var(--muted); font-size: 12px; margin-left: 6px; }
+    .tabs button[hidden] { display: none; }
     .frames { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
     iframe.country { display: none; flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
     iframe.country.on { display: block; }
     .foot { flex: 0 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 6px 20px 8px; color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
     .foot a { color: var(--muted); }
-    @media (max-width: 640px) { h1 { font-size: 22px; } .tabs button { padding: 10px 12px; font-size: 14px; } }
+    @media (max-width: 640px) {
+      h1 { font-size: 22px; }
+      .sub { display: none; }
+      .top .wrap { padding: 10px 12px 0; }
+      .regions button { padding: 5px 10px; font-size: 12px; }
+      .jump { margin-left: 0; width: 100%; }
+      .jump input { width: 100%; }
+      .tabs { flex-wrap: wrap; overflow-x: visible; }
+      .tabs button { padding: 8px 10px; font-size: 13px; }
+      .foot { display: none; }
+    }
   </style>
   <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
   <link rel="stylesheet" href="gate.css" />
@@ -97,20 +114,35 @@
         <div>
           <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
           <h1 data-en="International Business Ops" data-th="International Business Ops · งานธุรกิจต่างประเทศ">International Business Ops</h1>
-          <p class="sub" data-en="Pick a tab: Romania, Kazakhstan, Jordan or Turkey (food importers and distributors), Thailand (domestic strategy, contacts and coconut water collection centers), or Distributor Match (public buyer requests and distributor shortlists)." data-th="เลือกแท็บ: โรมาเนีย คาซัคสถาน จอร์แดน หรือตุรกี (ผู้นำเข้าและผู้จัดจำหน่ายอาหาร) ไทย (กลยุทธ์ในประเทศ ผู้ติดต่อ และล้งรวบรวมน้ำมะพร้าว) หรือจับคู่ตัวแทนจำหน่าย (คำขอจากผู้ซื้อสาธารณะและรายชื่อตัวแทนจำหน่าย)">Pick a tab: Romania, Kazakhstan, Jordan or Turkey (food importers and distributors), Thailand (domestic strategy, contacts and coconut water collection centers), or Distributor Match (public buyer requests and distributor shortlists).</p>
+          <p class="sub" data-en="Pick a region, then a country. Tools holds Distributor Match and Request Country. Batch 2 and Batch 3 markets are listed on Request Country." data-th="เลือกภูมิภาค แล้วเลือกประเทศ เครื่องมือมีจับคู่ตัวแทนจำหน่ายและขอเปิดประเทศ ตลาดชุดที่ 2 และชุดที่ 3 อยู่ในหน้าขอเปิดประเทศ">Pick a region, then a country. Tools holds Distributor Match and Request Country. Batch 2 and Batch 3 markets are listed on Request Country.</p>
         </div>
         <div class="langbar" role="group" aria-label="Language">
           <button type="button" data-lang="en" class="on">EN</button>
           <button type="button" data-lang="th">ไทย</button>
         </div>
       </div>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-c="romania" data-en="Romania" data-th="โรมาเนีย">Romania</button>
-        <button type="button" role="tab" data-c="kazakhstan" data-en="Kazakhstan" data-th="คาซัคสถาน">Kazakhstan</button>
-        <button type="button" role="tab" data-c="jordan" data-en="Jordan" data-th="จอร์แดน">Jordan</button>
-        <button type="button" role="tab" data-c="turkey" data-en="Turkey" data-th="ตุรกี">Turkey</button>
-        <button type="button" role="tab" data-c="thailand" data-en="Thailand" data-th="ไทย">Thailand</button>
-        <button type="button" role="tab" data-c="distributor-match" data-en="Distributor Match" data-th="จับคู่ตัวแทนจำหน่าย">Distributor Match</button>
+      <div class="nav">
+        <div class="regions" role="tablist" aria-label="Regions">
+          <button type="button" data-r="apac" data-en="Asia-Pacific" data-th="เอเชียแปซิฟิก">Asia-Pacific</button>
+          <button type="button" data-r="europe" data-en="Europe" data-th="ยุโรป">Europe</button>
+          <button type="button" data-r="mecis" data-en="Middle East &amp; CIS" data-th="ตะวันออกกลางและ CIS">Middle East &amp; CIS</button>
+          <button type="button" data-r="tools" data-en="Tools" data-th="เครื่องมือ">Tools</button>
+          <label class="jump"><input id="jump" type="search" data-en-placeholder="Jump to country…" data-th-placeholder="ไปที่ประเทศ…" placeholder="Jump to country…" autocomplete="off" /></label>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-c="thailand" data-r="apac" data-en="Thailand" data-th="ไทย">Thailand</button>
+          <button type="button" role="tab" data-c="china" data-r="apac" data-en="China" data-th="จีน">China</button>
+          <button type="button" role="tab" data-c="japan" data-r="apac" data-en="Japan" data-th="ญี่ปุ่น">Japan</button>
+          <button type="button" role="tab" data-c="south-korea" data-r="apac" data-en="South Korea" data-th="เกาหลีใต้">South Korea</button>
+          <button type="button" role="tab" data-c="vietnam" data-r="apac" data-en="Vietnam" data-th="เวียดนาม">Vietnam</button>
+          <button type="button" role="tab" data-c="indonesia" data-r="apac" data-en="Indonesia" data-th="อินโดนีเซีย">Indonesia</button>
+          <button type="button" role="tab" data-c="romania" data-r="europe" data-en="Romania" data-th="โรมาเนีย">Romania</button>
+          <button type="button" role="tab" data-c="turkey" data-r="europe" data-en="Turkey" data-th="ตุรกี">Turkey</button>
+          <button type="button" role="tab" data-c="kazakhstan" data-r="mecis" data-en="Kazakhstan" data-th="คาซัคสถาน">Kazakhstan</button>
+          <button type="button" role="tab" data-c="jordan" data-r="mecis" data-en="Jordan" data-th="จอร์แดน">Jordan</button>
+          <button type="button" role="tab" data-c="distributor-match" data-r="tools" data-en="Distributor Match" data-th="จับคู่ตัวแทนจำหน่าย">Distributor Match</button>
+          <button type="button" role="tab" data-c="request-country" data-r="tools" data-en="Request Country" data-th="ขอเปิดประเทศ">Request Country</button>
+        </div>
       </div>
     </div>
   </div>
@@ -121,6 +153,12 @@
     <iframe class="country" data-c="turkey" title="Turkey" loading="eager"></iframe>
     <iframe class="country" data-c="thailand" title="Thailand" loading="eager"></iframe>
     <iframe class="country" data-c="distributor-match" title="Distributor Match" loading="eager"></iframe>
+    <iframe class="country" data-c="china" title="China" loading="eager"></iframe>
+    <iframe class="country" data-c="japan" title="Japan" loading="eager"></iframe>
+    <iframe class="country" data-c="south-korea" title="South Korea" loading="eager"></iframe>
+    <iframe class="country" data-c="vietnam" title="Vietnam" loading="eager"></iframe>
+    <iframe class="country" data-c="indonesia" title="Indonesia" loading="eager"></iframe>
+    <iframe class="country" data-c="request-country" title="Request Country" loading="eager"></iframe>
   </div>
   <div class="foot">
     <span data-en="Original country pages:" data-th="หน้าเดิมของแต่ละประเทศ:">Original country pages:</span>
@@ -131,7 +169,10 @@
     <a href="https://piyaster11.github.io/malee-distributor-match/" target="_blank" rel="noopener" data-en="Distributor Match original" data-th="หน้าจับคู่ตัวแทนจำหน่ายเดิม">Distributor Match original</a>
   </div>
   <script>
-    const COUNTRIES = ["romania", "kazakhstan", "jordan", "turkey", "thailand", "distributor-match"];
+    const COUNTRIES = ["romania", "kazakhstan", "jordan", "turkey", "thailand", "china", "japan", "south-korea", "vietnam", "indonesia", "distributor-match", "request-country"];
+    const REGION_OF = {};
+    document.querySelectorAll(".tabs button").forEach(b => { REGION_OF[b.dataset.c] = b.dataset.r; });
+    let region = "europe";
     let LANG = "en";
     try { const s = localStorage.getItem("ibo-lang"); if (s === "th" || s === "en") LANG = s; } catch (e) {}
     const frames = {};
@@ -152,10 +193,17 @@
       COUNTRIES.forEach(k => {
         const f = frames[k];
         const on = k === c;
-        if (on && open && !f.getAttribute("src")) f.setAttribute("src", k + "/?embed=1&lang=" + LANG + "&v=2"); /* v=2: pick up fresh country pages (email draft buttons) past the 10-min Pages cache */
+        if (on && open && !f.getAttribute("src")) f.setAttribute("src", k + "/?embed=1&lang=" + LANG + "&v=3");
         f.classList.toggle("on", on);
       });
-      document.querySelectorAll(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.c === c); b.setAttribute("aria-selected", b.dataset.c === c ? "true" : "false"); });
+      region = REGION_OF[c] || region;
+      document.querySelectorAll(".regions button").forEach(b => b.classList.toggle("on", b.dataset.r === region));
+      document.querySelectorAll(".tabs button").forEach(b => {
+        const inRegion = b.dataset.r === region;
+        b.hidden = !inRegion;
+        b.classList.toggle("on", b.dataset.c === c);
+        b.setAttribute("aria-selected", b.dataset.c === c ? "true" : "false");
+      });
       if (push && location.hash !== "#" + c) history.replaceState(null, "", "#" + c);
       sendLang(c);
       try { frames[c].contentWindow.dispatchEvent(new Event("resize")); } catch (e) {}
@@ -163,11 +211,31 @@
     function applyLang() {
       document.documentElement.lang = LANG;
       document.querySelectorAll("[data-en]").forEach(el => { el.textContent = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      const jump = document.getElementById("jump");
+      if (jump) jump.placeholder = LANG === "th" ? jump.dataset.thPlaceholder : jump.dataset.enPlaceholder;
       document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
       document.title = LANG === "th" ? "International Business Ops — มาลี กรุ๊ป" : "International Business Ops — Malee Group";
       COUNTRIES.forEach(sendLang);
     }
     document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.c, true));
+    document.querySelectorAll(".regions button").forEach(b => b.onclick = () => {
+      region = b.dataset.r;
+      const first = document.querySelector('.tabs button[data-r="' + region + '"]');
+      if (first) show(first.dataset.c, true);
+    });
+    const jump = document.getElementById("jump");
+    function jumpTo() {
+      const q = (jump.value || "").trim().toLowerCase();
+      if (!q) return;
+      const hit = COUNTRIES.find(k => {
+        const b = document.querySelector('.tabs button[data-c="' + k + '"]');
+        const label = ((b && (b.dataset.en + " " + b.dataset.th + " " + k)) || k).toLowerCase();
+        return label.includes(q) || k.includes(q);
+      });
+      if (hit) { show(hit, true); jump.value = ""; }
+    }
+    jump.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); jumpTo(); } });
+    jump.addEventListener("change", jumpTo);
     document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.setItem("ibo-lang", LANG); } catch (e) {} applyLang(); });
     window.addEventListener("hashchange", () => { const c = hashCountry(); if (c && c !== current) show(c, false); });
     window.addEventListener("message", (ev) => {
