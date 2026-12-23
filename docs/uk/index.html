@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UK Food Importers &amp; Distributors — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c; --bg-2: #0d0f15; --card: #14161e; --card-2: #1a1d27;
+      --ink: #eceae3; --muted: #9a978c; --line: #2a2d38; --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14); --green: #5ecf9a; --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8; --blue-soft: rgba(122,166,232,.14); --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14); --red: #e08a7a; --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .controls button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    @media (min-width: 1100px) {
+      #table { width: min(1440px, calc(100vw - 40px)); margin-left: calc((100% - min(1440px, 100vw - 40px)) / 2); }
+    }
+    #dir { table-layout: fixed; width: 100%; min-width: 1180px; }
+    #dir th, #dir td { padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
+    #dir th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+    #dir td.webcell, #dir td.emcell, #dir td.kccell { min-width: 0; }
+    #dir td.webcell a, #dir .web a { white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+    #dir td a { white-space: normal; overflow-wrap: break-word; }
+    #dir .em a.mailto, #dir .kc a.mailto { word-break: break-all; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 700px) { #map { height: 420px; } .kpi .val { font-size: 22px; } }
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .pc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .pc-card h3{margin:0 0 8px;font-size:17px}
+    .pc-card h4{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    .pc-web{font-size:12px;font-weight:400;margin-left:6px}
+    .pc-src{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+    .pc-none{font-size:13px;color:var(--muted);margin:4px 0}
+    .pc-ch{margin:4px 0}
+    .pc-lab{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card-2)}
+    .pc-MT{border-color:#4f8fd6}.pc-GT{border-color:#6fb56f}.pc-HoReCa{border-color:#d4b06a}.pc-EC{border-color:#b07fd6}
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+    <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
+      <h1 data-en="UK food importers &amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในสหราชอาณาจักร">UK food importers &amp; distributors</h1>
+      <p data-en="A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Great Britain: Oriental wholesalers, brand distributors, cash-and-carry and foodservice firms." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย มาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ในบริเตนใหญ่ ทั้งผู้ค้าส่งตะวันออก ผู้จัดจำหน่ายแบรนด์ แคชแอนด์แคร์รี และฟู้ดเซอร์วิส">A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Great Britain: Oriental wholesalers, brand distributors, cash-and-carry and foodservice firms.</p>
+      <p><span class="badge mock" data-en="Working list" data-th="รายการทำงาน">Working list</span> <span data-en="Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. SeeWoo UK wholesale site did not open cleanly; the Chinatown retail site did. Booker returned 403 to the automated check and opened in a browser fetch." data-th="รวบรวมเมื่อ 23 ธันวาคม 2026 (เวลาไทย) หมุดเป็นแบบโดยประมาณ เว็บค้าส่ง SeeWoo UK เปิดไม่สมบูรณ์ แต่เว็บร้านไชนาทาวน์เปิดได้ Booker ได้รหัส 403 ในการตรวจอัตโนมัติ แต่เปิดได้เมื่อดึงแบบเบราว์เซอร์">Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. SeeWoo UK wholesale site did not open cleanly; the Chinatown retail site did. Booker returned 403 to the automated check and opened in a browser fetch.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#products-channels" data-en="Channels" data-th="ช่องทาง">Channels</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Twelve companies with live public websites. Oriental wholesalers and brand distributors are the closest first conversations; national grocers usually buy through a specialist importer." data-th="12 บริษัทที่มีเว็บสาธารณะและเปิดได้ ผู้ค้าส่งตะวันออกและผู้จัดจำหน่ายแบรนด์เป็นคู่คุยแรกที่ใกล้ที่สุด ร้านค้าปลีกระดับชาติมักซื้อผ่านผู้นำเข้าเฉพาะทาง">Twelve companies with live public websites. Oriental wholesalers and brand distributors are the closest first conversations; national grocers usually buy through a specialist importer.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลใช้เฉพาะการเข้าถึงตลาดจากแหล่งสาธารณะ ความเข้ากันของสินค้า และแบรนด์น้ำผลไม้หรือน้ำมะพร้าวคู่แข่งที่ระบุชื่อ ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached.</p>
+      <div class="shortlist">
+<article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Wing Yip</h3><div class="cardemail" data-ids="wing"></div><p data-en="Oriental superstores in Birmingham, Manchester, Cricklewood and Croydon, open to trade and public. First conversation for Asian retail placement." data-th="ซูเปอร์สโตร์ตะวันออกที่เบอร์มิงแฮม แมนเชสเตอร์ คริกเกิลวูด และครอยดอน เปิดทั้งลูกค้าธุรกิจและบุคคล เหมาะเริ่มคุยเรื่องวางในค้าปลีกเอเชีย">Oriental superstores in Birmingham, Manchester, Cricklewood and Croydon, open to trade and public. First conversation for Asian retail placement.</p></article>
+<article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Loon Fung</h3><div class="cardemail" data-ids="loon"></div><p data-en="London Oriental retailer and wholesaler with trade delivery. Close first conversation for Thai and Asian grocery." data-th="ผู้ค้าปลีกและค้าส่งตะวันออกในลอนดอน มีบริการส่งให้ร้านค้า เหมาะเริ่มคุยเรื่องของชำไทยและเอเชีย">London Oriental retailer and wholesaler with trade delivery. Close first conversation for Thai and Asian grocery.</p></article>
+<article class="card"><div class="badge conflict" data-en="Category conflict" data-th="ชนหมวดสินค้า">Category conflict</div><h3>Hoo Hing</h3><div class="cardemail" data-ids="hoo"></div><p data-en="Oriental superstores that publicly list Chaokoh and Aroy-D. Category conflict for Malee Coco unless those lines are not exclusive." data-th="ซูเปอร์สโตร์ตะวันออกที่ระบุ Chaokoh และ Aroy-D ต่อสาธารณะ ชนหมวดกับมาลี โคโค่ หากสินค้าเหล่านั้นไม่ใช่เอกสิทธิ์จึงคุยได้">Oriental superstores that publicly list Chaokoh and Aroy-D. Category conflict for Malee Coco unless those lines are not exclusive.</p></article>
+<article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>RH Amar</h3><div class="cardemail" data-ids="rha"></div><p data-en="UK brand distributor for grocery, foodservice and ecommerce, with a High Wycombe warehouse. Useful if Malee wants a national listing partner." data-th="ผู้จัดจำหน่ายแบรนด์ในสหราชอาณาจักรสำหรับของชำ ฟู้ดเซอร์วิส และอีคอมเมิร์ซ มีคลังที่ไฮไวคอมบ์ เหมาะหากมาลีต้องการพาร์ทเนอร์วางสินค้าระดับชาติ">UK brand distributor for grocery, foodservice and ecommerce, with a High Wycombe warehouse. Useful if Malee wants a national listing partner.</p></article>
+      </div>
+    </section>
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ อีเมลและชื่อผู้ติดต่อแสดงเฉพาะเมื่อบริษัทเปิดเผย ขีดหมายถึงไม่เปิดเผยต่อสาธารณะ">Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <colgroup><col style="width:14%"><col style="width:9.5%"><col style="width:7%"><col style="width:14.5%"><col style="width:4.5%"><col style="width:15.5%"><col style="width:9%"><col style="width:10.5%"><col style="width:8.5%"><col style="width:7%"></colgroup>
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block" id="products-channels">
+      <h2 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h2>
+      <p class="lead" data-en="Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so." data-th="ป้ายช่องทางแสดงเฉพาะเมื่อหน้าสาธารณะของบริษัทรบุไว้ แท็บใหม่เหล่านี้ยังไม่ได้รวบรวมรูปสินค้า หากไม่ระบุช่องทาง การ์ดจะบอกไว้">Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so.</p>
+      <div class="pc-grid">
+<article class="pc-card" id="pc-wing"><h3>Wing Yip <a class="pc-web" href="https://wingyip.com/" target="_blank" rel="noopener">wingyip.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="HoReCa: not publicly stated." data-th="HoReCa: ไม่ระบุในแหล่งสาธารณะ">HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-seewoo"><h3>SeeWoo Chinatown <a class="pc-web" href="https://seewoo-chinatown.com/" target="_blank" rel="noopener">seewoo-chinatown.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-loon"><h3>Loon Fung <a class="pc-web" href="https://www.loonfung.co.uk/" target="_blank" rel="noopener">loonfung.co.uk ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="HoReCa: not publicly stated." data-th="HoReCa: ไม่ระบุในแหล่งสาธารณะ">HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-hoo"><h3>Hoo Hing <a class="pc-web" href="https://hoohing.shop/" target="_blank" rel="noopener">hoohing.shop ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="HoReCa: not publicly stated." data-th="HoReCa: ไม่ระบุในแหล่งสาธารณะ">HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-jc"><h3>Japan Centre Wholesale <a class="pc-web" href="https://wholesale.japancentre.com/en" target="_blank" rel="noopener">wholesale.japancentre.com/en ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-long"><h3>Longdan <a class="pc-web" href="https://longdan.co.uk/" target="_blank" rel="noopener">longdan.co.uk ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-rha"><h3>RH Amar <a class="pc-web" href="https://rhamar.com/" target="_blank" rel="noopener">rhamar.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div></article>
+<article class="pc-card" id="pc-cot"><h3>Cotswold Fayre <a class="pc-web" href="https://www.cotswold-fayre.co.uk/" target="_blank" rel="noopener">cotswold-fayre.co.uk ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-book"><h3>Booker <a class="pc-web" href="https://www.booker.co.uk/" target="_blank" rel="noopener">booker.co.uk ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-bid"><h3>Bidfood UK <a class="pc-web" href="https://www.bidfood.co.uk/" target="_blank" rel="noopener">bidfood.co.uk ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-brk"><h3>Brakes <a class="pc-web" href="https://www.brake.co.uk/" target="_blank" rel="noopener">brake.co.uk ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-tesco"><h3>Tesco <a class="pc-web" href="https://www.tesco.com/" target="_blank" rel="noopener">tesco.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+      </div>
+    </section>
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 23 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found." data-th="นำมาจากหน้าสาธารณะของบริษัทเท่านั้น เมื่อเห็นอีเมลนั้น ไม่มีการเดาหรือสร้างอีเมล ขีดหมายถึงไม่พบอีเมลสาธารณะ">Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Pins use approximate city or published-office coordinates. They are not a surveyed door location." data-th="หมุดใช้พิกัดโดยประมาณระดับเมืองหรือสำนักงานที่เปิดเผย ไม่ใช่ตำแหน่งหน้าอาคารที่สำรวจแล้ว">Pins use approximate city or published-office coordinates. They are not a surveyed door location.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons. Company names, addresses and emails stay as published." data-th="ใช้ปุ่ม EN / ไทย ชื่อบริษัท ที่อยู่ และอีเมลคงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons. Company names, addresses and emails stay as published.</span></li>
+        <li><strong data-en="Left out." data-th="สิ่งที่ไม่ได้ใส่">Left out.</strong> <span data-en="SeeWoo UK wholesale (seewoouk.com) failed the automated check and a browser fetch, so the live Chinatown retail site is listed instead. Tesco, Waitrose, Sainsbury’s and Asda returned 403 or timed out on the automated check; Tesco opened in a browser fetch and is included as a secondary retail banner. Korea Foods and Starry Mart returned 403 and were left off." data-th="เว็บค้าส่ง SeeWoo UK (seewoouk.com) ตรวจอัตโนมัติและดึงแบบเบราว์เซอร์ไม่สำเร็จ จึงใส่เว็บร้านไชนาทาวน์ที่เปิดได้แทน Tesco Waitrose Sainsbury’s และ Asda ได้รหัส 403 หรือหมดเวลาในการตรวจอัตโนมัติ Tesco เปิดได้เมื่อดึงแบบเบราว์เซอร์ จึงใส่เป็นแบนเนอร์ค้าปลีกรอง Korea Foods และ Starry Mart ได้รหัส 403 จึงไม่ได้ใส่">SeeWoo UK wholesale (seewoouk.com) failed the automated check and a browser fetch, so the live Chinatown retail site is listed instead. Tesco, Waitrose, Sainsbury’s and Asda returned 403 or timed out on the automated check; Tesco opened in a browser fetch and is included as a secondary retail banner. Korea Foods and Starry Mart returned 403 and were left off.</span></li>
+      </ul>
+    </section>
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Great Britain. After Brexit, GB food law is separate from the EU." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือพืชของมาลีที่จะไปบริเตนใหญ่ หลังเบร็กซิต กฎหมายอาหารของ GB แยกจากสหภาพยุโรป">Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Great Britain. After Brexit, GB food law is separate from the EU.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="FSA and GB retained food law" data-th="FSA และกฎหมายอาหารที่รับมาใช้ใน GB">FSA and GB retained food law</h3>
+          <p data-en="The Food Standards Agency is the GB food-safety authority. After Brexit, Great Britain applies assimilated EU food law plus UK Exit instruments. Northern Ireland still follows EU food law. A Thai or EU pack is not automatically a GB pack." data-th="สำนักงานมาตรฐานอาหารเป็นหน่วยงานความปลอดภัยอาหารของ GB หลังเบร็กซิต บริเตนใหญ่ใช้กฎหมายอาหารสหภาพยุโรปที่รับมาใช้ ร่วมกับกฎหมายหลังออกจากสหภาพยุโรป ไอร์แลนด์เหนือยังใช้กฎหมายอาหารสหภาพยุโรป ฉลากไทยหรือสหภาพยุโรปไม่ได้เป็นฉลาก GB โดยอัตโนมัติ">The Food Standards Agency is the GB food-safety authority. After Brexit, Great Britain applies assimilated EU food law plus UK Exit instruments. Northern Ireland still follows EU food law. A Thai or EU pack is not automatically a GB pack.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Confirm each Malee SKU against current GB rules with the UK importer, and keep Northern Ireland as a separate check." data-th="ยืนยันสินค้ามาลีแต่ละรายการกับกฎ GB ปัจจุบันร่วมกับผู้นำเข้าสหราชอาณาจักร และตรวจไอร์แลนด์เหนือแยกต่างหาก">Confirm each Malee SKU against current GB rules with the UK importer, and keep Northern Ireland as a separate check.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.food.gov.uk/" target="_blank" rel="noopener">FSA</a> · <a href="https://www.gov.uk/guidance/food-labelling-giving-food-information-to-consumers" target="_blank" rel="noopener">GOV.UK food labelling</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Soft Drinks Industry Levy" data-th="ภาษีอุตสาหกรรมเครื่องดื่มไม่มีแอลกอฮอล์">Soft Drinks Industry Levy</h3>
+          <p data-en="GOV.UK lists SDIL rates from 1 April 2026 as £2.08 per 10 litres for drinks with 5g or more and less than 8g sugar per 100ml, and £2.78 per 10 litres at 8g or more. Drinks made with fruit juice and no other added sugar are not liable. Milk drinks of at least 75% milk and qualifying milk substitutes are currently exempt. A July 2026 policy paper says the threshold falls to 4.5g and the milk-based exemptions are removed from 1 January 2028." data-th="GOV.UK ระบุอัตรา SDIL ตั้งแต่ 1 เมษายน 2026 ที่ 2.08 ปอนด์ต่อ 10 ลิตร สำหรับเครื่องดื่มที่มีน้ำตาล 5 กรัมขึ้นไปแต่ไม่ถึง 8 กรัมต่อ 100 มล. และ 2.78 ปอนด์ต่อ 10 ลิตรเมื่อมี 8 กรัมขึ้นไป เครื่องดื่มที่ทำจากน้ำผลไม้และไม่เติมน้ำตาลอื่นไม่อยู่ในข่าย เครื่องดื่มนมที่มีนมอย่างน้อย 75% และนมทดแทนที่เข้าเงื่อนไขยังได้รับยกเว้นในปัจจุบัน เอกสารนโยบายเดือนกรกฎาคม 2026 ระบุว่าเกณฑ์จะลดเหลือ 4.5 กรัม และยกเลิกการยกเว้นเครื่องดื่มนมตั้งแต่วันที่ 1 มกราคม 2028">GOV.UK lists SDIL rates from 1 April 2026 as £2.08 per 10 litres for drinks with 5g or more and less than 8g sugar per 100ml, and £2.78 per 10 litres at 8g or more. Drinks made with fruit juice and no other added sugar are not liable. Milk drinks of at least 75% milk and qualifying milk substitutes are currently exempt. A July 2026 policy paper says the threshold falls to 4.5g and the milk-based exemptions are removed from 1 January 2028.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check each Malee juice, nectar and dairy or plant drink against the current SDIL test before a UK price list. Do not treat 100% juice with no added sugar as liable." data-th="ตรวจน้ำผลไม้ น้ำหวาน และเครื่องดื่มนมหรือพืชของมาลีแต่ละรายการกับเกณฑ์ SDIL ปัจจุบัน ก่อนทำรายการราคาสหราชอาณาจักร อย่าถือว่าน้ำผลไม้ 100% ที่ไม่เติมน้ำตาลอยู่ในข่าย">Check each Malee juice, nectar and dairy or plant drink against the current SDIL test before a UK price list. Do not treat 100% juice with no added sugar as liable.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.gov.uk/guidance/check-if-your-drink-is-liable-for-the-soft-drinks-industry-levy" target="_blank" rel="noopener">SDIL guidance</a> · <a href="https://www.gov.uk/government/publications/changes-to-the-soft-drinks-industry-levy/changes-to-the-soft-drinks-industry-levy-policy-paper" target="_blank" rel="noopener">SDIL changes paper</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Fruit juice names and GB claims" data-th="ชื่อน้ำผลไม้และคำกล่าวอ้างใน GB">Fruit juice names and GB claims</h3>
+          <p data-en="The Fruit Juices and Fruit Nectars (England) Regulations 2013 set reserved names such as fruit juice, juice from concentrate and fruit nectar. Only authorised claims on the Great Britain nutrition and health claims register may be used in GB." data-th="กฎ Fruit Juices and Fruit Nectars (England) Regulations 2013 กำหนดชื่อที่สงวน เช่น fruit juice, juice from concentrate และ fruit nectar ใน GB ใช้ได้เฉพาะคำกล่าวอ้างที่ได้รับอนุญาตในทะเบียนคำกล่าวอ้างโภชนาการและสุขภาพของบริเตนใหญ่">The Fruit Juices and Fruit Nectars (England) Regulations 2013 set reserved names such as fruit juice, juice from concentrate and fruit nectar. Only authorised claims on the Great Britain nutrition and health claims register may be used in GB.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Use the reserved juice name that matches the recipe, and check any vitamin or health line against the GB register." data-th="ใช้ชื่อน้ำผลไม้ที่สงวนให้ตรงกับสูตร และตรวจข้อความวิตามินหรือสุขภาพกับทะเบียน GB">Use the reserved juice name that matches the recipe, and check any vitamin or health line against the GB register.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.legislation.gov.uk/uksi/2013/2775" target="_blank" rel="noopener">Juice regulations</a> · <a href="https://www.gov.uk/government/publications/great-britain-nutrition-and-health-claims-nhc-register" target="_blank" rel="noopener">GB NHC register</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Allergens, nutrition and UK importer address" data-th="สารก่อภูมิแพ้ โภชนาการ และที่อยู่ผู้นำเข้าในสหราชอาณาจักร">Allergens, nutrition and UK importer address</h3>
+          <p data-en="GOV.UK requires the 14 allergens to be emphasised, and nutrition information on most prepacked food. From 1 January 2024, prepacked food sold in GB must show a UK, Channel Islands or Isle of Man address. If the food business is not in GB, the label must show the UK importer’s physical address." data-th="GOV.UK กำหนดให้เน้นสารก่อภูมิแพ้ 14 ชนิด และแสดงข้อมูลโภชนาการบนอาหารบรรจุส่วนใหญ่ ตั้งแต่วันที่ 1 มกราคม 2024 อาหารบรรจุที่ขายใน GB ต้องมีที่อยู่ในสหราชอาณาจักร หมู่เกาะแชนเนล หรือเกาะแมน หากผู้ประกอบการไม่อยู่ใน GB ฉลากต้องแสดงที่อยู่จริงของผู้นำเข้าในสหราชอาณาจักร">GOV.UK requires the 14 allergens to be emphasised, and nutrition information on most prepacked food. From 1 January 2024, prepacked food sold in GB must show a UK, Channel Islands or Isle of Man address. If the food business is not in GB, the label must show the UK importer’s physical address.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Prepare a GB label with emphasised allergens, a nutrition panel, and the UK importer’s postal address before the first shipment." data-th="เตรียมฉลาก GB ที่เน้นสารก่อภูมิแพ้ มีตารางโภชนาการ และที่อยู่ไปรษณีย์ของผู้นำเข้าในสหราชอาณาจักร ก่อนส่งครั้งแรก">Prepare a GB label with emphasised allergens, a nutrition panel, and the UK importer’s postal address before the first shipment.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.gov.uk/guidance/food-labelling-giving-food-information-to-consumers" target="_blank" rel="noopener">Food labelling</a> · <a href="https://www.gov.uk/government/publications/food-allergen-labelling-and-information-requirements-technical-guidance/food-allergen-labelling-and-information-requirements-technical-guidance" target="_blank" rel="noopener">Allergen guidance</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="GB pesticide MRLs, EPR and DRS" data-th="ค่าสารตกค้าง GB, EPR และระบบมัดจำภาชนะ">GB pesticide MRLs, EPR and DRS</h3>
+          <p data-en="HSE lists GB maximum residue levels in the GB MRL Statutory Register. Packaging EPR already requires registration and data reporting for obligated producers. The UK Deposit Return Scheme for PET, steel and aluminium drinks containers of 150ml to 3 litres is scheduled to launch in October 2027." data-th="HSE แสดงค่าสารตกค้างสูงสุดของ GB ในทะเบียน GB MRL Statutory Register ระบบ EPR บรรจุภัณฑ์กำหนดให้ผู้ผลิตที่เข้าข่ายขึ้นทะเบียนและรายงานข้อมูลแล้ว ระบบมัดจำภาชนะเครื่องดื่มของสหราชอาณาจักรสำหรับขวด PET เหล็ก และอะลูมิเนียมขนาด 150 มล. ถึง 3 ลิตร มีกำหนดเริ่มตุลาคม 2027">HSE lists GB maximum residue levels in the GB MRL Statutory Register. Packaging EPR already requires registration and data reporting for obligated producers. The UK Deposit Return Scheme for PET, steel and aluminium drinks containers of 150ml to 3 litres is scheduled to launch in October 2027.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check fruit residues against the GB MRL register, and ask the importer who is the obligated packaging producer for EPR and later DRS." data-th="ตรวจสารตกค้างในผลไม้กับทะเบียน GB MRL และถามผู้นำเข้าว่าใครเป็นผู้ผลิตบรรจุภัณฑ์ที่เข้าข่าย EPR และระบบมัดจำในภายหลัง">Check fruit residues against the GB MRL register, and ask the importer who is the obligated packaging producer for EPR and later DRS.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.hse.gov.uk/pesticides/mrls/register.htm" target="_blank" rel="noopener">HSE GB MRL register</a> · <a href="https://www.gov.uk/government/collections/extended-producer-responsibility-for-packaging" target="_blank" rel="noopener">EPR packaging</a> · <a href="https://www.gov.uk/government/publications/deposit-return-scheme-for-drinks-containers-policy-statement/deposit-return-scheme-for-drinks-containers-policy-statement" target="_blank" rel="noopener">DRS policy</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches." data-th="ตรวจเมื่อ 23 ธันวาคม 2026 จากหน้าหน่วยงานทางการ รายงาน USDA FAS หรือแหล่งที่อ้าง กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย พอร์ทัลราชการบางแห่งต้องเปิดในเบราว์เซอร์หรือให้ผู้นำเข้าตรวจ หากระบบบล็อกการดึงอัตโนมัติ">Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches.</p>
+    </section>
+  </main>
+  <footer>
+    <div data-en="UK Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion." data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในสหราชอาณาจักร · รวบรวม 23 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ใช้คุยภายในมาลี กรุ๊ป">UK Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const PAGE_TITLE = {"en": "UK Food Importers & Distributors — Malee Group", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในสหราชอาณาจักร — มาลี กรุ๊ป"};
+const MAP_CENTER = [54.0, -2.5];
+const MAP_ZOOM = 6;
+const SRC = {
+  "wing": [
+    "Wing Yip — contact",
+    "https://wingyip.com/contact/"
+  ],
+  "seewoo": [
+    "SeeWoo Chinatown — home",
+    "https://seewoo-chinatown.com/"
+  ],
+  "loon": [
+    "Loon Fung — home",
+    "https://www.loonfung.co.uk/"
+  ],
+  "hoo": [
+    "Hoo Hing — home",
+    "https://hoohing.shop/"
+  ],
+  "jc": [
+    "Japan Centre Wholesale — home",
+    "https://wholesale.japancentre.com/en"
+  ],
+  "long": [
+    "Longdan — home",
+    "https://longdan.co.uk/"
+  ],
+  "rha": [
+    "RH Amar — home",
+    "https://rhamar.com/"
+  ],
+  "cot": [
+    "Cotswold Fayre — home",
+    "https://www.cotswold-fayre.co.uk/"
+  ],
+  "book": [
+    "Booker — home",
+    "https://www.booker.co.uk/"
+  ],
+  "bid": [
+    "Bidfood UK — home",
+    "https://www.bidfood.co.uk/"
+  ],
+  "brk": [
+    "Brakes — home",
+    "https://www.brake.co.uk/"
+  ],
+  "tesco": [
+    "Tesco — home",
+    "https://www.tesco.com/"
+  ],
+  "fsa": [
+    "Food Standards Agency",
+    "https://www.food.gov.uk/"
+  ],
+  "label": [
+    "GOV.UK — Food labelling",
+    "https://www.gov.uk/guidance/food-labelling-giving-food-information-to-consumers"
+  ],
+  "allergen": [
+    "GOV.UK — Allergen labelling guidance",
+    "https://www.gov.uk/government/publications/food-allergen-labelling-and-information-requirements-technical-guidance/food-allergen-labelling-and-information-requirements-technical-guidance"
+  ],
+  "nhc": [
+    "GOV.UK — GB nutrition and health claims register",
+    "https://www.gov.uk/government/publications/great-britain-nutrition-and-health-claims-nhc-register"
+  ],
+  "sdil": [
+    "GOV.UK — Soft Drinks Industry Levy",
+    "https://www.gov.uk/guidance/check-if-your-drink-is-liable-for-the-soft-drinks-industry-levy"
+  ],
+  "sdilchg": [
+    "GOV.UK — Changes to the Soft Drinks Industry Levy",
+    "https://www.gov.uk/government/publications/changes-to-the-soft-drinks-industry-levy/changes-to-the-soft-drinks-industry-levy-policy-paper"
+  ],
+  "juice": [
+    "Fruit Juices and Fruit Nectars (England) Regulations 2013",
+    "https://www.legislation.gov.uk/uksi/2013/2775"
+  ],
+  "mrl": [
+    "HSE — GB MRL Statutory Register",
+    "https://www.hse.gov.uk/pesticides/mrls/register.htm"
+  ],
+  "epr": [
+    "GOV.UK — EPR for packaging",
+    "https://www.gov.uk/government/collections/extended-producer-responsibility-for-packaging"
+  ],
+  "drs": [
+    "GOV.UK — Deposit Return Scheme policy statement",
+    "https://www.gov.uk/government/publications/deposit-return-scheme-for-drinks-containers-policy-statement/deposit-return-scheme-for-drinks-containers-policy-statement"
+  ]
+};
+const COMPANIES = [
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: family business since the 1970s; 4,500+ products; four superstores.",
+          "th": "หน้าแรก: ธุรกิจครอบครัวตั้งแต่ทศวรรษ 1970 สินค้ากว่า 4,500 รายการ ซูเปอร์สโตร์ 4 แห่ง"
+        },
+        "src": "wing"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "wing",
+    "name": "Wing Yip",
+    "nameTh": "วิง ยิป",
+    "category": "asian",
+    "role": {
+      "en": "Oriental grocery superstore",
+      "th": "ซูเปอร์สโตร์ของชำตะวันออก"
+    },
+    "city": "Birmingham",
+    "area": {
+      "en": "Birmingham superstore; other sites in Manchester and London",
+      "th": "ซูเปอร์สโตร์เบอร์มิงแฮม มีสาขาแมนเชสเตอร์และลอนดอน"
+    },
+    "address": "375 Nechells Park Road, Nechells, Birmingham, B7 5NT",
+    "lat": 52.49,
+    "lon": -1.875,
+    "brands": {
+      "en": "Oriental ingredients, canned, frozen and packaged goods from the Far East, as stated on the contact page.",
+      "th": "วัตถุดิบตะวันออก ของกระป๋อง แช่แข็ง และบรรจุภัณฑ์จากตะวันออกไกล ตามหน้าติดต่อ"
+    },
+    "channels": {
+      "en": "Trade and public superstores. The FAQ says trade accounts and delivery are no longer offered.",
+      "th": "ซูเปอร์สโตร์สำหรับธุรกิจและบุคคล หน้าคำถามที่พบบ่อยระบุว่าไม่มีบัญชีการค้าและบริการส่งแล้ว"
+    },
+    "website": "https://wingyip.com/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Leading UK Oriental grocer with four superstores and 4,500+ products. Confirm current buying route because trade delivery is no longer offered.",
+      "th": "ผู้ค้าของชำตะวันออกชั้นนำในสหราชอาณาจักร มี 4 ซูเปอร์สโตร์และสินค้ากว่า 4,500 รายการ ควรยืนยันช่องทางจัดซื้อปัจจุบัน เพราะไม่มีบริการส่งให้ร้านค้าแล้ว"
+    },
+    "source": "wing",
+    "phone": "0121 327 6618",
+    "ch": [
+      "MT",
+      "GT"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "info@seewoo-chinatown.com",
+      "kind": {
+        "en": "Shop contact",
+        "th": "ติดต่อร้าน"
+      },
+      "src": "seewoo"
+    },
+    "coordNote": "approximate",
+    "founded": 1975,
+    "id": "seewoo",
+    "name": "SeeWoo Chinatown",
+    "nameTh": "ซีวู ไชนาทาวน์",
+    "category": "asian",
+    "role": {
+      "en": "Asian supermarket",
+      "th": "ซูเปอร์มาร์เก็ตเอเชีย"
+    },
+    "city": "London",
+    "area": {
+      "en": "Chinatown flagship, Lisle Street",
+      "th": "ร้านหลักไชนาทาวน์ ถนนไลเซิล"
+    },
+    "address": "18-21 Lisle Street, London, WC2H 7BA",
+    "lat": 51.5114,
+    "lon": -0.1306,
+    "brands": {
+      "en": "Asian grocery including snacks, tea and drinks, as listed on the Chinatown site.",
+      "th": "ของชำเอเชีย รวมขนม ชา และเครื่องดื่ม ตามเว็บร้านไชนาทาวน์"
+    },
+    "channels": {
+      "en": "Retail supermarket serving home cooks, restaurants and visitors.",
+      "th": "ซูเปอร์มาร์เก็ตค้าปลีกสำหรับผู้ทำอาหารที่บ้าน ร้านอาหาร และผู้มาเยือน"
+    },
+    "website": "https://seewoo-chinatown.com/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Chinatown supermarket established in 1975. The wholesale site did not open, so this row uses the live retail site.",
+      "th": "ซูเปอร์มาร์เก็ตไชนาทาวน์ก่อตั้งปี 1975 เว็บค้าส่งเปิดไม่ได้ แถวนี้จึงใช้เว็บค้าปลีกที่เปิดได้"
+    },
+    "source": "seewoo",
+    "phone": "+44 (0)20 7439 8325",
+    "ch": [
+      "MT"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: five London locations and trade delivery.",
+          "th": "หน้าแรก: 5 สาขาในลอนดอน และบริการส่งให้ร้านค้า"
+        },
+        "src": "loon"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "loon",
+    "name": "Loon Fung",
+    "nameTh": "ลูน ฟุง",
+    "category": "asian",
+    "role": {
+      "en": "Oriental grocery retail and wholesale",
+      "th": "ค้าปลีกและค้าส่งของชำตะวันออก"
+    },
+    "city": "London",
+    "area": {
+      "en": "Five London locations",
+      "th": "5 สาขาในลอนดอน"
+    },
+    "address": "London (city-level pin)",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "brands": {
+      "en": "Far Eastern groceries for retail and trade.",
+      "th": "ของชำตะวันออกไกลสำหรับค้าปลีกและร้านค้า"
+    },
+    "channels": {
+      "en": "Stores open seven days; trade delivery to businesses.",
+      "th": "ร้านเปิด 7 วัน มีบริการส่งให้ธุรกิจ"
+    },
+    "website": "https://www.loonfung.co.uk/",
+    "fit": "high",
+    "fitNote": {
+      "en": "London Oriental wholesaler-retailer with trade delivery. Strong first conversation for Asian grocery.",
+      "th": "ผู้ค้าส่งและค้าปลีกตะวันออกในลอนดอน มีบริการส่งให้ร้านค้า เหมาะเริ่มคุยเรื่องของชำเอเชีย"
+    },
+    "source": "loon",
+    "ch": [
+      "MT",
+      "GT"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "hoo",
+    "name": "Hoo Hing",
+    "nameTh": "ฮู ฮิง",
+    "category": "asian",
+    "role": {
+      "en": "Oriental grocery superstore",
+      "th": "ซูเปอร์สโตร์ของชำตะวันออก"
+    },
+    "city": "London",
+    "area": {
+      "en": "South East superstores, including Park Royal",
+      "th": "ซูเปอร์สโตร์ภาคตะวันออกเฉียงใต้ รวมพาร์ครอยัล"
+    },
+    "address": "London / South East (city-level pin)",
+    "lat": 51.53,
+    "lon": -0.28,
+    "brands": {
+      "en": "Home page names Chaokoh, Aroy-D, Mae Ploy and other Asian brands.",
+      "th": "หน้าแรกระบุ Chaokoh Aroy-D Mae Ploy และแบรนด์เอเชียอื่น"
+    },
+    "channels": {
+      "en": "Superstores, home delivery and local delivery within 5 miles.",
+      "th": "ซูเปอร์สโตร์ ส่งถึงบ้าน และส่งในรัศมี 5 ไมล์"
+    },
+    "website": "https://hoohing.shop/",
+    "fit": "conflict",
+    "fitNote": {
+      "en": "Publicly lists Chaokoh and Aroy-D coconut brands. Category conflict for Malee Coco unless those lines are not exclusive.",
+      "th": "ระบุแบรนด์มะพร้าว Chaokoh และ Aroy-D ต่อสาธารณะ ชนหมวดกับมาลี โคโค่ หากสินค้าเหล่านั้นไม่ใช่เอกสิทธิ์จึงคุยได้"
+    },
+    "source": "hoo",
+    "phone": "020 8548 3636",
+    "ch": [
+      "MT",
+      "GT",
+      "EC"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "wholesale@japancentre.com",
+      "kind": {
+        "en": "Wholesale team",
+        "th": "ทีมค้าส่ง"
+      },
+      "src": "jc"
+    },
+    "coordNote": "approximate",
+    "founded": 1976,
+    "id": "jc",
+    "name": "Japan Centre Wholesale",
+    "nameTh": "เจแปน เซ็นเตอร์ โฮลเซล",
+    "category": "asian",
+    "role": {
+      "en": "Japanese food and drink wholesaler",
+      "th": "ผู้ค้าส่งอาหารและเครื่องดื่มญี่ปุ่น"
+    },
+    "city": "London",
+    "area": {
+      "en": "UK trade wholesale; pin is London",
+      "th": "ค้าส่งธุรกิจในสหราชอาณาจักร หมุดที่ลอนดอน"
+    },
+    "address": "United Kingdom trade site (city-level pin)",
+    "lat": 51.515,
+    "lon": -0.072,
+    "brands": {
+      "en": "Japanese food and drink for UK businesses, including Pocari Sweat and other drinks.",
+      "th": "อาหารและเครื่องดื่มญี่ปุ่นสำหรับธุรกิจในสหราชอาณาจักร รวม Pocari Sweat และเครื่องดื่มอื่น"
+    },
+    "channels": {
+      "en": "Trade-only wholesale to UK businesses.",
+      "th": "ค้าส่งเฉพาะธุรกิจในสหราชอาณาจักร"
+    },
+    "website": "https://wholesale.japancentre.com/en",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Japanese wholesale specialist since 1976. Narrower than a pan-Asian importer, useful for restaurant and specialist retail.",
+      "th": "ผู้เชี่ยวชาญค้าส่งญี่ปุ่นตั้งแต่ปี 1976 แคบกว่าผู้นำเข้าเอเชียหลายชาติ แต่เหมาะกับร้านอาหารและค้าปลีกเฉพาะทาง"
+    },
+    "source": "jc",
+    "ch": [
+      "GT",
+      "HoReCa"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "long",
+    "name": "Longdan",
+    "nameTh": "ลองดาน",
+    "category": "asian",
+    "role": {
+      "en": "Asian grocery retailer",
+      "th": "ผู้ค้าปลีกของชำเอเชีย"
+    },
+    "city": "London",
+    "area": {
+      "en": "Online Asian grocery; pin is London",
+      "th": "ของชำเอเชียออนไลน์ หมุดที่ลอนดอน"
+    },
+    "address": "London (city-level pin)",
+    "lat": 51.52,
+    "lon": -0.1,
+    "brands": {
+      "en": "Vietnamese, Korean, Japanese and other Asian grocery, including juices and drinks.",
+      "th": "ของชำเวียดนาม เกาหลี ญี่ปุ่น และเอเชียอื่น รวมน้ำผลไม้และเครื่องดื่ม"
+    },
+    "channels": {
+      "en": "Online store with delivery.",
+      "th": "ร้านออนไลน์พร้อมบริการส่ง"
+    },
+    "website": "https://longdan.co.uk/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Asian grocery banner with a public online range. Useful for ethnic retail, usually reached as a listing account.",
+      "th": "แบนเนอร์ของชำเอเชียที่มีสินค้าออนไลน์สาธารณะ เหมาะกับค้าปลีกชาติพันธุ์ โดยทั่วไปเข้าในฐานะบัญชีวางสินค้า"
+    },
+    "source": "long",
+    "ch": [
+      "MT",
+      "EC"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": 1945,
+    "id": "rha",
+    "name": "RH Amar",
+    "nameTh": "อาร์เอช อามาร์",
+    "category": "general",
+    "role": {
+      "en": "Ambient grocery brand distributor",
+      "th": "ผู้จัดจำหน่ายแบรนด์ของชำแบบไม่ต้องแช่"
+    },
+    "city": "High Wycombe",
+    "area": {
+      "en": "Warehouse, High Wycombe",
+      "th": "คลังที่ไฮไวคอมบ์"
+    },
+    "address": "Unit A, Coronation Road, High Wycombe, HP12 3TA",
+    "lat": 51.6286,
+    "lon": -0.7482,
+    "brands": {
+      "en": "Distributes food and drink brands such as Kikkoman, Mutti and Mazzetti, as named on the home page.",
+      "th": "จัดจำหน่ายแบรนด์อาหารและเครื่องดื่ม เช่น Kikkoman Mutti และ Mazzetti ตามหน้าแรก"
+    },
+    "channels": {
+      "en": "Retail, online, convenience, foodservice and cash and carry.",
+      "th": "ค้าปลีก ออนไลน์ ร้านสะดวกซื้อ ฟู้ดเซอร์วิส และแคชแอนด์แคร์รี"
+    },
+    "website": "https://rhamar.com/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Full-service UK distributor founded in 1945, serving 700+ customers from a BRC AA warehouse. Strong national listing path.",
+      "th": "ผู้จัดจำหน่ายครบวงจรในสหราชอาณาจักร ก่อตั้งปี 1945 ให้บริการลูกค้ากว่า 700 รายจากคลัง BRC AA ช่องทางวางสินค้าระดับชาติที่แข็ง"
+    },
+    "source": "rha",
+    "phone": "+44 (0) 1494 530 200",
+    "ch": [
+      "MT",
+      "GT",
+      "HoReCa",
+      "EC"
+    ],
+    "webNote": {
+      "en": "The contact email on the page was Cloudflare-obfuscated, so it is left blank.",
+      "th": "อีเมลติดต่อบนหน้าเว็บถูกปิดบังด้วย Cloudflare จึงเว้นว่าง"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "sales@cotswold-fayre.co.uk",
+      "kind": {
+        "en": "Sales",
+        "th": "ฝ่ายขาย"
+      },
+      "src": "cot"
+    },
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "cot",
+    "name": "Cotswold Fayre",
+    "nameTh": "คอตส์โวลด์ แฟร์",
+    "category": "general",
+    "role": {
+      "en": "Fine food wholesaler",
+      "th": "ผู้ค้าส่งอาหารพรีเมียม"
+    },
+    "city": "Theale",
+    "area": {
+      "en": "Theale, Reading",
+      "th": "ธีล เรดดิง"
+    },
+    "address": "The Clock House, 22 High Street, Theale, Reading, RG7 5AW",
+    "lat": 51.436,
+    "lon": -1.076,
+    "brands": {
+      "en": "Premium food and drink from 450+ brands for independent retailers.",
+      "th": "อาหารและเครื่องดื่มพรีเมียมจากกว่า 450 แบรนด์ สำหรับร้านค้าอิสระ"
+    },
+    "channels": {
+      "en": "Farm shops, delis, garden centres, food halls and cafés.",
+      "th": "ร้านฟาร์ม เดลี การ์เดนเซ็นเตอร์ ฟู้ดฮอลล์ และคาเฟ่"
+    },
+    "website": "https://www.cotswold-fayre.co.uk/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "Fine-food wholesaler for independent retail. Useful for premium juice placement, narrower than a national cash-and-carry.",
+      "th": "ผู้ค้าส่งอาหารพรีเมียมสำหรับค้าปลีกอิสระ เหมาะวางน้ำผลไม้พรีเมียม แต่แคบกว่าแคชแอนด์แคร์รีระดับชาติ"
+    },
+    "source": "cot",
+    "phone": "03452 606060",
+    "ch": [
+      "GT",
+      "HoReCa"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: 192 local stores nationwide.",
+          "th": "หน้าแรก: ร้านท้องถิ่น 192 แห่งทั่วประเทศ"
+        },
+        "src": "book"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "book",
+    "name": "Booker",
+    "nameTh": "บุกเกอร์",
+    "category": "general",
+    "role": {
+      "en": "Cash and carry and foodservice wholesaler",
+      "th": "แคชแอนด์แคร์รีและค้าส่งฟู้ดเซอร์วิส"
+    },
+    "city": "United Kingdom",
+    "area": {
+      "en": "192 local stores nationwide",
+      "th": "ร้านท้องถิ่น 192 แห่งทั่วประเทศ"
+    },
+    "address": "United Kingdom (network-level pin)",
+    "lat": 52.04,
+    "lon": -0.76,
+    "brands": {
+      "en": "Food, drink and convenience range for retail and foodservice businesses.",
+      "th": "อาหาร เครื่องดื่ม และสินค้าสะดวกซื้อสำหรับธุรกิจค้าปลีกและฟู้ดเซอร์วิส"
+    },
+    "channels": {
+      "en": "Walk-in stores, click and collect, and delivery. Serves restaurants and takeaways.",
+      "th": "ร้านแบบเดินเข้า คลิกแอนด์คอลเลกต์ และบริการส่ง ให้บริการร้านอาหารและร้านซื้อกลับ"
+    },
+    "website": "https://www.booker.co.uk/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "National cash-and-carry for independent retail and foodservice. Usually reached after a specialist importer listing.",
+      "th": "แคชแอนด์แคร์รีระดับชาติสำหรับค้าปลีกอิสระและฟู้ดเซอร์วิส โดยทั่วไปเข้าหลังจากมีผู้นำเข้าเฉพาะทางวางสินค้าแล้ว"
+    },
+    "source": "book",
+    "ch": [
+      "GT",
+      "HoReCa"
+    ],
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: 26 UK sites and 45,000+ caterers.",
+          "th": "หน้าแรก: 26 แห่งในสหราชอาณาจักร และผู้จัดเลี้ยงกว่า 45,000 ราย"
+        },
+        "src": "bid"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "bid",
+    "name": "Bidfood UK",
+    "nameTh": "บิดฟู้ด สหราชอาณาจักร",
+    "category": "horeca",
+    "role": {
+      "en": "Foodservice wholesaler",
+      "th": "ผู้ค้าส่งฟู้ดเซอร์วิส"
+    },
+    "city": "United Kingdom",
+    "area": {
+      "en": "26 sites spanning the UK",
+      "th": "26 แห่งทั่วสหราชอาณาจักร"
+    },
+    "address": "United Kingdom (network-level pin)",
+    "lat": 51.5,
+    "lon": -0.12,
+    "brands": {
+      "en": "More than 10,000 frozen, ambient and chilled products for caterers.",
+      "th": "สินค้าแช่แข็ง ไม่ต้องแช่ และแช่เย็นกว่า 10,000 รายการสำหรับผู้จัดเลี้ยง"
+    },
+    "channels": {
+      "en": "Foodservice: hotels, restaurants, pubs, hospitals, coffee shops and more.",
+      "th": "ฟู้ดเซอร์วิส: โรงแรม ร้านอาหาร ผับ โรงพยาบาล ร้านกาแฟ และอื่น ๆ"
+    },
+    "website": "https://www.bidfood.co.uk/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "National foodservice wholesaler supplying 45,000+ caterers. Secondary for a first Malee listing unless a foodservice importer is already in place.",
+      "th": "ผู้ค้าส่งฟู้ดเซอร์วิสระดับชาติที่ส่งให้ผู้จัดเลี้ยงกว่า 45,000 ราย เป็นคู่คุยรองสำหรับการวางสินค้ามาลีครั้งแรก หากยังไม่มีผู้นำเข้าฟู้ดเซอร์วิส"
+    },
+    "source": "bid",
+    "ch": [
+      "HoReCa"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: more than 60 years of experience.",
+          "th": "หน้าแรก: ประสบการณ์กว่า 60 ปี"
+        },
+        "src": "brk"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "brk",
+    "name": "Brakes",
+    "nameTh": "เบรกส์",
+    "category": "horeca",
+    "role": {
+      "en": "Foodservice wholesaler",
+      "th": "ผู้ค้าส่งฟู้ดเซอร์วิส"
+    },
+    "city": "Ashford",
+    "area": {
+      "en": "Registered office, Ashford, Kent",
+      "th": "สำนักงานจดทะเบียนที่แอชฟอร์ด เคนต์"
+    },
+    "address": "Enterprise House, Eureka Business Park, Ashford, Kent, TN25 4AG",
+    "lat": 51.146,
+    "lon": 0.875,
+    "brands": {
+      "en": "Wholesale food and drink for catering, including Halal and other dietary ranges.",
+      "th": "อาหารและเครื่องดื่มค้าส่งสำหรับจัดเลี้ยง รวมสินค้าฮาลาลและอาหารเฉพาะทาง"
+    },
+    "channels": {
+      "en": "Foodservice: pubs, hotels, restaurants, care, coffee shops, education and healthcare.",
+      "th": "ฟู้ดเซอร์วิส: ผับ โรงแรม ร้านอาหาร การดูแล ร้านกาแฟ การศึกษา และสาธารณสุข"
+    },
+    "website": "https://www.brake.co.uk/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "UK foodservice wholesaler, part of Sysco GB. Secondary path for HoReCa placement.",
+      "th": "ผู้ค้าส่งฟู้ดเซอร์วิสในสหราชอาณาจักร ในกลุ่ม Sysco GB ช่องทางรองสำหรับวางใน HoReCa"
+    },
+    "source": "brk",
+    "ch": [
+      "HoReCa"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "tesco",
+    "name": "Tesco",
+    "nameTh": "เทสโก้",
+    "category": "general",
+    "role": {
+      "en": "Supermarket chain",
+      "th": "เชนซูเปอร์มาร์เก็ต"
+    },
+    "city": "United Kingdom",
+    "area": {
+      "en": "National grocery banner",
+      "th": "แบนเนอร์ของชำระดับชาติ"
+    },
+    "address": "United Kingdom (network-level pin)",
+    "lat": 51.507,
+    "lon": -0.128,
+    "brands": {
+      "en": "Grocery retail including food and drink.",
+      "th": "ค้าปลีกของชำ รวมอาหารและเครื่องดื่ม"
+    },
+    "channels": {
+      "en": "Supermarkets and online grocery.",
+      "th": "ซูเปอร์มาร์เก็ตและของชำออนไลน์"
+    },
+    "website": "https://www.tesco.com/",
+    "fit": "low",
+    "fitNote": {
+      "en": "National grocer. Usually reached through a UK importer or brand distributor, not as a first conversation.",
+      "th": "ร้านของชำระดับชาติ โดยทั่วไปเข้าผ่านผู้นำเข้าหรือผู้จัดจำหน่ายแบรนด์ในสหราชอาณาจักร ไม่ใช่คู่คุยแรก"
+    },
+    "source": "tesco",
+    "ch": [
+      "MT",
+      "EC"
+    ],
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  }
+];
+
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = { high: {en:"High", th:"เหมาะมาก"}, medium: {en:"Medium", th:"ปานกลาง"}, low: {en:"Secondary", th:"รอง"}, conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"} };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+    let activeCat = "all", query = "", sortKey = "fitRank", sortDir = 1, map, markers = {};
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ใช้เฉพาะแหล่งสาธารณะที่ตรวจแล้ว" : "Public sources only, checked for this tab") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + COMPANIES.filter(c => c.fit === "high").map(c => c.name.split(" (")[0]).join(", ") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ไม่เดาอีเมล" : "From each company's own site · no guessed addresses") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      el.querySelector("input").addEventListener("input", (ev) => { query = ev.target.value.trim(); refresh(); });
+    }
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = (c.scale || []).map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' + scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) + t(UI.email) + ': ' + emailHtml(c) + t(UI.key) + ': ' + keyHtml(c);
+    }
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView(MAP_CENTER, MAP_ZOOM);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map); markers[c.id] = m;
+      });
+      map.fitBounds(L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon])), { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>', iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8] });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) => '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>').join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id]; if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      document.querySelector("#dir tbody").innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr><td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td><td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td><td class="emcell">' + emailHtml(c) + '</td><td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td></tr>';
+      }).join("");
+    }
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัดโดยประมาณจากที่ตั้งสำนักงานหรือเมืองที่บริษัทเปิดเผย แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Approximate coordinates from the published office or city. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? PAGE_TITLE.th : PAGE_TITLE.en;
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers(); renderTable();
+    }
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang(); refresh();
+
+  </script>
+<!-- IBO-START -->
+<script>
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
+  <script src="../email-draft.js?v=5"></script>
+</body>
+</html>

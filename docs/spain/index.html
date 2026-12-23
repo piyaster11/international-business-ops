@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spain Food Importers &amp; Distributors — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c; --bg-2: #0d0f15; --card: #14161e; --card-2: #1a1d27;
+      --ink: #eceae3; --muted: #9a978c; --line: #2a2d38; --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14); --green: #5ecf9a; --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8; --blue-soft: rgba(122,166,232,.14); --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14); --red: #e08a7a; --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .controls button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    @media (min-width: 1100px) {
+      #table { width: min(1440px, calc(100vw - 40px)); margin-left: calc((100% - min(1440px, 100vw - 40px)) / 2); }
+    }
+    #dir { table-layout: fixed; width: 100%; min-width: 1180px; }
+    #dir th, #dir td { padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
+    #dir th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+    #dir td.webcell, #dir td.emcell, #dir td.kccell { min-width: 0; }
+    #dir td.webcell a, #dir .web a { white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+    #dir td a { white-space: normal; overflow-wrap: break-word; }
+    #dir .em a.mailto, #dir .kc a.mailto { word-break: break-all; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 700px) { #map { height: 420px; } .kpi .val { font-size: 22px; } }
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .pc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .pc-card h3{margin:0 0 8px;font-size:17px}
+    .pc-card h4{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    .pc-web{font-size:12px;font-weight:400;margin-left:6px}
+    .pc-src{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+    .pc-none{font-size:13px;color:var(--muted);margin:4px 0}
+    .pc-ch{margin:4px 0}
+    .pc-lab{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card-2)}
+    .pc-MT{border-color:#4f8fd6}.pc-GT{border-color:#6fb56f}.pc-HoReCa{border-color:#d4b06a}.pc-EC{border-color:#b07fd6}
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+    <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
+      <h1 data-en="Spain food importers &amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในสเปน">Spain food importers &amp; distributors</h1>
+      <p data-en="A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Spain: Asian importers, HoReCa wholesalers and national grocery banners." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย มาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ในสเปน ทั้งผู้นำเข้าเอเชีย ผู้ค้าส่ง HoReCa และแบนเนอร์ของชำระดับชาติ">A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Spain: Asian importers, HoReCa wholesalers and national grocery banners.</p>
+      <p><span class="badge mock" data-en="Working list" data-th="รายการทำงาน">Working list</span> <span data-en="Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. Makro and El Corte Inglés returned 403 to the automated check and opened in a browser fetch. Carrefour Spain and DIA returned 403 and were left off." data-th="รวบรวมเมื่อ 23 ธันวาคม 2026 (เวลาไทย) หมุดเป็นแบบโดยประมาณ Makro และ El Corte Inglés ได้รหัส 403 ในการตรวจอัตโนมัติ แต่เปิดได้เมื่อดึงแบบเบราว์เซอร์ Carrefour สเปนและ DIA ได้รหัส 403 จึงไม่ได้ใส่">Compiled 23 December 2026 (Asia/Bangkok). Pins are approximate. Makro and El Corte Inglés returned 403 to the automated check and opened in a browser fetch. Carrefour Spain and DIA returned 403 and were left off.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#products-channels" data-en="Channels" data-th="ช่องทาง">Channels</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Twelve companies with live public websites. Asian importers are the closest first conversations; national grocers usually buy through a specialist importer." data-th="12 บริษัทที่มีเว็บสาธารณะและเปิดได้ ผู้นำเข้าเอเชียเป็นคู่คุยแรกที่ใกล้ที่สุด ร้านของชำระดับชาติมักซื้อผ่านผู้นำเข้าเฉพาะทาง">Twelve companies with live public websites. Asian importers are the closest first conversations; national grocers usually buy through a specialist importer.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลใช้เฉพาะการเข้าถึงตลาดจากแหล่งสาธารณะ ความเข้ากันของสินค้า และแบรนด์น้ำผลไม้หรือน้ำมะพร้าวคู่แข่งที่ระบุชื่อ ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached.</p>
+      <div class="shortlist">
+<article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>EMB Food</h3><div class="cardemail" data-ids="emb"></div><p data-en="Asian food importer in Fuenlabrada with 6,000+ references and a published sales email. First conversation for Spanish Asian retail and HoReCa." data-th="ผู้นำเข้าอาหารเอเชียที่ฟูเอนลาบราดา มีสินค้ากว่า 6,000 รายการ และอีเมลฝ่ายขายที่เปิดเผย เหมาะเริ่มคุยเรื่องค้าปลีกเอเชียและ HoReCa ในสเปน">Asian food importer in Fuenlabrada with 6,000+ references and a published sales email. First conversation for Spanish Asian retail and HoReCa.</p></article>
+<article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Oriental Market</h3><div class="cardemail" data-ids="om"></div><p data-en="Oriental importer with more than 5,000 food references and showrooms in Madrid and Barcelona." data-th="ผู้นำเข้าตะวันออกที่มีสินค้าอาหารกว่า 5,000 รายการ และโชว์รูมที่มาดริดกับบาร์เซโลนา">Oriental importer with more than 5,000 food references and showrooms in Madrid and Barcelona.</p></article>
+<article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>AsiaFoods</h3><div class="cardemail" data-ids="asia"></div><p data-en="Asian distributor that names Makro, Mercadona, Carrefour, Alcampo, DIA and El Corte Inglés among chains it already supplies." data-th="ผู้จัดจำหน่ายเอเชียที่ระบุ Makro Mercadona Carrefour Alcampo DIA และ El Corte Inglés ในกลุ่มเชนที่ส่งสินค้าอยู่แล้ว">Asian distributor that names Makro, Mercadona, Carrefour, Alcampo, DIA and El Corte Inglés among chains it already supplies.</p></article>
+<article class="card"><div class="badge medium" data-en="Medium fit" data-th="เหมาะปานกลาง">Medium fit</div><h3>Makro España</h3><div class="cardemail" data-ids="makro"></div><p data-en="HoReCa cash-and-carry. Useful after an importer listing, not as the first Malee conversation." data-th="แคชแอนด์แคร์รีสำหรับ HoReCa เหมาะหลังจากมีผู้นำเข้าวางสินค้าแล้ว ไม่ใช่คู่คุยแรกของมาลี">HoReCa cash-and-carry. Useful after an importer listing, not as the first Malee conversation.</p></article>
+      </div>
+    </section>
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ อีเมลและชื่อผู้ติดต่อแสดงเฉพาะเมื่อบริษัทเปิดเผย ขีดหมายถึงไม่เปิดเผยต่อสาธารณะ">Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <colgroup><col style="width:14%"><col style="width:9.5%"><col style="width:7%"><col style="width:14.5%"><col style="width:4.5%"><col style="width:15.5%"><col style="width:9%"><col style="width:10.5%"><col style="width:8.5%"><col style="width:7%"></colgroup>
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block" id="products-channels">
+      <h2 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h2>
+      <p class="lead" data-en="Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so." data-th="ป้ายช่องทางแสดงเฉพาะเมื่อหน้าสาธารณะของบริษัทรบุไว้ แท็บใหม่เหล่านี้ยังไม่ได้รวบรวมรูปสินค้า หากไม่ระบุช่องทาง การ์ดจะบอกไว้">Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so.</p>
+      <div class="pc-grid">
+<article class="pc-card" id="pc-emb"><h3>EMB Food <a class="pc-web" href="https://www.embfood.com/es/" target="_blank" rel="noopener">embfood.com/es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div></article>
+<article class="pc-card" id="pc-om"><h3>Oriental Market <a class="pc-web" href="https://www.orientalmarket.es/" target="_blank" rel="noopener">orientalmarket.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-asia"><h3>AsiaFoods <a class="pc-web" href="https://asiafoods.es/" target="_blank" rel="noopener">asiafoods.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div></article>
+<article class="pc-card" id="pc-makro"><h3>Makro España <a class="pc-web" href="https://www.makro.es/" target="_blank" rel="noopener">makro.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-tg"><h3>Transgourmet Ibérica <a class="pc-web" href="https://www.transgourmet.es/" target="_blank" rel="noopener">transgourmet.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-bid"><h3>Bidfood Iberia <a class="pc-web" href="https://bidfoodiberia.com/" target="_blank" rel="noopener">bidfoodiberia.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-eci"><h3>El Corte Inglés <a class="pc-web" href="https://www.elcorteingles.es/" target="_blank" rel="noopener">elcorteingles.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-merca"><h3>Mercadona <a class="pc-web" href="https://www.mercadona.es/" target="_blank" rel="noopener">mercadona.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-alc"><h3>Alcampo <a class="pc-web" href="https://www.compraonline.alcampo.es/" target="_blank" rel="noopener">compraonline.alcampo.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-ero"><h3>Eroski <a class="pc-web" href="https://www.eroski.es/" target="_blank" rel="noopener">eroski.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-cons"><h3>Consum <a class="pc-web" href="https://www.consum.es/" target="_blank" rel="noopener">consum.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-cov"><h3>Covirán <a class="pc-web" href="https://www.coviran.es/" target="_blank" rel="noopener">coviran.es ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Batch 3 tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บชุดที่ 3 นี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Batch 3 tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+      </div>
+    </section>
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 23 ธันวาคม 2026 ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 23 December 2026. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found." data-th="นำมาจากหน้าสาธารณะของบริษัทเท่านั้น เมื่อเห็นอีเมลนั้น ไม่มีการเดาหรือสร้างอีเมล ขีดหมายถึงไม่พบอีเมลสาธารณะ">Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Pins use approximate city or published-office coordinates. They are not a surveyed door location." data-th="หมุดใช้พิกัดโดยประมาณระดับเมืองหรือสำนักงานที่เปิดเผย ไม่ใช่ตำแหน่งหน้าอาคารที่สำรวจแล้ว">Pins use approximate city or published-office coordinates. They are not a surveyed door location.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons. Company names, addresses and emails stay as published." data-th="ใช้ปุ่ม EN / ไทย ชื่อบริษัท ที่อยู่ และอีเมลคงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons. Company names, addresses and emails stay as published.</span></li>
+        <li><strong data-en="Left out." data-th="สิ่งที่ไม่ได้ใส่">Left out.</strong> <span data-en="Carrefour Spain and DIA returned 403 to the automated check and were not added. AsiaFoods opened in a browser fetch after the automated connection closed. No public email was found on several retail banners, so those email cells stay blank." data-th="Carrefour สเปนและ DIA ได้รหัส 403 ในการตรวจอัตโนมัติ จึงไม่ได้ใส่ AsiaFoods เปิดได้เมื่อดึงแบบเบราว์เซอร์หลังการเชื่อมต่ออัตโนมัติถูกปิด ไม่พบอีเมลสาธารณะบนแบนเนอร์ค้าปลีกหลายราย ช่องอีเมลจึงว่าง">Carrefour Spain and DIA returned 403 to the automated check and were not added. AsiaFoods opened in a browser fetch after the automated connection closed. No public email was found on several retail banners, so those email cells stay blank.</span></li>
+      </ul>
+    </section>
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Spain. EU fruit-juice rules and Spanish packaging taxes both apply." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว ผลไม้กระป๋อง และเครื่องดื่มนมหรือพืชของมาลีที่จะไปสเปน ใช้ทั้งกฎน้ำผลไม้ของสหภาพยุโรปและภาษีบรรจุภัณฑ์ของสเปน">Short notes for Malee juices, coconut water, canned fruit and dairy or plant drinks going to Spain. EU fruit-juice rules and Spanish packaging taxes both apply.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="EU Breakfast Directives — fruit juice" data-th="คำสั่ง Breakfast ของสหภาพยุโรป — น้ำผลไม้">EU Breakfast Directives — fruit juice</h3>
+          <p data-en="Directive (EU) 2024/1438 amends the fruit-juice rules. Member States had to transpose it by 14 December 2025, and the new rules apply from 14 June 2026. It adds reduced-sugar fruit juice categories with at least 30% sugar reduction, and allows the statement that fruit juices contain only naturally occurring sugars." data-th="คำสั่ง (EU) 2024/1438 แก้ไขกฎน้ำผลไม้ ประเทศสมาชิกต้องอนุวัติภายใน 14 ธันวาคม 2025 และกฎใหม่ใช้ตั้งแต่วันที่ 14 มิถุนายน 2026 โดยเพิ่มหมวดน้ำผลไม้ลดน้ำตาลที่ลดน้ำตาลอย่างน้อย 30% และอนุญาตข้อความว่าน้ำผลไม้มีเฉพาะน้ำตาลที่เกิดขึ้นตามธรรมชาติ">Directive (EU) 2024/1438 amends the fruit-juice rules. Member States had to transpose it by 14 December 2025, and the new rules apply from 14 June 2026. It adds reduced-sugar fruit juice categories with at least 30% sugar reduction, and allows the statement that fruit juices contain only naturally occurring sugars.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check each Malee juice name and any reduced-sugar claim against the directive before a Spanish label is printed. Products labelled before 14 June 2026 may be sold until stocks run out." data-th="ตรวจชื่อน้ำผลไม้มะลีและคำกล่าวอ้างลดน้ำตาลกับคำสั่งนี้ ก่อนพิมพ์ฉลากสเปน สินค้าที่ติดฉลากก่อน 14 มิถุนายน 2026 ขายต่อได้จนกว่าสต็อกจะหมด">Check each Malee juice name and any reduced-sugar claim against the directive before a Spanish label is printed. Products labelled before 14 June 2026 may be sold until stocks run out.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://eur-lex.europa.eu/eli/dir/2024/1438/oj/eng" target="_blank" rel="noopener">Directive (EU) 2024/1438</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Spanish-language labelling and AESAN" data-th="ฉลากภาษาสเปนและ AESAN">Spanish-language labelling and AESAN</h3>
+          <p data-en="AESAN states that mandatory labelling on food sold in Spain must appear at least in Spanish. Regulation (EU) 1169/2011 sets the EU food-information rules that AESAN applies." data-th="AESAN ระบุว่าข้อความบังคับบนฉลากอาหารที่ขายในสเปนต้องมีอย่างน้อยเป็นภาษาสเปน กฎ (EU) 1169/2011 กำหนดกฎข้อมูลอาหารของสหภาพยุโรปที่ AESAN ใช้">AESAN states that mandatory labelling on food sold in Spain must appear at least in Spanish. Regulation (EU) 1169/2011 sets the EU food-information rules that AESAN applies.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Prepare a Spanish mandatory label, including allergens and nutrition, before the first shipment." data-th="เตรียมฉลากบังคับภาษาสเปน รวมสารก่อภูมิแพ้และโภชนาการ ก่อนส่งครั้งแรก">Prepare a Spanish mandatory label, including allergens and nutrition, before the first shipment.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.aesan.gob.es/seguridad-alimentaria/informacion-alimentaria/etiquetado-general" target="_blank" rel="noopener">AESAN labelling</a> · <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R1169" target="_blank" rel="noopener">Regulation 1169/2011</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Nutrition and health claims" data-th="คำกล่าวอ้างโภชนาการและสุขภาพ">Nutrition and health claims</h3>
+          <p data-en="Regulation (EC) 1924/2006 allows only authorised nutrition and health claims. A Thai claim is not automatically an EU claim." data-th="กฎ (EC) 1924/2006 อนุญาตเฉพาะคำกล่าวอ้างโภชนาการและสุขภาพที่ได้รับอนุญาต คำกล่าวอ้างบนฉลากไทยไม่ได้เป็นคำกล่าวอ้างของสหภาพยุโรปโดยอัตโนมัติ">Regulation (EC) 1924/2006 allows only authorised nutrition and health claims. A Thai claim is not automatically an EU claim.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Remove or rewrite any Malee claim that is not on the EU authorised list before Spanish sale." data-th="ตัดหรือเขียนคำกล่าวอ้างของมาลีที่ไม่อยู่ในรายการที่สหภาพยุโรปอนุญาตใหม่ ก่อนขายในสเปน">Remove or rewrite any Malee claim that is not on the EU authorised list before Spanish sale.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006R1924" target="_blank" rel="noopener">Regulation 1924/2006</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Pesticide MRLs" data-th="ค่าสารกำจัดศัตรูพืชตกค้างสูงสุด">Pesticide MRLs</h3>
+          <p data-en="Regulation (EC) 396/2005 sets EU pesticide MRLs. The Commission database is for information; the Official Journal text is the legal source. A default of 0.01 mg/kg applies where no specific MRL exists." data-th="กฎ (EC) 396/2005 กำหนดค่าสารตกค้างสูงสุดของสหภาพยุโรป ฐานข้อมูลของคณะกรรมาธิการใช้เพื่อข้อมูล ข้อความในราชกิจจานุเบกษาเป็นแหล่งทางกฎหมาย หากไม่มีค่าเฉพาะ จะใช้ค่าเริ่มต้น 0.01 มก./กก.">Regulation (EC) 396/2005 sets EU pesticide MRLs. The Commission database is for information; the Official Journal text is the legal source. A default of 0.01 mg/kg applies where no specific MRL exists.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check Malee fruit residues against current EU MRLs before a Spanish shipment." data-th="ตรวจสารตกค้างในผลไม้ของมาลีกับค่า MRL ของสหภาพยุโรปปัจจุบัน ก่อนส่งไปสเปน">Check Malee fruit residues against current EU MRLs before a Spanish shipment.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://food.ec.europa.eu/plants/pesticides/eu-pesticides-database_en" target="_blank" rel="noopener">EU Pesticides Database</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Spanish plastic tax and packaging rules" data-th="ภาษีพลาสติกและกฎบรรจุภัณฑ์ของสเปน">Spanish plastic tax and packaging rules</h3>
+          <p data-en="Agencia Tributaria states that the special tax on non-reusable plastic packaging is €0.45 per kilogram of non-recycled plastic. Real Decreto 1055/2022 sets Spanish packaging and packaging-waste rules, including later marking duties. Regulation (EU) 2025/40 applies from 12 August 2026." data-th="Agencia Tributaria ระบุว่าภาษีพิเศษสำหรับบรรจุภัณฑ์พลาสติกใช้ครั้งเดียวอยู่ที่ 0.45 ยูโรต่อกิโลกรัมของพลาสติกที่ไม่ใช่รีไซเคิล Real Decreto 1055/2022 กำหนดกฎบรรจุภัณฑ์และขยะบรรจุภัณฑ์ของสเปน รวมหน้าที่ทำเครื่องหมายในภายหลัง กฎ (EU) 2025/40 ใช้ตั้งแต่วันที่ 12 สิงหาคม 2026">Agencia Tributaria states that the special tax on non-reusable plastic packaging is €0.45 per kilogram of non-recycled plastic. Real Decreto 1055/2022 sets Spanish packaging and packaging-waste rules, including later marking duties. Regulation (EU) 2025/40 applies from 12 August 2026.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Ask the Spanish importer who pays the €0.45/kg plastic tax and who holds the packaging producer registration." data-th="ถามผู้นำเข้าสเปนว่าใครจ่ายภาษีพลาสติก 0.45 ยูโรต่อกิโลกรัม และใครถือการขึ้นทะเบียนผู้ผลิตบรรจุภัณฑ์">Ask the Spanish importer who pays the €0.45/kg plastic tax and who holds the packaging producer registration.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www3.agenciatributaria.gob.es/Sede/impuestos-especiales-medioambientales/impuesto-especial-sobre-envases-plastico-reutilizables/base-imponible-tipo-impositivo-cuota-tributaria.html" target="_blank" rel="noopener">Plastic tax rate</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-22690" target="_blank" rel="noopener">Real Decreto 1055/2022</a> · <a href="https://eur-lex.europa.eu/eli/reg/2025/40/oj/eng" target="_blank" rel="noopener">PPWR 2025/40</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches." data-th="ตรวจเมื่อ 23 ธันวาคม 2026 จากหน้าหน่วยงานทางการ รายงาน USDA FAS หรือแหล่งที่อ้าง กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย พอร์ทัลราชการบางแห่งต้องเปิดในเบราว์เซอร์หรือให้ผู้นำเข้าตรวจ หากระบบบล็อกการดึงอัตโนมัติ">Checked 23 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches.</p>
+    </section>
+  </main>
+  <footer>
+    <div data-en="Spain Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion." data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในสเปน · รวบรวม 23 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ใช้คุยภายในมาลี กรุ๊ป">Spain Food Importers &amp; Distributors · compiled 23 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const PAGE_TITLE = {"en": "Spain Food Importers & Distributors — Malee Group", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในสเปน — มาลี กรุ๊ป"};
+const MAP_CENTER = [40.2, -3.7];
+const MAP_ZOOM = 6;
+const SRC = {
+  "emb": [
+    "EMB Food — home",
+    "https://www.embfood.com/es/"
+  ],
+  "om": [
+    "Oriental Market — about",
+    "https://www.orientalmarket.es/shop/content/conocenos"
+  ],
+  "asia": [
+    "AsiaFoods — home",
+    "https://asiafoods.es/"
+  ],
+  "makro": [
+    "Makro España — home",
+    "https://www.makro.es/"
+  ],
+  "tg": [
+    "Transgourmet Ibérica — home",
+    "https://www.transgourmet.es/"
+  ],
+  "bid": [
+    "Bidfood Iberia — home",
+    "https://bidfoodiberia.com/"
+  ],
+  "eci": [
+    "El Corte Inglés — home",
+    "https://www.elcorteingles.es/"
+  ],
+  "merca": [
+    "Mercadona — home",
+    "https://www.mercadona.es/"
+  ],
+  "alc": [
+    "Alcampo — home",
+    "https://www.alcampo.es/"
+  ],
+  "ero": [
+    "Eroski — home",
+    "https://www.eroski.es/"
+  ],
+  "cons": [
+    "Consum — home",
+    "https://www.consum.es/"
+  ],
+  "cov": [
+    "Covirán — home",
+    "https://www.coviran.es/"
+  ],
+  "bd": [
+    "EUR-Lex — Directive (EU) 2024/1438",
+    "https://eur-lex.europa.eu/eli/dir/2024/1438/oj/eng"
+  ],
+  "aesan": [
+    "AESAN — general food labelling",
+    "https://www.aesan.gob.es/seguridad-alimentaria/informacion-alimentaria/etiquetado-general"
+  ],
+  "fic": [
+    "EUR-Lex — Regulation (EU) 1169/2011",
+    "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R1169"
+  ],
+  "claims": [
+    "EUR-Lex — Regulation (EC) 1924/2006",
+    "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006R1924"
+  ],
+  "mrl": [
+    "European Commission — EU Pesticides Database",
+    "https://food.ec.europa.eu/plants/pesticides/eu-pesticides-database_en"
+  ],
+  "plastic": [
+    "Agencia Tributaria — plastic packaging tax rate",
+    "https://www3.agenciatributaria.gob.es/Sede/impuestos-especiales-medioambientales/impuesto-especial-sobre-envases-plastico-reutilizables/base-imponible-tipo-impositivo-cuota-tributaria.html"
+  ],
+  "rd": [
+    "BOE — Real Decreto 1055/2022",
+    "https://www.boe.es/buscar/act.php?id=BOE-A-2022-22690"
+  ],
+  "ppwr": [
+    "EUR-Lex — Regulation (EU) 2025/40",
+    "https://eur-lex.europa.eu/eli/reg/2025/40/oj/eng"
+  ]
+};
+const COMPANIES = [
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "ventas@embfood.com",
+      "kind": {
+        "en": "Sales",
+        "th": "ฝ่ายขาย"
+      },
+      "src": "emb"
+    },
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "emb",
+    "name": "EMB Food",
+    "nameTh": "อีเอ็มบี ฟู้ด",
+    "category": "asian",
+    "role": {
+      "en": "Asian food importer",
+      "th": "ผู้นำเข้าอาหารเอเชีย"
+    },
+    "city": "Fuenlabrada",
+    "area": {
+      "en": "Fuenlabrada, Madrid",
+      "th": "ฟูเอนลาบราดา มาดริด"
+    },
+    "address": "C/ la Fragua, 1, 28946 Fuenlabrada, Madrid, España",
+    "lat": 40.284,
+    "lon": -3.794,
+    "brands": {
+      "en": "Asian dry, frozen and fresh foods; home page cites more than 6,000 references.",
+      "th": "อาหารเอเชียแบบแห้ง แช่แข็ง และสด หน้าแรกระบุสินค้ากว่า 6,000 รายการ"
+    },
+    "channels": {
+      "en": "Restaurants, supermarkets and professional buyers.",
+      "th": "ร้านอาหาร ซูเปอร์มาร์เก็ต และผู้ซื้อมืออาชีพ"
+    },
+    "website": "https://www.embfood.com/es/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Asian importer with a published sales email and Madrid-area warehouse. First conversation for Malee in Spain.",
+      "th": "ผู้นำเข้าเอเชียที่มีอีเมลฝ่ายขายที่เปิดเผย และคลังย่านมาดริด เหมาะเริ่มคุยเรื่องมาลีในสเปน"
+    },
+    "source": "emb",
+    "phone": "+34 902306306",
+    "ch": [
+      "GT",
+      "HoReCa",
+      "MT"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "About page: more than 5,000 Oriental food references and 5,000 customers.",
+          "th": "หน้าเกี่ยวกับเรา: สินค้าอาหารตะวันออกกว่า 5,000 รายการ และลูกค้ากว่า 5,000 ราย"
+        },
+        "src": "om"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "om",
+    "name": "Oriental Market",
+    "nameTh": "โอเรียนทัล มาร์เก็ต",
+    "category": "asian",
+    "role": {
+      "en": "Oriental food importer",
+      "th": "ผู้นำเข้าอาหารตะวันออก"
+    },
+    "city": "Madrid",
+    "area": {
+      "en": "Showrooms in Madrid and Barcelona",
+      "th": "โชว์รูมที่มาดริดและบาร์เซโลนา"
+    },
+    "address": "C/ General Margallo 26, Madrid (showroom)",
+    "lat": 40.456,
+    "lon": -3.693,
+    "brands": {
+      "en": "More than 5,000 Oriental food references from Asian countries including Thailand.",
+      "th": "สินค้าอาหารตะวันออกกว่า 5,000 รายการจากประเทศเอเชีย รวมไทย"
+    },
+    "channels": {
+      "en": "Oriental restaurants, retail and grocery customers.",
+      "th": "ร้านอาหารตะวันออก ค้าปลีก และลูกค้าของชำ"
+    },
+    "website": "https://www.orientalmarket.es/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Family importer with Madrid and Barcelona distribution centres. Strong ethnic wholesale path.",
+      "th": "ผู้นำเข้าครอบครัวที่มีศูนย์กระจายที่มาดริดและบาร์เซโลนา ช่องทางค้าส่งชาติพันธุ์ที่แข็ง"
+    },
+    "source": "om",
+    "ch": [
+      "GT",
+      "HoReCa"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: 5,000+ references, 3,500+ clients, IFS Broker.",
+          "th": "หน้าแรก: สินค้ากว่า 5,000 รายการ ลูกค้ากว่า 3,500 ราย และ IFS Broker"
+        },
+        "src": "asia"
+      }
+    ],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "asia",
+    "name": "AsiaFoods",
+    "nameTh": "เอเชียฟู้ดส์",
+    "category": "asian",
+    "role": {
+      "en": "Asian food distributor",
+      "th": "ผู้จัดจำหน่ายอาหารเอเชีย"
+    },
+    "city": "Spain",
+    "area": {
+      "en": "Spain, Portugal and France; pin is Spain",
+      "th": "สเปน โปรตุเกส และฝรั่งเศส หมุดที่สเปน"
+    },
+    "address": "Spain (country-level pin)",
+    "lat": 40.417,
+    "lon": -3.704,
+    "brands": {
+      "en": "More than 5,000 Asian references from 12 countries, including Thailand.",
+      "th": "สินค้าเอเชียกว่า 5,000 รายการจาก 12 ประเทศ รวมไทย"
+    },
+    "channels": {
+      "en": "HoReCa, food industry, distributors and large retail chains.",
+      "th": "HoReCa อุตสาหกรรมอาหาร ผู้จัดจำหน่าย และเชนค้าปลีกขนาดใหญ่"
+    },
+    "website": "https://asiafoods.es/",
+    "fit": "high",
+    "fitNote": {
+      "en": "Asian distributor that publicly names major Spanish chains as customers. Confirm coconut-water lines before a Malee Coco pitch.",
+      "th": "ผู้จัดจำหน่ายเอเชียที่ระบุเชนใหญ่ในสเปนเป็นลูกค้าต่อสาธารณะ ควรยืนยันสินค้าน้ำมะพร้าวก่อนนำเสนอมาลี โคโค่"
+    },
+    "source": "asia",
+    "ch": [
+      "MT",
+      "GT",
+      "HoReCa"
+    ],
+    "webNote": {
+      "en": "Automated connection closed; page opened in a browser fetch on 23 December 2026.",
+      "th": "การเชื่อมต่ออัตโนมัติถูกปิด แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "makro",
+    "name": "Makro España",
+    "nameTh": "มาก์โร สเปน",
+    "category": "horeca",
+    "role": {
+      "en": "HoReCa cash and carry",
+      "th": "แคชแอนด์แคร์รีสำหรับ HoReCa"
+    },
+    "city": "Madrid",
+    "area": {
+      "en": "Makro Madrid Barajas store shown on the home page",
+      "th": "ร้าน Makro Madrid Barajas ที่แสดงบนหน้าแรก"
+    },
+    "address": "Polígono Industrial Las Mercedes, C. de Campezo, 7, 28022 Madrid",
+    "lat": 40.458,
+    "lon": -3.585,
+    "brands": {
+      "en": "Wholesale food, drink and HoReCa equipment.",
+      "th": "อาหาร เครื่องดื่ม และอุปกรณ์ HoReCa แบบค้าส่ง"
+    },
+    "channels": {
+      "en": "Hospitality professionals, stores, click and collect, and delivery.",
+      "th": "ผู้ประกอบการโฮสเทลิตี ร้านค้า คลิกแอนด์คอลเลกต์ และบริการส่ง"
+    },
+    "website": "https://www.makro.es/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "National HoReCa wholesaler. Usually reached after an importer listing.",
+      "th": "ผู้ค้าส่ง HoReCa ระดับชาติ โดยทั่วไปเข้าหลังจากมีผู้นำเข้าวางสินค้าแล้ว"
+    },
+    "source": "makro",
+    "phone": "900907503",
+    "ch": [
+      "HoReCa",
+      "GT"
+    ],
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [
+      {
+        "v": {
+          "en": "Home page: 7 distribution centres and 74 cash-and-carry centres.",
+          "th": "หน้าแรก: ศูนย์กระจาย 7 แห่ง และแคชแอนด์แคร์รี 74 แห่ง"
+        },
+        "src": "tg"
+      }
+    ],
+    "key": [],
+    "contact": {
+      "email": "sac@transgourmet.es",
+      "kind": {
+        "en": "Customer service",
+        "th": "บริการลูกค้า"
+      },
+      "src": "tg"
+    },
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "tg",
+    "name": "Transgourmet Ibérica",
+    "nameTh": "ทรานส์กูร์เมต์ ไอบีเรีย",
+    "category": "horeca",
+    "role": {
+      "en": "Wholesale and cash and carry",
+      "th": "ค้าส่งและแคชแอนด์แคร์รี"
+    },
+    "city": "Spain",
+    "area": {
+      "en": "Peninsula, Balearics and Canaries",
+      "th": "คาบสมุทร หมู่เกาะแบลีแอริก และคานารี"
+    },
+    "address": "Spain (country-level pin)",
+    "lat": 41.387,
+    "lon": 2.169,
+    "brands": {
+      "en": "Food, fresh, frozen and drinks for hospitality and proximity supermarkets.",
+      "th": "อาหาร ของสด แช่แข็ง และเครื่องดื่มสำหรับโฮสเทลิตีและซูเปอร์มาร์เก็ตใกล้บ้าน"
+    },
+    "channels": {
+      "en": "Hospitality delivery, 74 cash-and-carry centres, and supermarket supply.",
+      "th": "ส่งให้โฮสเทลิตี ศูนย์แคชแอนด์แคร์รี 74 แห่ง และส่งให้ซูเปอร์มาร์เก็ต"
+    },
+    "website": "https://www.transgourmet.es/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "National HoReCa and proximity-supermarket wholesaler. Secondary for a first Malee listing.",
+      "th": "ผู้ค้าส่ง HoReCa และซูเปอร์มาร์เก็ตใกล้บ้านระดับชาติ เป็นคู่คุยรองสำหรับการวางสินค้ามาลีครั้งแรก"
+    },
+    "source": "tg",
+    "phone": "+34 900 300 097",
+    "ch": [
+      "HoReCa",
+      "GT"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {
+      "email": "info@bidfoodiberia.com",
+      "kind": {
+        "en": "General contact",
+        "th": "ติดต่อทั่วไป"
+      },
+      "src": "bid"
+    },
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "bid",
+    "name": "Bidfood Iberia",
+    "nameTh": "บิดฟู้ด ไอบีเรีย",
+    "category": "horeca",
+    "role": {
+      "en": "HoReCa distributor",
+      "th": "ผู้จัดจำหน่าย HoReCa"
+    },
+    "city": "Spain",
+    "area": {
+      "en": "Iberian HoReCa network; pin is Spain",
+      "th": "เครือข่าย HoReCa คาบสมุทรไอบีเรีย หมุดที่สเปน"
+    },
+    "address": "Spain (country-level pin)",
+    "lat": 40.4,
+    "lon": -3.68,
+    "brands": {
+      "en": "HoReCa grocery, including international products from different food cultures.",
+      "th": "ของชำ HoReCa รวมสินค้าต่างประเทศจากวัฒนธรรมอาหารต่าง ๆ"
+    },
+    "channels": {
+      "en": "Restaurants and organised catering.",
+      "th": "ร้านอาหารและจัดเลี้ยงแบบมีระบบ"
+    },
+    "website": "https://bidfoodiberia.com/",
+    "fit": "medium",
+    "fitNote": {
+      "en": "HoReCa distributor with a published info email. Useful for restaurant placement.",
+      "th": "ผู้จัดจำหน่าย HoReCa ที่มีอีเมลข้อมูลที่เปิดเผย เหมาะวางในร้านอาหาร"
+    },
+    "source": "bid",
+    "phone": "+34 902 227 030",
+    "ch": [
+      "HoReCa"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "eci",
+    "name": "El Corte Inglés",
+    "nameTh": "เอล กอร์เต อิงเกลส",
+    "category": "general",
+    "role": {
+      "en": "Department store and supermarket",
+      "th": "ห้างสรรพสินค้าและซูเปอร์มาร์เก็ต"
+    },
+    "city": "Madrid",
+    "area": {
+      "en": "National banner; pin is Madrid",
+      "th": "แบนเนอร์ระดับชาติ หมุดที่มาดริด"
+    },
+    "address": "Spain (city-level pin)",
+    "lat": 40.418,
+    "lon": -3.698,
+    "brands": {
+      "en": "Supermarket and Club del Gourmet grocery range.",
+      "th": "ซูเปอร์มาร์เก็ตและของชำ Club del Gourmet"
+    },
+    "channels": {
+      "en": "Department stores, supermarket and online.",
+      "th": "ห้างสรรพสินค้า ซูเปอร์มาร์เก็ต และออนไลน์"
+    },
+    "website": "https://www.elcorteingles.es/",
+    "fit": "low",
+    "fitNote": {
+      "en": "National retailer. Usually reached through a Spanish importer.",
+      "th": "ผู้ค้าปลีกระดับชาติ โดยทั่วไปเข้าผ่านผู้นำเข้าในสเปน"
+    },
+    "source": "eci",
+    "ch": [
+      "MT",
+      "EC"
+    ],
+    "webNote": {
+      "en": "Automated check returned 403; page opened in a browser fetch on 23 December 2026.",
+      "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 23 ธันวาคม 2026"
+    }
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "merca",
+    "name": "Mercadona",
+    "nameTh": "แมร์คาโดนา",
+    "category": "general",
+    "role": {
+      "en": "Supermarket chain",
+      "th": "เชนซูเปอร์มาร์เก็ต"
+    },
+    "city": "Spain",
+    "area": {
+      "en": "National grocery banner",
+      "th": "แบนเนอร์ของชำระดับชาติ"
+    },
+    "address": "Spain (country-level pin)",
+    "lat": 39.47,
+    "lon": -0.376,
+    "brands": {
+      "en": "Grocery retail, including online shopping in selected areas.",
+      "th": "ค้าปลีกของชำ รวมซื้อออนไลน์ในบางพื้นที่"
+    },
+    "channels": {
+      "en": "Supermarkets and online grocery.",
+      "th": "ซูเปอร์มาร์เก็ตและของชำออนไลน์"
+    },
+    "website": "https://www.mercadona.es/",
+    "fit": "low",
+    "fitNote": {
+      "en": "Largest Spanish grocer by public profile. Usually reached through an importer, not as a first conversation.",
+      "th": "ร้านของชำสเปนรายใหญ่ตามภาพสาธารณะ โดยทั่วไปเข้าผ่านผู้นำเข้า ไม่ใช่คู่คุยแรก"
+    },
+    "source": "merca",
+    "ch": [
+      "MT",
+      "EC"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "alc",
+    "name": "Alcampo",
+    "nameTh": "อัลกัมโป",
+    "category": "general",
+    "role": {
+      "en": "Hypermarket chain",
+      "th": "เชนไฮเปอร์มาร์เก็ต"
+    },
+    "city": "Spain",
+    "area": {
+      "en": "National grocery banner",
+      "th": "แบนเนอร์ของชำระดับชาติ"
+    },
+    "address": "Spain (country-level pin)",
+    "lat": 40.43,
+    "lon": -3.7,
+    "brands": {
+      "en": "Grocery retail and online shopping.",
+      "th": "ค้าปลีกของชำและซื้อออนไลน์"
+    },
+    "channels": {
+      "en": "Hypermarkets and online grocery.",
+      "th": "ไฮเปอร์มาร์เก็ตและของชำออนไลน์"
+    },
+    "website": "https://www.compraonline.alcampo.es/",
+    "fit": "low",
+    "fitNote": {
+      "en": "National hypermarket banner. Secondary retail listing path.",
+      "th": "แบนเนอร์ไฮเปอร์มาร์เก็ตระดับชาติ ช่องทางวางสินค้าค้าปลีกรอง"
+    },
+    "source": "alc",
+    "ch": [
+      "MT",
+      "EC"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "ero",
+    "name": "Eroski",
+    "nameTh": "เอโรสกี",
+    "category": "general",
+    "role": {
+      "en": "Supermarket cooperative",
+      "th": "สหกรณ์ซูเปอร์มาร์เก็ต"
+    },
+    "city": "Spain",
+    "area": {
+      "en": "National grocery banner",
+      "th": "แบนเนอร์ของชำระดับชาติ"
+    },
+    "address": "Spain (country-level pin)",
+    "lat": 43.263,
+    "lon": -2.935,
+    "brands": {
+      "en": "Grocery retail.",
+      "th": "ค้าปลีกของชำ"
+    },
+    "channels": {
+      "en": "Supermarkets.",
+      "th": "ซูเปอร์มาร์เก็ต"
+    },
+    "website": "https://www.eroski.es/",
+    "fit": "low",
+    "fitNote": {
+      "en": "National grocery cooperative. Usually reached through an importer.",
+      "th": "สหกรณ์ของชำระดับชาติ โดยทั่วไปเข้าผ่านผู้นำเข้า"
+    },
+    "source": "ero",
+    "ch": [
+      "MT"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "cons",
+    "name": "Consum",
+    "nameTh": "คอนซุม",
+    "category": "general",
+    "role": {
+      "en": "Supermarket cooperative",
+      "th": "สหกรณ์ซูเปอร์มาร์เก็ต"
+    },
+    "city": "Valencia",
+    "area": {
+      "en": "Valencian grocery banner; pin is Valencia",
+      "th": "แบนเนอร์ของชำบาเลนเซีย หมุดที่บาเลนเซีย"
+    },
+    "address": "Valencia (city-level pin)",
+    "lat": 39.47,
+    "lon": -0.376,
+    "brands": {
+      "en": "Grocery retail.",
+      "th": "ค้าปลีกของชำ"
+    },
+    "channels": {
+      "en": "Supermarkets.",
+      "th": "ซูเปอร์มาร์เก็ต"
+    },
+    "website": "https://www.consum.es/",
+    "fit": "low",
+    "fitNote": {
+      "en": "Regional grocery cooperative. Secondary retail path.",
+      "th": "สหกรณ์ของชำระดับภูมิภาค ช่องทางค้าปลีกรอง"
+    },
+    "source": "cons",
+    "ch": [
+      "MT"
+    ]
+  },
+  {
+    "staff": null,
+    "scale": [],
+    "key": [],
+    "contact": {},
+    "coordNote": "approximate",
+    "founded": null,
+    "id": "cov",
+    "name": "Covirán",
+    "nameTh": "โควิรัน",
+    "category": "general",
+    "role": {
+      "en": "Supermarket cooperative",
+      "th": "สหกรณ์ซูเปอร์มาร์เก็ต"
+    },
+    "city": "Spain",
+    "area": {
+      "en": "National grocery banner",
+      "th": "แบนเนอร์ของชำระดับชาติ"
+    },
+    "address": "Spain (country-level pin)",
+    "lat": 37.177,
+    "lon": -3.599,
+    "brands": {
+      "en": "Grocery retail.",
+      "th": "ค้าปลีกของชำ"
+    },
+    "channels": {
+      "en": "Supermarkets.",
+      "th": "ซูเปอร์มาร์เก็ต"
+    },
+    "website": "https://www.coviran.es/",
+    "fit": "low",
+    "fitNote": {
+      "en": "Grocery cooperative. Secondary retail path.",
+      "th": "สหกรณ์ของชำ ช่องทางค้าปลีกรอง"
+    },
+    "source": "cov",
+    "ch": [
+      "MT"
+    ]
+  }
+];
+
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = { high: {en:"High", th:"เหมาะมาก"}, medium: {en:"Medium", th:"ปานกลาง"}, low: {en:"Secondary", th:"รอง"}, conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"} };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+    let activeCat = "all", query = "", sortKey = "fitRank", sortDir = 1, map, markers = {};
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ใช้เฉพาะแหล่งสาธารณะที่ตรวจแล้ว" : "Public sources only, checked for this tab") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + COMPANIES.filter(c => c.fit === "high").map(c => c.name.split(" (")[0]).join(", ") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ไม่เดาอีเมล" : "From each company's own site · no guessed addresses") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      el.querySelector("input").addEventListener("input", (ev) => { query = ev.target.value.trim(); refresh(); });
+    }
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = (c.scale || []).map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' + scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) + t(UI.email) + ': ' + emailHtml(c) + t(UI.key) + ': ' + keyHtml(c);
+    }
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView(MAP_CENTER, MAP_ZOOM);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map); markers[c.id] = m;
+      });
+      map.fitBounds(L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon])), { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>', iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8] });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) => '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>').join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id]; if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      document.querySelector("#dir tbody").innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr><td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td><td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td><td class="emcell">' + emailHtml(c) + '</td><td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td></tr>';
+      }).join("");
+    }
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัดโดยประมาณจากที่ตั้งสำนักงานหรือเมืองที่บริษัทเปิดเผย แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Approximate coordinates from the published office or city. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? PAGE_TITLE.th : PAGE_TITLE.en;
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers(); renderTable();
+    }
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang(); refresh();
+
+  </script>
+<!-- IBO-START -->
+<script>
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
+  <script src="../email-draft.js?v=5"></script>
+</body>
+</html>

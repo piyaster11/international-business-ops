@@ -114,7 +114,7 @@
         <div>
           <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
           <h1 data-en="International Business Ops" data-th="International Business Ops · งานธุรกิจต่างประเทศ">International Business Ops</h1>
-          <p class="sub" data-en="Pick a region, then a country. Tools holds Distributor Match and Request Country. Batch 3 markets are listed on Request Country." data-th="เลือกภูมิภาค แล้วเลือกประเทศ เครื่องมือมีจับคู่ตัวแทนจำหน่ายและขอเปิดประเทศ ตลาดชุดที่ 3 อยู่ในหน้าขอเปิดประเทศ">Pick a region, then a country. Tools holds Distributor Match and Request Country. Batch 3 markets are listed on Request Country.</p>
+          <p class="sub" data-en="Pick a region, then a country. Tools holds Distributor Match and Request Country. All 18 country tabs are live." data-th="เลือกภูมิภาค แล้วเลือกประเทศ เครื่องมือมีจับคู่ตัวแทนจำหน่ายและขอเปิดประเทศ แท็บประเทศทั้ง 18 ประเทศเปิดแล้ว">Pick a region, then a country. Tools holds Distributor Match and Request Country. All 18 country tabs are live.</p>
         </div>
         <div class="langbar" role="group" aria-label="Language">
           <button type="button" data-lang="en" class="on">EN</button>
@@ -139,8 +139,12 @@
           <button type="button" role="tab" data-c="indonesia" data-r="apac" data-en="Indonesia" data-th="อินโดนีเซีย">Indonesia</button>
           <button type="button" role="tab" data-c="romania" data-r="europe" data-en="Romania" data-th="โรมาเนีย">Romania</button>
           <button type="button" role="tab" data-c="turkey" data-r="europe" data-en="Turkey" data-th="ตุรกี">Turkey</button>
+          <button type="button" role="tab" data-c="uk" data-r="europe" data-en="UK" data-th="สหราชอาณาจักร">UK</button>
+          <button type="button" role="tab" data-c="spain" data-r="europe" data-en="Spain" data-th="สเปน">Spain</button>
+          <button type="button" role="tab" data-c="italy" data-r="europe" data-en="Italy" data-th="อิตาลี">Italy</button>
           <button type="button" role="tab" data-c="kazakhstan" data-r="mecis" data-en="Kazakhstan" data-th="คาซัคสถาน">Kazakhstan</button>
           <button type="button" role="tab" data-c="jordan" data-r="mecis" data-en="Jordan" data-th="จอร์แดน">Jordan</button>
+          <button type="button" role="tab" data-c="saudi-arabia" data-r="mecis" data-en="Saudi Arabia" data-th="ซาอุดีอาระเบีย">Saudi Arabia</button>
           <button type="button" role="tab" data-c="australia" data-r="ona" data-en="Australia" data-th="ออสเตรเลีย">Australia</button>
           <button type="button" role="tab" data-c="new-zealand" data-r="ona" data-en="New Zealand" data-th="นิวซีแลนด์">New Zealand</button>
           <button type="button" role="tab" data-c="usa" data-r="ona" data-en="USA" data-th="สหรัฐอเมริกา">USA</button>
@@ -168,6 +172,10 @@
     <iframe class="country" data-c="new-zealand" title="New Zealand" loading="eager"></iframe>
     <iframe class="country" data-c="usa" title="USA" loading="eager"></iframe>
     <iframe class="country" data-c="canada" title="Canada" loading="eager"></iframe>
+    <iframe class="country" data-c="uk" title="United Kingdom" loading="eager"></iframe>
+    <iframe class="country" data-c="spain" title="Spain" loading="eager"></iframe>
+    <iframe class="country" data-c="italy" title="Italy" loading="eager"></iframe>
+    <iframe class="country" data-c="saudi-arabia" title="Saudi Arabia" loading="eager"></iframe>
   </div>
   <div class="foot">
     <span data-en="Original country pages:" data-th="หน้าเดิมของแต่ละประเทศ:">Original country pages:</span>
@@ -178,7 +186,7 @@
     <a href="https://piyaster11.github.io/malee-distributor-match/" target="_blank" rel="noopener" data-en="Distributor Match original" data-th="หน้าจับคู่ตัวแทนจำหน่ายเดิม">Distributor Match original</a>
   </div>
   <script>
-    const COUNTRIES = ["romania", "kazakhstan", "jordan", "turkey", "thailand", "china", "japan", "south-korea", "vietnam", "indonesia", "australia", "new-zealand", "usa", "canada", "distributor-match", "request-country"];
+    const COUNTRIES = ["romania", "kazakhstan", "jordan", "turkey", "thailand", "china", "japan", "south-korea", "vietnam", "indonesia", "australia", "new-zealand", "usa", "canada", "uk", "spain", "italy", "saudi-arabia", "distributor-match", "request-country"];
     const REGION_OF = {};
     document.querySelectorAll(".tabs button").forEach(b => { REGION_OF[b.dataset.c] = b.dataset.r; });
     let region = "europe";
@@ -202,7 +210,7 @@
       COUNTRIES.forEach(k => {
         const f = frames[k];
         const on = k === c;
-        if (on && open && !f.getAttribute("src")) f.setAttribute("src", k + "/?embed=1&lang=" + LANG + "&v=4");
+        if (on && open && !f.getAttribute("src")) f.setAttribute("src", k + "/?embed=1&lang=" + LANG + "&v=5");
         f.classList.toggle("on", on);
       });
       region = REGION_OF[c] || region;
