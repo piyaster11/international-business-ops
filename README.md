@@ -6,10 +6,10 @@ One dashboard for Malee Group international business. Navigation is grouped by r
 - Asia-Pacific: China (#china), Japan (#japan), South Korea (#south-korea), Vietnam (#vietnam), Indonesia (#indonesia)
 - Europe: Romania (#romania), Turkey (#turkey), UK (#uk), Spain (#spain), Italy (#italy)
 - Middle East & CIS: Kazakhstan (#kazakhstan), Jordan (#jordan), Saudi Arabia (#saudi-arabia)
-- Oceania & North America: Australia (#australia), New Zealand (#new-zealand), USA (#usa), Canada (#canada)
+- Oceania & Americas: Australia (#australia), New Zealand (#new-zealand), USA (#usa), Canada (#canada), Brazil (#brazil)
 - Tools: Distributor Match (#distributor-match), Request Country (#request-country)
 
-That is 17 export country tabs, plus Distributor Match and Request Country.
+That is 18 export country tabs, plus Distributor Match and Request Country.
 
 Thailand domestic strategy, contacts and coconut water collection centers (ล้ง) moved to a separate dashboard:
 https://piyaster11.github.io/malee-thailand-domestic/
