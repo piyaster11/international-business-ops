@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" class="gate-locked">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brazil Food Importers &amp; Distributors — Malee Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #07080c; --bg-2: #0d0f15; --card: #14161e; --card-2: #1a1d27;
+      --ink: #eceae3; --muted: #9a978c; --line: #2a2d38; --gold: #d4b06a;
+      --gold-soft: rgba(212,176,106,.14); --green: #5ecf9a; --green-soft: rgba(94,207,154,.14);
+      --blue: #7aa6e8; --blue-soft: rgba(122,166,232,.14); --purple: #c9a0ff;
+      --purple-soft: rgba(201,160,255,.14); --red: #e08a7a; --red-soft: rgba(224,138,122,.14);
+      --amber: #e0b04a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Libre Franklin", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    a:hover { color: #efd090; }
+    header.app { background: linear-gradient(180deg, #10131c 0%, #0a0c11 100%); border-bottom: 1px solid var(--line); }
+    header.app .wrap, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header.app .wrap { padding: 28px 20px 22px; }
+    .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 10px; }
+    header.app p { margin: 0 0 8px; color: #d2d0c7; max-width: 78ch; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 13px; }
+    nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+    .badge.mock { background: #3a2f14; color: #f0d48a; }
+    .badge.approx { background: #3a2a14; color: #f3d27a; }
+    .badge.conflict { background: var(--red-soft); color: var(--red); }
+    .badge.high { background: var(--green-soft); color: var(--green); }
+    .badge.medium { background: var(--gold-soft); color: var(--gold); }
+    .badge.low { background: #2a2d38; color: var(--muted); }
+    .cat { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .cat.general { background: var(--green-soft); color: var(--green); }
+    .cat.beverages { background: var(--blue-soft); color: var(--blue); }
+    .cat.asian { background: var(--gold-soft); color: var(--gold); }
+    .cat.horeca { background: var(--purple-soft); color: var(--purple); }
+    section.block { margin: 28px 0 36px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 16px; max-width: 85ch; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi .val { font-family: "Source Serif 4", Georgia, serif; font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    #map { height: 560px; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #1b1e28; z-index: 1; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .controls input[type=search] { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; min-width: 220px; }
+    .controls button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .controls button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    @media (min-width: 1100px) {
+      #table { width: min(1440px, calc(100vw - 40px)); margin-left: calc((100% - min(1440px, 100vw - 40px)) / 2); }
+    }
+    #dir { table-layout: fixed; width: 100%; min-width: 1180px; }
+    #dir th, #dir td { padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
+    #dir th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+    #dir td.webcell, #dir td.emcell, #dir td.kccell { min-width: 0; }
+    #dir td.webcell a, #dir .web a { white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+    #dir td a { white-space: normal; overflow-wrap: break-word; }
+    #dir .em a.mailto, #dir .kc a.mailto { word-break: break-all; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--card-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+    th:hover { color: var(--ink); }
+    tr:hover td { background: #1b1e28; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shortlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card p { margin: 6px 0 0; color: #c9c6bb; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #171920; color: var(--ink); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: "Libre Franklin", system-ui, sans-serif; font-size: 13px; }
+    .leaflet-popup-content strong { font-size: 15px; }
+    .leaflet-container a { color: var(--gold); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 36px; color: var(--muted); font-size: 13px; }
+    ul.plain { margin: 8px 0 0; padding-left: 18px; }
+    ul.plain li { margin: 0 0 8px; }
+    html[lang=th] body, html[lang=th] h1, html[lang=th] h2, html[lang=th] h3 { font-family: "Noto Sans Thai", "Libre Franklin", system-ui, sans-serif; }
+    .watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .watch .card { overflow-wrap: anywhere; }
+    .watch .card h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+    html[lang=th] .watch .card h3 { font-family: "Noto Sans Thai", sans-serif; }
+    .watch .k { display: block; margin-top: 8px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .watch a, ul.plain, ul.plain a, ul.plain li { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 420px) {
+      .watch { grid-template-columns: 1fr; }
+      header.app .wrap, main, footer { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 700px) { #map { height: 420px; } .kpi .val { font-size: 22px; } }
+    .em { font-size: 13px; }
+    .em a.mailto { color: var(--gold); word-break: break-all; }
+    .em .kind { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .kind { display: inline; }
+    .cardemail .kind::before { content: " · "; }
+    .cardemail { font-size: 13.5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cardemail b { color: #c9c6bb; font-weight: 600; }
+    td.emcell { min-width: 170px; }
+    .web a, .kc a.mailto { color: var(--gold); word-break: break-all; }
+    td.webcell { min-width: 150px; }
+    td.kccell { min-width: 210px; }
+    .kc { font-size: 13px; }
+    .kc + .kc { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .kc .t { display: block; font-size: 12px; color: #c9c6bb; }
+    .kc .d { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cardemail .web, .cardemail .kc { display: block; margin-top: 4px; }
+    .langbar { float: right; display: flex; gap: 6px; }
+    .langbar button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    .langbar button.on { background: #eceae3; color: #111; border-color: #eceae3; }
+    .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .pc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .pc-card h3{margin:0 0 8px;font-size:17px}
+    .pc-card h4{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    .pc-web{font-size:12px;font-weight:400;margin-left:6px}
+    .pc-src{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+    .pc-none{font-size:13px;color:var(--muted);margin:4px 0}
+    .pc-ch{margin:4px 0}
+    .pc-lab{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card-2)}
+    .pc-MT{border-color:#4f8fd6}.pc-GT{border-color:#6fb56f}.pc-HoReCa{border-color:#d4b06a}.pc-EC{border-color:#b07fd6}
+  </style>
+  <!-- Access gate runs before first paint. IBO_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+  <link rel="stylesheet" href="../gate.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" />
+  <style id="ibo-gate-critical">
+    html.gate-locked, html.gate-locked body { background:#07080c; color:#eceae3; }
+    html.gate-locked body > *:not(#gate) { display:none !important; }
+    html.gate-locked #gate { display:flex !important; }
+    html.gate-open:not(.gate-reveal) #gate { display:none !important; }
+  </style>
+  <script>
+    var IBO_GATE_HASH = "c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db";
+    var IBO_GATE_KEY = "ibo-gate:" + IBO_GATE_HASH;
+    (function () {
+      var open = false;
+      try { open = sessionStorage.getItem(IBO_GATE_KEY) === "1"; } catch (e) {}
+      if (!open) {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document.documentElement.classList.contains("gate-open")) open = true;
+        } catch (e) {}
+      }
+      if (open) {
+        document.documentElement.classList.remove("gate-locked");
+        document.documentElement.classList.add("gate-open");
+        try { sessionStorage.setItem(IBO_GATE_KEY, "1"); } catch (e) {}
+      } else {
+        window.IBO_GATE_TITLE = document.title;
+        document.title = "International Business Ops";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" translate="no">
+    <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+      <p class="gate-kicker">Malee Group</p>
+      <h1 id="gate-title">International Business Ops</h1>
+      <p class="gate-sub">Enter the access password.<br>กรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input id="gate-user" class="sr-only" type="text" name="username" autocomplete="username" value="international-business-ops" tabindex="-1" aria-hidden="true">
+      <label class="gate-label" for="gate-pass">Password / รหัสผ่าน</label>
+      <div class="gate-field">
+        <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" aria-required="true">
+        <button type="button" id="gate-toggle" aria-label="Show password / แสดงรหัสผ่าน" aria-pressed="false">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="gate-error" class="gate-error" role="alert"></p>
+      <button type="submit" id="gate-submit">Unlock / เข้าสู่ระบบ</button>
+      <p class="gate-note">This browser tab stays unlocked until you close it.<br>แท็บนี้จะปลดล็อกอยู่จนกว่าจะปิด</p>
+      <noscript><p class="gate-error">JavaScript is required to unlock this dashboard. / ต้องใช้ JavaScript เพื่อปลดล็อก</p></noscript>
+    </form>
+  </div>
+  <p id="gate-status" class="sr-only" role="status"></p>
+    <header class="app">
+    <div class="wrap">
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="th">ไทย</button>
+      </div>
+      <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
+      <h1 data-en="Brazil food importers &amp; distributors" data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในบราซิล">Brazil food importers &amp; distributors</h1>
+      <p data-en="A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Brazil: Asian importers, imported-food distributors, premium grocers, cash-and-carry chains and national retailers. Focus channels are retail, HoReCa and online." data-th="แผนที่บริษัทที่น่าสนใจ หากมาลีต้องการวางน้ำผลไม้ไทย มาลี โคโค่ ผลไม้กระป๋อง หรือเครื่องดื่มแบบไม่ต้องแช่ในบราซิล ทั้งผู้นำเข้าเอเชีย ผู้จัดจำหน่ายสินค้านำเข้า ร้านพรีเมียม แคชแอนด์แคร์รี และผู้ค้าปลีกระดับประเทศ ช่องทางหลักคือค้าปลีก HoReCa และออนไลน์">A working map of companies useful if Malee wants Thai juices, Malee Coco, canned fruit or shelf-stable drinks in Brazil: Asian importers, imported-food distributors, premium grocers, cash-and-carry chains and national retailers. Focus channels are retail, HoReCa and online.</p>
+      <p><span class="badge mock" data-en="Working list" data-th="รายการทำงาน">Working list</span> <span data-en="Compiled 24 December 2026 (Asia/Bangkok). Pins are approximate. Makro left Brazil in 2023, so it was left off. Hanaro and Pirâmides did not open in a fetch, so they were left off." data-th="รวบรวมเมื่อ 24 ธันวาคม 2026 (เวลาไทย) หมุดเป็นแบบโดยประมาณ Makro ออกจากบราซิลในปี 2023 จึงไม่ได้ใส่ Hanaro และ Pirâmides เปิดหน้าไม่ได้เมื่อดึงข้อมูล จึงไม่ได้ใส่">Compiled 24 December 2026 (Asia/Bangkok). Pins are approximate. Makro left Brazil in 2023, so it was left off. Hanaro and Pirâmides did not open in a fetch, so they were left off.</span></p>
+      <nav class="toc">
+        <a href="#kpis" data-en="Snapshot" data-th="ภาพรวม">Snapshot</a>
+        <a href="#map-sec" data-en="Map" data-th="แผนที่">Map</a>
+        <a href="#shortlist" data-en="Best-fit partners" data-th="พาร์ทเนอร์ที่เหมาะที่สุด">Best-fit partners</a>
+        <a href="#table" data-en="Directory" data-th="รายชื่อบริษัท">Directory</a>
+        <a href="#products-channels" data-en="Channels" data-th="ช่องทาง">Channels</a>
+        <a href="#method" data-en="Methodology" data-th="วิธีทำและข้อควรรู้">Methodology</a>
+        <a href="#watchouts" data-en="FDA watch-outs" data-th="ข้อควรระวัง อย.">FDA watch-outs</a>
+        <a href="#sources" data-en="Sources" data-th="แหล่งที่มา">Sources</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="block" id="kpis">
+      <h2 data-en="Snapshot" data-th="ภาพรวม">Snapshot</h2>
+      <p class="lead" data-en="Thirteen companies with live public websites. Asian importers and imported-food distributors are the closest first conversations. National grocers usually buy through a licensed importer. Coconut water from Thailand needs a MAPA audit before it can enter Brazil." data-th="13 บริษัทที่มีเว็บสาธารณะและเปิดได้ ผู้นำเข้าเอเชียและผู้จัดจำหน่ายสินค้านำเข้าเป็นคู่คุยแรกที่ใกล้ที่สุด ร้านของชำระดับชาติมักซื้อผ่านผู้นำเข้าที่มีใบอนุญาต น้ำมะพร้าวจากไทยต้องผ่านการตรวจของ MAPA ก่อนเข้าบราซิล">Thirteen companies with live public websites. Asian importers and imported-food distributors are the closest first conversations. National grocers usually buy through a licensed importer. Coconut water from Thailand needs a MAPA audit before it can enter Brazil.</p>
+      <div class="kpis" id="kpis-row"></div>
+    </section>
+    <section class="block" id="map-sec">
+      <h2 data-en="Locations" data-th="ที่ตั้ง">Locations</h2>
+      <p class="lead" data-en="Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time." data-th="สีหมุดแบ่งตามประเภท กดที่หมุดเพื่อดูที่อยู่ ข้อมูลขนาด เว็บไซต์ อีเมล ผู้ติดต่อ และความเหมาะสมกับมาลี ใช้ตัวกรองเพื่อดูทีละประเภท">Markers are coloured by category. Click a pin for address, size facts, website, email, key contact and a Malee-fit note. Use the filters to show one category at a time.</p>
+      <div class="controls" id="map-filters"></div>
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+    <section class="block" id="shortlist">
+      <h2 data-en="Best-fit partners for Malee" data-th="พาร์ทเนอร์ที่เหมาะที่สุดสำหรับมาลี">Best-fit partners for Malee</h2>
+      <p class="lead" data-en="A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached." data-th="รายชื่อสำหรับเริ่มคุยครั้งแรก ไม่ใช่รายชื่อพาร์ทเนอร์ที่อนุมัติแล้ว เหตุผลใช้เฉพาะการเข้าถึงตลาดจากแหล่งสาธารณะ ความเข้ากันของสินค้า และแบรนด์น้ำผลไม้หรือน้ำมะพร้าวคู่แข่งที่ระบุชื่อ ยังไม่ได้ติดต่อบริษัทใดในหน้านี้">A shortlist for a first conversation, not an approved partner list. Reasoning uses only public reach, category fit and any named competing juice or coconut-water brand. No company on this page has been approached.</p>
+      <div class="shortlist">
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>MAC Oriental Food</h3><div class="cardemail" data-ids="mac"></div><p data-en="Asian food importer in São Paulo that sells to distributors, specialty shops, large chains and restaurants across Brazil." data-th="ผู้นำเข้าอาหารเอเชียในเซาเปาโล ที่ส่งให้ผู้จัดจำหน่าย ร้านเฉพาะทาง เชนใหญ่ และร้านอาหารทั่วบราซิล">Asian food importer in São Paulo that sells to distributors, specialty shops, large chains and restaurants across Brazil.</p></article>
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>TOWA</h3><div class="cardemail" data-ids="towa"></div><p data-en="Oriental importer in Liberdade with about 5,000 imported items, supplying restaurants and markets anywhere in Brazil." data-th="ผู้นำเข้าตะวันออกที่ย่านลิเบอร์ดาดี มีสินค้านำเข้าประมาณ 5,000 รายการ ส่งร้านอาหารและตลาดได้ทั่วบราซิล">Oriental importer in Liberdade with about 5,000 imported items, supplying restaurants and markets anywhere in Brazil.</p></article>
+        <article class="card"><div class="badge high" data-en="High fit" data-th="เหมาะมาก">High fit</div><h3>Amora Importadora</h3><div class="cardemail" data-ids="amora"></div><p data-en="B2B importer of gourmet goods, including imported juices, serving shops, cafés and large chains across Brazil." data-th="ผู้นำเข้าสินค้ากูร์เมต์แบบธุรกิจสู่ธุรกิจ รวมน้ำผลไม้นำเข้า ส่งร้าน คาเฟ่ และเชนใหญ่ทั่วบราซิล">B2B importer of gourmet goods, including imported juices, serving shops, cafés and large chains across Brazil.</p></article>
+        <article class="card"><div class="badge medium" data-en="Medium fit" data-th="เหมาะปานกลาง">Medium fit</div><h3>Hirota Food</h3><div class="cardemail" data-ids="hiro"></div><p data-en="Premium São Paulo supermarket with a published imported-food range, including drinks." data-th="ซูเปอร์มาร์เก็ตพรีเมียมในเซาเปาโล มีหมวดสินค้านำเข้าที่เปิดเผย รวมเครื่องดื่ม">Premium São Paulo supermarket with a published imported-food range, including drinks.</p></article>
+      </div>
+    </section>
+    <section class="block" id="table">
+      <h2 data-en="Directory" data-th="รายชื่อบริษัท">Directory</h2>
+      <p class="lead" data-en="Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed." data-th="กดหัวคอลัมน์เพื่อเรียงลำดับ อีเมลและชื่อผู้ติดต่อแสดงเฉพาะเมื่อบริษัทเปิดเผย ขีดหมายถึงไม่เปิดเผยต่อสาธารณะ">Click a column header to sort. Emails and named contacts appear only when the company publishes them. A dash means not publicly listed.</p>
+      <div class="controls" id="table-filters"></div>
+      <div class="table-wrap">
+        <table id="dir">
+          <colgroup><col style="width:14%"><col style="width:9.5%"><col style="width:7%"><col style="width:14.5%"><col style="width:4.5%"><col style="width:15.5%"><col style="width:9%"><col style="width:10.5%"><col style="width:8.5%"><col style="width:7%"></colgroup>
+          <thead>
+            <tr>
+              <th data-key="name" data-en="Company" data-th="บริษัท">Company</th>
+              <th data-key="category" data-en="Category" data-th="ประเภท">Category</th>
+              <th data-key="city" data-en="City" data-th="เมือง">City</th>
+              <th data-key="founded" data-en="Since / size facts" data-th="ก่อตั้ง / ข้อมูลขนาด">Since / size facts</th>
+              <th class="num" data-key="staff" data-en="Staff" data-th="พนักงาน">Staff</th>
+              <th data-key="fitRank" data-en="Malee fit" data-th="เหมาะกับมาลี">Malee fit</th>
+              <th data-en="Website" data-th="เว็บไซต์">Website</th>
+              <th data-en="Email (business contact)" data-th="อีเมล (ติดต่อธุรกิจ)">Email (business contact)</th>
+              <th data-en="Key contact" data-th="ผู้ติดต่อหลัก">Key contact</th>
+              <th data-en="Source" data-th="แหล่งที่มา">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block" id="products-channels">
+      <h2 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h2>
+      <p class="lead" data-en="Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so." data-th="ป้ายช่องทางแสดงเฉพาะเมื่อหน้าสาธารณะของบริษัทรบุไว้ แท็บใหม่เหล่านี้ยังไม่ได้รวบรวมรูปสินค้า หากไม่ระบุช่องทาง การ์ดจะบอกไว้">Channel labels are shown only when a public company page states them. Product pictures were not collected for these new tabs. Where a channel is not stated, the card says so.</p>
+      <div class="pc-grid">
+<article class="pc-card" id="pc-mac"><h3>MAC Oriental Food <a class="pc-web" href="https://www.macorientalfood.com.br/" target="_blank" rel="noopener">macorientalfood.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div></article>
+<article class="pc-card" id="pc-towa"><h3>TOWA <a class="pc-web" href="https://www.towa.com.br/" target="_blank" rel="noopener">towa.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="MT: not publicly stated." data-th="MT: ไม่ระบุในแหล่งสาธารณะ">MT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-hyde"><h3>Hyde Alimentos <a class="pc-web" href="https://www.hydealimentos.com.br/" target="_blank" rel="noopener">hydealimentos.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div><div class="pc-src" data-en="MT, GT: not publicly stated." data-th="MT, GT: ไม่ระบุในแหล่งสาธารณะ">MT, GT: not publicly stated.</div></article>
+<article class="pc-card" id="pc-amora"><h3>Amora Importadora <a class="pc-web" href="https://somos.amoradistribuidora.com.br/" target="_blank" rel="noopener">somos.amoradistribuidora.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-HoReCa" data-en="HoReCa · Hotels, restaurants, cafés" data-th="HoReCa · โรงแรม ร้านอาหาร คาเฟ่">HoReCa · Hotels, restaurants, cafés</span></div></article>
+<article class="pc-card" id="pc-flora"><h3>Casa Flora <a class="pc-web" href="https://institucional.casaflora.com.br/sobre-a-casa-flora" target="_blank" rel="noopener">institucional.casaflora.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-src" data-en="MT, GT, HoReCa: not publicly stated on the about page." data-th="MT, GT, HoReCa: ไม่ระบุในหน้าเกี่ยวกับเรา">MT, GT, HoReCa: not publicly stated on the about page.</div></article>
+<article class="pc-card" id="pc-csl"><h3>Casa Santa Luzia <a class="pc-web" href="https://www.santaluzia.com.br/institucional/outras-informacoes" target="_blank" rel="noopener">santaluzia.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-hiro"><h3>Hirota Food <a class="pc-web" href="https://hirotafood.com.br/importados" target="_blank" rel="noopener">hirotafood.com.br/importados ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-stm"><h3>St Marche <a class="pc-web" href="https://marche.com.br/pages/nossas-lojas" target="_blank" rel="noopener">marche.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-zs"><h3>Zona Sul <a class="pc-web" href="https://www.zonasul.com.br/institutional/quem-somos" target="_blank" rel="noopener">zonasul.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-gpa"><h3>Grupo Pão de Açúcar <a class="pc-web" href="https://www.gpabr.com/" target="_blank" rel="noopener">gpabr.com ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ">GT, HoReCa: not publicly stated.</div></article>
+<article class="pc-card" id="pc-car"><h3>Grupo Carrefour Brasil <a class="pc-web" href="https://grupocarrefourbrasil.com.br/" target="_blank" rel="noopener">grupocarrefourbrasil.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated on the group home page." data-th="GT, HoReCa: ไม่ระบุในหน้าแรกของกลุ่ม">GT, HoReCa: not publicly stated on the group home page.</div></article>
+<article class="pc-card" id="pc-ata"><h3>Atacadão <a class="pc-web" href="https://www.atacadao.com.br/institucional/quem-somos" target="_blank" rel="noopener">atacadao.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-ch"><span class="pc-lab pc-GT" data-en="GT · General trade" data-th="GT · ร้านค้าทั่วไป">GT · General trade</span></div><div class="pc-ch"><span class="pc-lab pc-EC" data-en="E-commerce" data-th="อีคอมเมิร์ซ">E-commerce</span></div><div class="pc-src" data-en="HoReCa: not named as a separate channel. The site says stores serve both a business and a home." data-th="HoReCa: ไม่ได้แยกเป็นช่องทาง เว็บบอกว่าร้านรับทั้งธุรกิจและบ้าน">HoReCa: not named as a separate channel. The site says stores serve both a business and a home.</div></article>
+<article class="pc-card" id="pc-assai"><h3>Assaí Atacadista <a class="pc-web" href="https://www.assai.com.br/" target="_blank" rel="noopener">assai.com.br ↗</a></h3><h4 data-en="Products carried" data-th="สินค้าที่จำหน่าย">Products carried</h4><p class="pc-none" data-en="Product pictures: not collected for this Brazil tab. Open the company site for the current range." data-th="รูปสินค้า: ยังไม่ได้รวบรวมในแท็บบราซิลนี้ เปิดเว็บบริษัทเพื่อดูสินค้าปัจจุบัน">Product pictures: not collected for this Brazil tab. Open the company site for the current range.</p><h4 data-en="Distribution channels" data-th="ช่องทางจำหน่าย">Distribution channels</h4><div class="pc-ch"><span class="pc-lab pc-MT" data-en="MT · Modern trade" data-th="MT · ค้าปลีกสมัยใหม่">MT · Modern trade</span></div><div class="pc-src" data-en="GT, HoReCa: not publicly stated. The home page lists drinks among store categories." data-th="GT, HoReCa: ไม่ระบุในแหล่งสาธารณะ หน้าแรกมีหมวดเครื่องดื่ม">GT, HoReCa: not publicly stated. The home page lists drinks among store categories.</div></article>
+      </div>
+    </section>
+    <section class="block" id="method">
+      <h2 data-en="Methodology and caveats" data-th="วิธีทำและข้อควรรู้">Methodology and caveats</h2>
+      <ul class="plain">
+        <li><strong data-en="What this is." data-th="หน้านี้คืออะไร">What this is.</strong> <span data-en="A public-source shortlist for discussion inside Malee, compiled on 24 December 2026 after a country request for Brazil covering fruit juice, coconut water and canned fruit in retail, HoReCa and online. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee." data-th="รายชื่อจากแหล่งสาธารณะเพื่อคุยกันภายในมาลี รวบรวมเมื่อ 24 ธันวาคม 2026 หลังมีคำขอเปิดประเทศบราซิล สำหรับน้ำผลไม้ น้ำมะพร้าว และผลไม้กระป๋อง ในช่องทางค้าปลีก HoReCa และออนไลน์ ไม่ใช่เอกสารตรวจสอบกิจการ ไม่ใช่ความเห็นด้านเครดิต และไม่ได้หมายความว่าบริษัทใดต้องการเป็นตัวแทนมาลี">A public-source shortlist for discussion inside Malee, compiled on 24 December 2026 after a country request for Brazil covering fruit juice, coconut water and canned fruit in retail, HoReCa and online. It is not a due-diligence file, not a credit opinion, and not a claim that any firm wants to represent Malee.</span></li>
+        <li><strong data-en="Contact emails." data-th="อีเมลติดต่อ">Contact emails.</strong> <span data-en="Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found." data-th="นำมาจากหน้าสาธารณะของบริษัทเท่านั้น เมื่อเห็นอีเมลนั้น ไม่มีการเดาหรือสร้างอีเมล ขีดหมายถึงไม่พบอีเมลสาธารณะ">Taken only from the company&#x27;s own public page when that address was visible. No address was guessed or built. A dash means no public email was found.</span></li>
+        <li><strong data-en="Map." data-th="แผนที่">Map.</strong> <span data-en="Pins use approximate city or published-office coordinates. They are not a surveyed door location." data-th="หมุดใช้พิกัดโดยประมาณระดับเมืองหรือสำนักงานที่เปิดเผย ไม่ใช่ตำแหน่งหน้าอาคารที่สำรวจแล้ว">Pins use approximate city or published-office coordinates. They are not a surveyed door location.</span></li>
+        <li><strong data-en="Language." data-th="ภาษา">Language.</strong> <span data-en="Use the EN / ไทย buttons. Company names, addresses and emails stay as published." data-th="ใช้ปุ่ม EN / ไทย ชื่อบริษัท ที่อยู่ และอีเมลคงไว้ตามที่เผยแพร่">Use the EN / ไทย buttons. Company names, addresses and emails stay as published.</span></li>
+        <li><strong data-en="Left out." data-th="สิ่งที่ไม่ได้ใส่">Left out.</strong> <span data-en="Makro Atacadista left Brazil in 2023 and makro.com.br returned 404, so it was not added. Hanaro and Pirâmides did not open in a fetch. TokyoFoods lists the same street address and phone as MAC Oriental Food, so it was not listed as a separate first conversation. Casa Flora&#x27;s shop page returned 403; the about page opened. Several published emails are customer-service or supplier-desk addresses, not a named buyer." data-th="Makro Atacadista ออกจากบราซิลในปี 2023 และ makro.com.br ได้รหัส 404 จึงไม่ได้ใส่ Hanaro และ Pirâmides เปิดหน้าไม่ได้ TokyoFoods ใช้ที่อยู่และเบอร์เดียวกับ MAC Oriental Food จึงไม่ได้แยกเป็นคู่คุยแรก หน้าร้านของ Casa Flora ได้รหัส 403 แต่หน้าเกี่ยวกับเราเปิดได้ อีเมลที่เปิดเผยหลายแห่งเป็นบริการลูกค้าหรือโต๊ะซัพพลายเออร์ ไม่ใช่ผู้จัดซื้อที่มีชื่อ">Makro Atacadista left Brazil in 2023 and makro.com.br returned 404, so it was not added. Hanaro and Pirâmides did not open in a fetch. TokyoFoods lists the same street address and phone as MAC Oriental Food, so it was not listed as a separate first conversation. Casa Flora&#x27;s shop page returned 403; the about page opened. Several published emails are customer-service or supplier-desk addresses, not a named buyer.</span></li>
+      </ul>
+    </section>
+    <section class="block" id="sources">
+      <h2 data-en="Main sources" data-th="แหล่งที่มาหลัก">Main sources</h2>
+      <ul class="plain" id="sources-list"></ul>
+    </section>
+    <section class="block" id="watchouts">
+      <h2 data-en="FDA &amp; Regulatory Watch-Outs for Malee Products" data-th="ข้อควรระวังด้าน อย. และกฎระเบียบสำหรับสินค้ามาลี">FDA &amp; Regulatory Watch-Outs for Malee Products</h2>
+      <p class="lead" data-en="Short notes for Malee juices, coconut water and canned fruit going to Brazil. MAPA covers juices and coconut water. ANVISA covers packaged-food labels, including the front magnifying-glass warning. SISCOMEX is the import system." data-th="บันทึกสั้นสำหรับน้ำผลไม้ น้ำมะพร้าว และผลไม้กระป๋องของมาลีที่จะไปบราซิล MAPA ดูแลน้ำผลไม้และน้ำมะพร้าว ANVISA ดูแลฉลากอาหารบรรจุ รวมป้ายเตือนรูปแว่นขยายด้านหน้า SISCOMEX คือระบบนำเข้า">Short notes for Malee juices, coconut water and canned fruit going to Brazil. MAPA covers juices and coconut water. ANVISA covers packaged-food labels, including the front magnifying-glass warning. SISCOMEX is the import system.</p>
+      <div class="watch">
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="MAPA rules for juice and coconut water" data-th="กฎ MAPA สำหรับน้ำผลไม้และน้ำมะพร้าว">MAPA rules for juice and coconut water</h3>
+          <p data-en="MAPA lists fruit juice and coconut water as drinks that need both a plant registration and a drink registration. Juice must meet MAPA identity and quality rules, including IN MAPA 49/2018 and IN MAPA 37/2018. USDA FAS Brazil FAIRS says MAPA covers juices and other non-alcoholic drinks, while ANVISA covers most other processed foods." data-th="MAPA ระบุว่าน้ำผลไม้และน้ำมะพร้าวเป็นเครื่องดื่มที่ต้องขึ้นทะเบียนทั้งโรงงานและตัวเครื่องดื่ม น้ำผลไม้ต้องผ่านมาตรฐาน MAPA รวม IN MAPA 49/2018 และ IN MAPA 37/2018 รายงาน USDA FAS บราซิลระบุว่า MAPA ดูแลน้ำผลไม้และเครื่องดื่มไม่มีแอลกอฮอล์ ส่วน ANVISA ดูแลอาหารแปรรูปอื่นเป็นหลัก">MAPA lists fruit juice and coconut water as drinks that need both a plant registration and a drink registration. Juice must meet MAPA identity and quality rules, including IN MAPA 49/2018 and IN MAPA 37/2018. USDA FAS Brazil FAIRS says MAPA covers juices and other non-alcoholic drinks, while ANVISA covers most other processed foods.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Ask the Brazilian importer to register the plant and each juice SKU with MAPA before the first shipment." data-th="ให้ผู้นำเข้าบราซิลขึ้นทะเบียนโรงงานและน้ำผลไม้แต่ละรายการกับ MAPA ก่อนส่งล็อตแรก">Ask the Brazilian importer to register the plant and each juice SKU with MAPA before the first shipment.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.gov.br/agricultura/pt-br/assuntos/inspecao/produtos-vegetal/registro-importacao-e-exportacao-1/registro/registro-de-estabelecimentos/padroes-aplicaveis-as-bebidas" target="_blank" rel="noopener">MAPA drink standards and registration</a> · <a href="https://www.gov.br/agricultura/pt-br/assuntos/inspecao/produtos-vegetal/legislacao-programas-nacionais-e-seguranca-dos-alimentos-1/legislacao/bebidas" target="_blank" rel="noopener">MAPA wine and drink laws</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Sao+Paulo+ATO_Brazil_BR2025-0053.pdf" target="_blank" rel="noopener">USDA FAS Brazil FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Coconut water needs a MAPA audit" data-th="น้ำมะพร้าวต้องผ่านการตรวจของ MAPA">Coconut water needs a MAPA audit</h3>
+          <p data-en="MAPA IN 9/2020 sets the coconut-water standard. MAPA&#x27;s drink handbook says coconut water may enter Brazil only from a country or plant already audited by a Brazilian mission. The same handbook lists only the Philippines, and HJS Condiments Ltd in Sri Lanka until 10 March 2032. Thailand is not on that list. MAPA also said in 2020 that foreign plants need a visit and audit." data-th="IN MAPA 9/2020 กำหนดมาตรฐานน้ำมะพร้าว คู่มือเครื่องดื่มของ MAPA ระบุว่าน้ำมะพร้าวเข้าบราซิลได้เฉพาะจากประเทศหรือโรงงานที่คณะตรวจของบราซิลตรวจแล้ว คู่มือฉบับเดียวกันระบุเฉพาะฟิลิปปินส์ และ HJS Condiments Ltd ในศรีลังกาถึง 10 มีนาคม 2032 ไทยไม่อยู่ในรายชื่อนี้ MAPA ยังระบุในปี 2020 ว่าโรงงานต่างประเทศต้องได้รับการเยี่ยมและตรวจ">MAPA IN 9/2020 sets the coconut-water standard. MAPA&#x27;s drink handbook says coconut water may enter Brazil only from a country or plant already audited by a Brazilian mission. The same handbook lists only the Philippines, and HJS Condiments Ltd in Sri Lanka until 10 March 2032. Thailand is not on that list. MAPA also said in 2020 that foreign plants need a visit and audit.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Do not plan a Malee Coco shipment until MAPA confirms Thailand or the Malee plant is cleared. Juice and canned fruit follow a different path." data-th="อย่าวางแผนส่งมาลี โคโค่ จนกว่า MAPA จะยืนยันว่าไทยหรือโรงงานมาลีผ่านแล้ว น้ำผลไม้และผลไม้กระป๋องใช้เส้นทางอื่น">Do not plan a Malee Coco shipment until MAPA confirms Thailand or the Malee plant is cleared. Juice and canned fruit follow a different path.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.gov.br/agricultura/pt-br/assuntos/inspecao/produtos-vegetal/legislacao-programas-nacionais-e-seguranca-dos-alimentos-1/legislacao/compendios/Anexo_Instrucao_Normativa_140_2024_6Edicao.pdf" target="_blank" rel="noopener">MAPA drink handbook, 6th edition</a> · <a href="https://www.gov.br/agricultura/pt-br/assuntos/noticias/2022/mapa-publica-norma-com-padroes-de-identidade-e-qualidade-para-agua-de-coco" target="_blank" rel="noopener">MAPA coconut-water standard note</a> · <a href="https://www.gov.br/agricultura/pt-br/assuntos/inspecao/produtos-vegetal/registro-importacao-e-exportacao-1/registro/registro-de-estabelecimentos/padroes-aplicaveis-as-bebidas" target="_blank" rel="noopener">MAPA coconut-water registration</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Portuguese labels under RDC 727/2022" data-th="ฉลากภาษาโปรตุเกสตาม RDC 727/2022">Portuguese labels under RDC 727/2022</h3>
+          <p data-en="ANVISA RDC 727/2022 says packed-food labels must be in Portuguese. Required items include the sales name, ingredient list, allergen warnings, net content, origin, lot, date mark and storage notes. USDA FAS Brazil FAIRS says a Portuguese sticker is allowed on imported packs." data-th="RDC 727/2022 ของ ANVISA กำหนดให้ฉลากอาหารบรรจุเป็นภาษาโปรตุเกส รายการบังคับมีชื่อขาย รายการส่วนประกอบ คำเตือนสารก่อภูมิแพ้ ปริมาณสุทธิ แหล่งผลิต รุ่น วัน และวิธีเก็บ รายงาน USDA FAS บราซิลระบุว่าใช้สติกเกอร์ภาษาโปรตุเกสบนแพ็กนำเข้าได้">ANVISA RDC 727/2022 says packed-food labels must be in Portuguese. Required items include the sales name, ingredient list, allergen warnings, net content, origin, lot, date mark and storage notes. USDA FAS Brazil FAIRS says a Portuguese sticker is allowed on imported packs.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Prepare Portuguese artwork or a full Portuguese sticker, with the importer name, before the goods arrive." data-th="เตรียมอาร์ตเวิร์กภาษาโปรตุเกส หรือสติกเกอร์ภาษาโปรตุเกสครบชุด พร้อมชื่อผู้นำเข้า ก่อนสินค้าถึง">Prepare Portuguese artwork or a full Portuguese sticker, with the importer name, before the goods arrive.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2022/regulacao-de-alimentos-consolidacao-de-atos-normativos" target="_blank" rel="noopener">ANVISA note on RDC 727/2022</a> · <a href="https://anvisalegis.datalegis.net/action/ActionDatalegis.php?acao=abrirTextoAto&amp;cod_menu=9434&amp;cod_modulo=310&amp;numeroAto=00000727&amp;orgao=RDC%2FDC%2FANVISA%2FMS&amp;seqAto=002&amp;tipo=RDC&amp;valorAno=2022" target="_blank" rel="noopener">RDC 727/2022 text</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Sao+Paulo+ATO_Brazil_BR2025-0053.pdf" target="_blank" rel="noopener">USDA FAS Brazil FAIRS 2025</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="Front warning label, RDC 429/2020 and IN 75/2020" data-th="ป้ายเตือนด้านหน้า ตาม RDC 429/2020 และ IN 75/2020">Front warning label, RDC 429/2020 and IN 75/2020</h3>
+          <p data-en="ANVISA says packed foods, including juices, need a nutrition table. A front magnifying-glass mark is required when added sugar is at least 7.5 g per 100 ml for drinks, or 15 g per 100 g for solids; saturated fat is at least 3 g per 100 ml or 6 g per 100 g; or sodium is at least 300 mg per 100 ml or 600 mg per 100 g. IN 75/2020 sets those limits and the mark design." data-th="ANVISA ระบุว่าอาหารบรรจุ รวมน้ำผลไม้ ต้องมีตารางโภชนาการ ต้องมีเครื่องหมายแว่นขยายด้านหน้า เมื่อน้ำตาลที่เติมอย่างน้อย 7.5 กรัมต่อ 100 มล. สำหรับเครื่องดื่ม หรือ 15 กรัมต่อ 100 กรัมสำหรับของแข็ง ไขมันอิ่มตัวอย่างน้อย 3 กรัมต่อ 100 มล. หรือ 6 กรัมต่อ 100 กรัม หรือโซเดียมอย่างน้อย 300 มก. ต่อ 100 มล. หรือ 600 มก. ต่อ 100 กรัม IN 75/2020 กำหนดเกณฑ์และแบบเครื่องหมายนี้">ANVISA says packed foods, including juices, need a nutrition table. A front magnifying-glass mark is required when added sugar is at least 7.5 g per 100 ml for drinks, or 15 g per 100 g for solids; saturated fat is at least 3 g per 100 ml or 6 g per 100 g; or sodium is at least 300 mg per 100 ml or 600 mg per 100 g. IN 75/2020 sets those limits and the mark design.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Check each sweetened Malee juice against the added-sugar line. A high-sugar drink needs the front mark on Brazil packs." data-th="ตรวจน้ำผลไม้เติมหวานของมาลีแต่ละรายการกับเกณฑ์น้ำตาลที่เติม เครื่องดื่มที่น้ำตาลสูงต้องมีเครื่องหมายด้านหน้าบนแพ็กบราซิล">Check each sweetened Malee juice against the added-sugar line. A high-sugar drink needs the front mark on Brazil packs.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem/rotulagem-nutricional" target="_blank" rel="noopener">ANVISA nutrition labelling</a> · <a href="https://www.in.gov.br/en/web/dou/-/instrucao-normativa-in-n-75-de-8-de-outubro-de-2020-282071143" target="_blank" rel="noopener">IN 75/2020</a> · <a href="https://www.gov.br/anvisa/en/rules-and-regulations/arquivos/rdc-429_2020.pdf/@@download/file" target="_blank" rel="noopener">RDC 429/2020 (English)</a></p>
+        </article>
+        <article class="card">
+          <div class="badge medium" data-en="Watch-out" data-th="ข้อควรระวัง">Watch-out</div>
+          <h3 data-en="SISCOMEX, LPCO and import tax" data-th="SISCOMEX, LPCO และภาษานำเข้า">SISCOMEX, LPCO and import tax</h3>
+          <p data-en="SISCOMEX is Brazil&#x27;s import system. MAPA Portaria 835/2025 lists fruit juice, coconut water and many canned-fruit lines as dispensed from LPCO, but the importer still files a Duimp. ANVISA RDC 81/2008 covers health checks on imported foods. The MDIC common tariff page lists 14% import tax for juice and coconut-water codes, 14% for many canned-fruit codes, and 35% for canned peach. USDA FAS FAIRS notes that PIS, COFINS and state ICMS also apply." data-th="SISCOMEX คือระบบนำเข้าของบราซิล Portaria MAPA 835/2025 ระบุว่าน้ำผลไม้ น้ำมะพร้าว และผลไม้กระป๋องหลายรหัสไม่ต้องมี LPCO แต่ผู้นำเข้ายังต้องยื่น Duimp RDC 81/2008 ของ ANVISA ครอบคลุมการตรวจสุขอนามัยอาหารนำเข้า หน้าภาษีร่วมของ MDIC แสดงภาษานำเข้า 14% สำหรับรหัสน้ำผลไม้และน้ำมะพร้าว 14% สำหรับผลไม้กระป๋องหลายรหัส และ 35% สำหรับลูกท้อกระป๋อง รายงาน USDA FAS ระบุว่ายังมี PIS, COFINS และ ICMS ของรัฐ">SISCOMEX is Brazil&#x27;s import system. MAPA Portaria 835/2025 lists fruit juice, coconut water and many canned-fruit lines as dispensed from LPCO, but the importer still files a Duimp. ANVISA RDC 81/2008 covers health checks on imported foods. The MDIC common tariff page lists 14% import tax for juice and coconut-water codes, 14% for many canned-fruit codes, and 35% for canned peach. USDA FAS FAIRS notes that PIS, COFINS and state ICMS also apply.</p>
+          <span class="k" data-en="What it means for Malee" data-th="ความหมายสำหรับมาลี">What it means for Malee</span>
+          <p data-en="Ask the importer to confirm the NCM code, the current tax and whether ANVISA or MAPA checks the lot. Canned peach is the high-tax line." data-th="ให้ผู้นำเข้ายืนยันรหัส NCM ภาษีปัจจุบัน และว่า ANVISA หรือ MAPA เป็นผู้ตรวจล็อต ลูกท้อกระป๋องเป็นรหัสที่ภาษีสูง">Ask the importer to confirm the NCM code, the current tax and whether ANVISA or MAPA checks the lot. Canned peach is the high-tax line.</p>
+          <p class="note"><span data-en="Source:" data-th="ที่มา:">Source:</span> <a href="https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao" target="_blank" rel="noopener">SISCOMEX import controls</a> · <a href="https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/tratamento-administrativo/tratamento-administrativo-arq/Anexo_04.12.25portarian83525relanaodeprodutos.pdf" target="_blank" rel="noopener">MAPA Portaria 835/2025 product list</a> · <a href="https://www.gov.br/anvisa/pt-br/assuntos/paf/anuencia/controle-administrativo-anvisa-no-comercio-exterior/importacao-de-produtos/informacoes-gerais" target="_blank" rel="noopener">ANVISA import rules</a> · <a href="https://www.gov.br/mdic/pt-br/assuntos/camex/estrategia-comercial/tarifas/tarifa-externa-comum/tec" target="_blank" rel="noopener">MDIC common tariff</a> · <a href="https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Sao+Paulo+ATO_Brazil_BR2025-0053.pdf" target="_blank" rel="noopener">USDA FAS Brazil FAIRS 2025</a></p>
+        </article>
+      </div>
+      <p class="note" data-en="Checked 24 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches." data-th="ตรวจเมื่อ 24 ธันวาคม 2026 จากหน้าหน่วยงานทางการ รายงาน USDA FAS หรือแหล่งที่อ้าง กฎเปลี่ยนได้ ควรยืนยันข้อความปัจจุบันกับผู้นำเข้าก่อนส่งสินค้า ข้อความนี้ไม่ใช่คำแนะนำทางกฎหมาย พอร์ทัลราชการบางแห่งต้องเปิดในเบราว์เซอร์หรือให้ผู้นำเข้าตรวจ หากระบบบล็อกการดึงอัตโนมัติ">Checked 24 December 2026 from official, USDA FAS or other cited pages. Rules change. Confirm the current text with the importer before a shipment. This is not legal advice. Some government portals need a direct browser or importer check if they block automated fetches.</p>
+    </section>
+  </main>
+  <footer>
+    <div data-en="Brazil Food Importers &amp; Distributors · compiled 24 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion." data-th="ผู้นำเข้าและผู้จัดจำหน่ายอาหารในบราซิล · รวบรวม 24 ธันวาคม 2026 เวลาไทย · ใช้แหล่งสาธารณะเท่านั้น · ใช้คุยภายในมาลี กรุ๊ป">Brazil Food Importers &amp; Distributors · compiled 24 December 2026, Asia/Bangkok · public sources only · Malee Group internal discussion.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+const PAGE_TITLE = {"en": "Brazil Food Importers & Distributors — Malee Group", "th": "ผู้นำเข้าและผู้จัดจำหน่ายอาหารในบราซิล — มาลี กรุ๊ป"};
+const MAP_CENTER = [-14.2, -51.9];
+const MAP_ZOOM = 4;
+const SRC = {
+  "mac": ["MAC Oriental Food — home", "https://www.macorientalfood.com.br/"],
+  "towa": ["TOWA — home", "https://www.towa.com.br/"],
+  "hyde": ["Hyde Alimentos — home", "https://www.hydealimentos.com.br/"],
+  "amora": ["Amora Importadora — home", "https://somos.amoradistribuidora.com.br/"],
+  "amora2": ["Amora Distribuidora — shop footer", "https://amoradistribuidora.com.br/"],
+  "flora": ["Casa Flora — About", "https://institucional.casaflora.com.br/sobre-a-casa-flora"],
+  "csl": ["Casa Santa Luzia — other information", "https://www.santaluzia.com.br/institucional/outras-informacoes"],
+  "hiro": ["Hirota Food — imported products", "https://hirotafood.com.br/importados"],
+  "hiro2": ["Hirota Food — home", "https://hirotafood.com.br/"],
+  "stm": ["St Marche — stores", "https://marche.com.br/pages/nossas-lojas"],
+  "stm2": ["St Marche — help", "https://marche.com.br/pages/ajuda-e-suporte"],
+  "zs": ["Zona Sul — About", "https://www.zonasul.com.br/institutional/quem-somos"],
+  "gpa": ["Grupo Pão de Açúcar — home", "https://www.gpabr.com/"],
+  "gpa2": ["GPA — privacy policy", "https://www.gpabr.com/politica-de-privacidade/"],
+  "gpa3": ["GPA — contact", "https://www.gpabr.com/fale-conosco/"],
+  "car": ["Grupo Carrefour Brasil — home", "https://grupocarrefourbrasil.com.br/"],
+  "car2": ["Grupo Carrefour Brasil — contact", "https://grupocarrefourbrasil.com.br/contato"],
+  "ata": ["Atacadão — About", "https://www.atacadao.com.br/institucional/quem-somos"],
+  "assai": ["Assaí Atacadista — home", "https://www.assai.com.br/"],
+  "fairs": ["USDA FAS Brazil FAIRS 2025 (BR2025-0053)", "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=FAIRS+Country+Report+Annual_Sao+Paulo+ATO_Brazil_BR2025-0053.pdf"],
+  "mapa": ["MAPA — drink standards and registration", "https://www.gov.br/agricultura/pt-br/assuntos/inspecao/produtos-vegetal/registro-importacao-e-exportacao-1/registro/registro-de-estabelecimentos/padroes-aplicaveis-as-bebidas"],
+  "coco": ["MAPA drink handbook, 6th edition", "https://www.gov.br/agricultura/pt-br/assuntos/inspecao/produtos-vegetal/legislacao-programas-nacionais-e-seguranca-dos-alimentos-1/legislacao/compendios/Anexo_Instrucao_Normativa_140_2024_6Edicao.pdf"],
+  "anvisa": ["ANVISA — nutrition labelling", "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem/rotulagem-nutricional"],
+  "rdc727": ["ANVISA — RDC 727/2022 note", "https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2022/regulacao-de-alimentos-consolidacao-de-atos-normativos"],
+  "in75": ["IN 75/2020", "https://www.in.gov.br/en/web/dou/-/instrucao-normativa-in-n-75-de-8-de-outubro-de-2020-282071143"],
+  "rdc429": ["RDC 429/2020 (English)", "https://www.gov.br/anvisa/en/rules-and-regulations/arquivos/rdc-429_2020.pdf/@@download/file"],
+  "sis": ["SISCOMEX — import administrative treatment", "https://www.gov.br/siscomex/pt-br/informacoes/tratamento-administrativos/tratamento-administrativo-na-importacao"],
+  "lpco": ["MAPA Portaria 835/2025 product list", "https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/tratamento-administrativo/tratamento-administrativo-arq/Anexo_04.12.25portarian83525relanaodeprodutos.pdf"],
+  "rdc81": ["ANVISA — import of regulated products", "https://www.gov.br/anvisa/pt-br/assuntos/paf/anuencia/controle-administrativo-anvisa-no-comercio-exterior/importacao-de-produtos/informacoes-gerais"],
+  "tec": ["MDIC — Mercosur common tariff", "https://www.gov.br/mdic/pt-br/assuntos/camex/estrategia-comercial/tarifas/tarifa-externa-comum/tec"]
+};
+const COMPANIES = [
+  {
+    "staff": null, "scale": [], "key": [],
+    "contact": {"email": "contato@macorientalfood.com.br", "kind": {"en": "Published contact", "th": "อีเมลติดต่อที่เปิดเผย"}, "src": "mac"},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["MT", "GT", "HoReCa"],
+    "id": "mac", "name": "MAC Oriental Food", "nameTh": "แมค โอเรียนทัล ฟู้ด",
+    "category": "asian",
+    "role": {"en": "Asian food importer", "th": "ผู้นำเข้าอาหารเอเชีย"},
+    "city": "São Paulo",
+    "area": {"en": "Moinho Velho, São Paulo; branch in São José, Santa Catarina", "th": "โมอินโญ เวลโย เซาเปาโล มีสาขาที่เซาโฮเซ ซานตากาตารีนา"},
+    "address": "Rua Abrahão Calux 41, Moinho Velho, São Paulo/SP, CEP 04286-100",
+    "lat": -23.612, "lon": -46.601,
+    "brands": {"en": "Imported oriental foods sold to distributors, specialty shops, large chains and restaurants. Also Brazil representative for Hakutsuru sake.", "th": "อาหารตะวันออกนำเข้า ส่งผู้จัดจำหน่าย ร้านเฉพาะทาง เชนใหญ่ และร้านอาหาร และเป็นตัวแทนสาเก Hakutsuru ในบราซิล"},
+    "channels": {"en": "Distributors, specialty shops, large retail chains and restaurants across Brazil.", "th": "ผู้จัดจำหน่าย ร้านเฉพาะทาง เชนค้าปลีกใหญ่ และร้านอาหารทั่วบราซิล"},
+    "website": "https://www.macorientalfood.com.br/",
+    "fit": "high",
+    "fitNote": {"en": "Asian importer with a published email, covering retail chains and restaurants. First conversation for Malee juices and canned fruit.", "th": "ผู้นำเข้าเอเชียที่มีอีเมลเปิดเผย ครอบคลุมเชนค้าปลีกและร้านอาหาร เหมาะเริ่มคุยเรื่องน้ำผลไม้และผลไม้กระป๋องของมาลี"},
+    "source": "mac", "phone": "+55 11 94499-2514"
+  },
+  {
+    "staff": null, "scale": [{"v": {"en": "Home page: about 5,000 imported products and brands from 8 countries.", "th": "หน้าแรก: สินค้าและแบรนด์นำเข้าประมาณ 5,000 รายการ จาก 8 ประเทศ"}, "src": "towa"}],
+    "key": [], "contact": {},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["GT", "HoReCa", "EC"],
+    "id": "towa", "name": "TOWA", "nameTh": "โทวา",
+    "category": "asian",
+    "role": {"en": "Oriental food importer and shop", "th": "ผู้นำเข้าและร้านอาหารตะวันออก"},
+    "city": "São Paulo",
+    "area": {"en": "Liberdade, São Paulo", "th": "ลิเบอร์ดาดี เซาเปาโล"},
+    "address": "Praça da Liberdade, 113, São Paulo/SP, CEP 01503-000",
+    "lat": -23.558, "lon": -46.635,
+    "brands": {"en": "Oriental foods and drinks, including teas and drinks, for restaurants and markets.", "th": "อาหารและเครื่องดื่มตะวันออก รวมชาและเครื่องดื่ม สำหรับร้านอาหารและตลาด"},
+    "channels": {"en": "Restaurants and markets anywhere in Brazil; shop in Liberdade; some items on Mercado Livre.", "th": "ร้านอาหารและตลาดทั่วบราซิล ร้านที่ย่านลิเบอร์ดาดี และสินค้าบางรายการบน Mercado Livre"},
+    "website": "https://www.towa.com.br/",
+    "fit": "high",
+    "fitNote": {"en": "Oriental importer that already supplies restaurants and markets nationwide. No public email on the home page; phone is listed.", "th": "ผู้นำเข้าตะวันออกที่ส่งร้านอาหารและตลาดทั่วประเทศอยู่แล้ว หน้าแรกไม่มีอีเมลสาธารณะ แต่มีเบอร์โทร"},
+    "source": "towa", "phone": "+55 11 3105-4411"
+  },
+  {
+    "staff": null, "scale": [{"v": {"en": "Home page: more than 600 products, including drinks.", "th": "หน้าแรก: สินค้ากว่า 600 รายการ รวมเครื่องดื่ม"}, "src": "hyde"}],
+    "key": [], "contact": {},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["HoReCa"],
+    "id": "hyde", "name": "Hyde Alimentos", "nameTh": "ไฮด์ อาลิเมนโตส",
+    "category": "asian",
+    "role": {"en": "Japanese and oriental food distributor", "th": "ผู้จัดจำหน่ายอาหารญี่ปุ่นและตะวันออก"},
+    "city": "Barueri",
+    "area": {"en": "Alphaville Industrial, Barueri, São Paulo", "th": "อัลฟาวิลล์ อินดัสเทรียล บารูเอรี เซาเปาโล"},
+    "address": "Alameda Tocantins, 125, 5º andar, Alphaville Industrial, Barueri/SP, CEP 06455-020",
+    "lat": -23.496, "lon": -46.849,
+    "brands": {"en": "Japanese and oriental cooking products, including drinks, for restaurants and shelves.", "th": "สินค้าครัวญี่ปุ่นและตะวันออก รวมเครื่องดื่ม สำหรับร้านอาหารและชั้นวาง"},
+    "channels": {"en": "Restaurants and retail shelves, as stated on the company site.", "th": "ร้านอาหารและชั้นวางค้าปลีก ตามที่เว็บบริษัทระบุ"},
+    "website": "https://www.hydealimentos.com.br/",
+    "fit": "medium",
+    "fitNote": {"en": "Oriental distributor with a drinks range. No public email on the home page.", "th": "ผู้จัดจำหน่ายตะวันออกที่มีหมวดเครื่องดื่ม หน้าแรกไม่มีอีเมลสาธารณะ"},
+    "source": "hyde"
+  },
+  {
+    "staff": null, "scale": [], "key": [],
+    "contact": {"email": "sac@amoradistribuidora.com.br", "kind": {"en": "Published contact", "th": "อีเมลติดต่อที่เปิดเผย"}, "src": "amora"},
+    "coordNote": "approximate", "founded": 2014,
+    "ch": ["MT", "GT", "HoReCa"],
+    "id": "amora", "name": "Amora Importadora", "nameTh": "อโมรา อิมพอร์ตาโดรา",
+    "category": "beverages",
+    "role": {"en": "B2B importer of gourmet food and drinks", "th": "ผู้นำเข้าอาหารและเครื่องดื่มกูร์เมต์แบบธุรกิจสู่ธุรกิจ"},
+    "city": "São Leopoldo",
+    "area": {"en": "São Leopoldo, Rio Grande do Sul; ships across Brazil", "th": "เซาเลโอโปลโด รีโอกรันดีโดซูล ส่งทั่วบราซิล"},
+    "address": "Avenida Integração, 1894, Feitoria, São Leopoldo/RS, CEP 93052-270",
+    "lat": -29.760, "lon": -51.147,
+    "brands": {"en": "Imported gourmet goods, including juices, teas and drinks, sold in smaller lots with no minimum order.", "th": "สินค้ากูร์เมต์นำเข้า รวมน้ำผลไม้ ชา และเครื่องดื่ม ขายเป็นล็อตเล็กโดยไม่มีขั้นต่ำ"},
+    "channels": {"en": "Supermarkets, gourmet shops, cafés, restaurants and large chains, B2B only.", "th": "ซูเปอร์มาร์เก็ต ร้านกูร์เมต์ คาเฟ่ ร้านอาหาร และเชนใหญ่ เฉพาะธุรกิจสู่ธุรกิจ"},
+    "website": "https://somos.amoradistribuidora.com.br/",
+    "fit": "high",
+    "fitNote": {"en": "Imported-juice distributor with a published email and nationwide B2B reach. Useful first talk for retail and HoReCa.", "th": "ผู้จัดจำหน่ายน้ำผลไม้นำเข้า มีอีเมลเปิดเผย และส่งธุรกิจสู่ธุรกิจทั่วประเทศ เหมาะเริ่มคุยเรื่องค้าปลีกและ HoReCa"},
+    "source": "amora", "phone": "0800 000 4249"
+  },
+  {
+    "staff": null, "scale": [{"v": {"en": "About page: more than 2,000 imported food and drink items.", "th": "หน้าเกี่ยวกับเรา: อาหารและเครื่องดื่มนำเข้ากว่า 2,000 รายการ"}, "src": "flora"}],
+    "key": [],
+    "contact": {"email": "atendimento@casaflora.com.br", "kind": {"en": "Published contact", "th": "อีเมลติดต่อที่เปิดเผย"}, "src": "flora"},
+    "coordNote": "approximate", "founded": null,
+    "ch": [],
+    "id": "flora", "name": "Casa Flora", "nameTh": "คาซา ฟลอรา",
+    "category": "beverages",
+    "role": {"en": "Importer of drinks, wine and food", "th": "ผู้นำเข้าเครื่องดื่ม ไวน์ และอาหาร"},
+    "city": "São Paulo",
+    "area": {"en": "Brás, São Paulo; partner Porto a Porto covers other regions", "th": "บราส เซาเปาโล พาร์ทเนอร์ Porto a Porto ดูแลภูมิภาคอื่น"},
+    "address": "São Paulo (city-level pin). Shop page returned 403; about page lists the phone and email.",
+    "lat": -23.541, "lon": -46.616,
+    "brands": {"en": "Imported drinks, wines and foods from many countries.", "th": "เครื่องดื่ม ไวน์ และอาหารนำเข้าจากหลายประเทศ"},
+    "channels": {"en": "Not stated on the about page. Partner Porto a Porto covers Brazil outside the Southeast.", "th": "หน้าเกี่ยวกับเราไม่ได้ระบุช่องทาง พาร์ทเนอร์ Porto a Porto ดูแลบราซิลนอกภาคตะวันออกเฉียงใต้"},
+    "website": "https://institucional.casaflora.com.br/sobre-a-casa-flora",
+    "fit": "medium",
+    "fitNote": {"en": "Long-running importer of drinks and foods, with a published email. Confirm juice interest before a listing talk.", "th": "ผู้นำเข้าเครื่องดื่มและอาหารมานาน มีอีเมลเปิดเผย ควรยืนยันความสนใจน้ำผลไม้ก่อนคุยเรื่องวางสินค้า"},
+    "source": "flora", "phone": "+55 11 3327-5199",
+    "webNote": {"en": "Shop page returned 403; about page opened on 24 December 2026.", "th": "หน้าร้านได้รหัส 403 แต่หน้าเกี่ยวกับเราเปิดได้เมื่อ 24 ธันวาคม 2026"}
+  },
+  {
+    "staff": null, "scale": [], "key": [],
+    "contact": {"email": "saclojavirtual@santaluzia.com.br", "kind": {"en": "Online-shop customer service", "th": "บริการลูกค้าร้านออนไลน์"}, "src": "csl"},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["MT", "EC"],
+    "id": "csl", "name": "Casa Santa Luzia", "nameTh": "คาซา ซานตา ลูเซีย",
+    "category": "general",
+    "role": {"en": "Premium supermarket and online shop", "th": "ซูเปอร์มาร์เก็ตพรีเมียมและร้านออนไลน์"},
+    "city": "São Paulo",
+    "area": {"en": "Jardins / Cerqueira César, São Paulo", "th": "ฌาร์ดินส์ / เซร์เกรา เซซาร์ เซาเปาโล"},
+    "address": "Alameda Lorena, 1471, Cerqueira César, São Paulo/SP, CEP 01424-001",
+    "lat": -23.567, "lon": -46.668,
+    "brands": {"en": "Imported food and drinks for high-end retail.", "th": "อาหารและเครื่องดื่มนำเข้าสำหรับค้าปลีกระดับสูง"},
+    "channels": {"en": "Physical store and online shop.", "th": "ร้านจริงและร้านออนไลน์"},
+    "website": "https://www.santaluzia.com.br/",
+    "fit": "medium",
+    "fitNote": {"en": "Premium São Paulo grocer that already sells imported food and drinks. The published email is online-shop customer service.", "th": "ร้านของชำพรีเมียมในเซาเปาโลที่ขายอาหารและเครื่องดื่มนำเข้าอยู่แล้ว อีเมลที่เปิดเผยเป็นบริการลูกค้าร้านออนไลน์"},
+    "source": "csl", "phone": "+55 11 3897-5000"
+  },
+  {
+    "staff": null, "scale": [], "key": [], "contact": {},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["MT"],
+    "id": "hiro", "name": "Hirota Food", "nameTh": "ฮิโรตะ ฟู้ด",
+    "category": "asian",
+    "role": {"en": "Premium supermarket chain", "th": "เชนซูเปอร์มาร์เก็ตพรีเมียม"},
+    "city": "São Paulo",
+    "area": {"en": "São Paulo stores, including Ipiranga", "th": "ร้านในเซาเปาโล รวมอิปิรังกา"},
+    "address": "Rua Agostinho Gomes, 1783, Ipiranga, São Paulo/SP, CEP 04206-000",
+    "lat": -23.590, "lon": -46.609,
+    "brands": {"en": "Premium grocery with a published imported range, including drinks.", "th": "ของชำพรีเมียม มีหมวดสินค้านำเข้าที่เปิดเผย รวมเครื่องดื่ม"},
+    "channels": {"en": "Hirota supermarket stores.", "th": "ร้านซูเปอร์มาร์เก็ตฮิโรตะ"},
+    "website": "https://hirotafood.com.br/",
+    "fit": "high",
+    "fitNote": {"en": "São Paulo premium chain with Japanese roots and a published imported-food page. First retail trial for Malee juices.", "th": "เชนพรีเมียมในเซาเปาโลที่มีรากญี่ปุ่น และมีหน้าสินค้านำเข้า เหมาะทดลองค้าปลีกน้ำผลไม้มาลีครั้งแรก"},
+    "source": "hiro"
+  },
+  {
+    "staff": null, "scale": [{"v": {"en": "Stores page: 31 stores.", "th": "หน้าร้าน: 31 สาขา"}, "src": "stm"}],
+    "key": [],
+    "contact": {"email": "sac@marche.com.br", "kind": {"en": "Customer service", "th": "บริการลูกค้า"}, "src": "stm2"},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["MT", "EC"],
+    "id": "stm", "name": "St Marche", "nameTh": "เซนต์ มาร์เช",
+    "category": "general",
+    "role": {"en": "Premium supermarket chain", "th": "เชนซูเปอร์มาร์เก็ตพรีเมียม"},
+    "city": "São Paulo",
+    "area": {"en": "São Paulo metro, plus Campinas, Santos and São Caetano", "th": "เขตเซาเปาโล รวมกัมปีนัส ซานโตส และเซาคาเอตาโน"},
+    "address": "São Paulo (city-level pin). Store list is on the company site.",
+    "lat": -23.601, "lon": -46.665,
+    "brands": {"en": "Premium grocery, including a drinks aisle.", "th": "ของชำพรีเมียม รวมชั้นเครื่องดื่ม"},
+    "channels": {"en": "Supermarket stores and online shop.", "th": "ร้านซูเปอร์มาร์เก็ตและร้านออนไลน์"},
+    "website": "https://marche.com.br/",
+    "fit": "medium",
+    "fitNote": {"en": "Premium São Paulo grocer with 31 stores and an online shop. The published email is customer service.", "th": "ร้านของชำพรีเมียมในเซาเปาโล มี 31 สาขาและร้านออนไลน์ อีเมลที่เปิดเผยเป็นบริการลูกค้า"},
+    "source": "stm", "phone": "+55 11 97032-0922"
+  },
+  {
+    "staff": null, "scale": [], "key": [], "contact": {},
+    "coordNote": "approximate", "founded": 1959,
+    "ch": ["MT"],
+    "id": "zs", "name": "Zona Sul", "nameTh": "โซนา ซูล",
+    "category": "general",
+    "role": {"en": "Rio de Janeiro supermarket chain", "th": "เชนซูเปอร์มาร์เก็ตในรีโอเดจาเนโร"},
+    "city": "Rio de Janeiro",
+    "area": {"en": "Head office Olaria; stores in Rio Zona Sul and nearby", "th": "สำนักงานใหญ่โอลาเรีย ร้านในโซนาซูลของรีโอและพื้นที่ใกล้เคียง"},
+    "address": "Rua Comandante Vergueiro da Cruz, 380, Olaria, Rio de Janeiro/RJ, CEP 21021-020",
+    "lat": -22.845, "lon": -43.270,
+    "brands": {"en": "Supermarket grocery for a higher-end Rio shopper.", "th": "ของชำซูเปอร์มาร์เก็ตสำหรับลูกค้าระดับสูงในรีโอ"},
+    "channels": {"en": "Zona Sul supermarket stores.", "th": "ร้านซูเปอร์มาร์เก็ตโซนา ซูล"},
+    "website": "https://www.zonasul.com.br/",
+    "fit": "medium",
+    "fitNote": {"en": "Rio premium grocer. Useful after a São Paulo importer listing. The site email was hidden, so none is listed.", "th": "ร้านของชำพรีเมียมในรีโอ เหมาะหลังจากมีผู้นำเข้าในเซาเปาโลแล้ว อีเมลบนเว็บถูกซ่อน จึงไม่ได้ใส่"},
+    "source": "zs", "phone": "+55 21 4090-2222"
+  },
+  {
+    "staff": null, "scale": [
+      {"v": {"en": "Home page: more than 700 stores in 11 states plus the Federal District.", "th": "หน้าแรก: ร้านกว่า 700 แห่ง ใน 11 รัฐและเขตรัฐบาลกลาง"}, "src": "gpa"},
+      {"v": {"en": "Home page: more than 39,000 staff.", "th": "หน้าแรก: พนักงานกว่า 39,000 คน"}, "src": "gpa"}
+    ],
+    "key": [],
+    "contact": {"email": "ouvidoria@gpabr.com", "kind": {"en": "Ombudsman, not a buying desk", "th": "ผู้ตรวจการ ไม่ใช่ฝ่ายจัดซื้อ"}, "src": "gpa3"},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["MT", "EC"],
+    "id": "gpa", "name": "Grupo Pão de Açúcar", "nameTh": "กรูโป เปา ดี อาซูการ์",
+    "category": "general",
+    "role": {"en": "National supermarket retailer", "th": "ผู้ค้าปลีกซูเปอร์มาร์เก็ตระดับประเทศ"},
+    "city": "São Paulo",
+    "area": {"en": "Headquarters São Paulo; Pão de Açúcar, Extra and proximity banners", "th": "สำนักงานใหญ่เซาเปาโล มีแบนเนอร์เปา ดี อาซูการ์ เอ็กซ์ตรา และร้านใกล้บ้าน"},
+    "address": "Avenida Brigadeiro Luís Antônio, 3142, São Paulo/SP",
+    "lat": -23.575, "lon": -46.644,
+    "brands": {"en": "Mainstream and premium supermarket grocery, plus online.", "th": "ของชำซูเปอร์มาร์เก็ตกระแสหลักและพรีเมียม รวมออนไลน์"},
+    "channels": {"en": "Physical stores, sites and apps.", "th": "ร้านจริง เว็บไซต์ และแอป"},
+    "website": "https://www.gpabr.com/",
+    "fit": "medium",
+    "fitNote": {"en": "Major retail listing target. Usually reached through a licensed importer. The published email is the ombudsman, not a buyer.", "th": "เป้าหมายวางสินค้าในค้าปลีกรายใหญ่ โดยทั่วไปเข้าผ่านผู้นำเข้าที่มีใบอนุญาต อีเมลที่เปิดเผยเป็นผู้ตรวจการ ไม่ใช่ผู้จัดซื้อ"},
+    "source": "gpa"
+  },
+  {
+    "staff": null, "scale": [
+      {"v": {"en": "Home page: 1,000 points of sale and presence in every state.", "th": "หน้าแรก: จุดขาย 1,000 แห่ง และมีครบทุกรัฐ"}, "src": "car"},
+      {"v": {"en": "Home page: 125,000 staff.", "th": "หน้าแรก: พนักงาน 125,000 คน"}, "src": "car"}
+    ],
+    "key": [],
+    "contact": {"email": "central_de_atendimento@carrefour.com", "kind": {"en": "Supplier service desk", "th": "โต๊ะบริการซัพพลายเออร์"}, "src": "car2"},
+    "coordNote": "approximate", "founded": 1975,
+    "ch": ["MT"],
+    "id": "car", "name": "Grupo Carrefour Brasil", "nameTh": "กรูโป การ์ฟูร์ บราซิล",
+    "category": "general",
+    "role": {"en": "National hypermarket and retail group", "th": "กลุ่มไฮเปอร์มาร์เก็ตและค้าปลีกระดับประเทศ"},
+    "city": "Barueri",
+    "area": {"en": "Campus in Barueri; Carrefour, Atacadão and Sam's Club banners", "th": "แคมปัสที่บารูเอรี มีแบนเนอร์การ์ฟูร์ อตาคาเดา และแซมส์คลับ"},
+    "address": "Avenida Tucunaré 125, Barueri/SP, CEP 06460-020",
+    "lat": -23.511, "lon": -46.876,
+    "brands": {"en": "Hypermarket, neighbourhood and cash-and-carry grocery.", "th": "ของชำไฮเปอร์มาร์เก็ต ร้านใกล้บ้าน และแคชแอนด์แคร์รี"},
+    "channels": {"en": "Carrefour stores and e-commerce, as stated on the group site.", "th": "ร้านการ์ฟูร์และอีคอมเมิร์ซ ตามที่เว็บกลุ่มระบุ"},
+    "website": "https://grupocarrefourbrasil.com.br/",
+    "fit": "medium",
+    "fitNote": {"en": "Largest retail group in Brazil. Usually reached through a licensed importer. Supplier desk email is published.", "th": "กลุ่มค้าปลีกที่ใหญ่สุดในบราซิล โดยทั่วไปเข้าผ่านผู้นำเข้าที่มีใบอนุญาต มีอีเมลโต๊ะซัพพลายเออร์ที่เปิดเผย"},
+    "source": "car",
+    "webNote": {"en": "Automated check returned 403; pages opened in a browser fetch on 24 December 2026.", "th": "การตรวจอัตโนมัติได้รหัส 403 แต่เปิดหน้าได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 24 ธันวาคม 2026"}
+  },
+  {
+    "staff": null, "scale": [
+      {"v": {"en": "About page: more than 350 stores in every state, and more than 70,000 staff.", "th": "หน้าเกี่ยวกับเรา: ร้านกว่า 350 แห่งครบทุกรัฐ และพนักงานกว่า 70,000 คน"}, "src": "ata"}
+    ],
+    "key": [],
+    "contact": {"email": "faleconosco@atacadao.com.br", "kind": {"en": "Published contact", "th": "อีเมลติดต่อที่เปิดเผย"}, "src": "ata"},
+    "coordNote": "approximate", "founded": 1962,
+    "ch": ["MT", "GT", "EC"],
+    "id": "ata", "name": "Atacadão", "nameTh": "อาตาคาเดา",
+    "category": "horeca",
+    "role": {"en": "National cash-and-carry wholesaler", "th": "ผู้ค้าส่งแคชแอนด์แคร์รีระดับประเทศ"},
+    "city": "São Paulo",
+    "area": {"en": "Headquarters Vila Maria, São Paulo; stores in every state", "th": "สำนักงานใหญ่วีลา มาเรีย เซาเปาโล ร้านครบทุกรัฐ"},
+    "address": "Avenida Morvan Dias de Figueiredo, 6169, Vila Maria, São Paulo/SP, CEP 02170-901",
+    "lat": -23.514, "lon": -46.585,
+    "brands": {"en": "Cash-and-carry grocery for a business or a home.", "th": "ของชำแคชแอนด์แคร์รีสำหรับธุรกิจหรือบ้าน"},
+    "channels": {"en": "Wholesale stores nationwide and an online shop.", "th": "ร้านค้าส่งทั่วประเทศและร้านออนไลน์"},
+    "website": "https://www.atacadao.com.br/",
+    "fit": "medium",
+    "fitNote": {"en": "National cash-and-carry that serves businesses. Useful after an importer listing for HoReCa and small shops.", "th": "แคชแอนด์แคร์รีทั่วประเทศที่รับลูกค้าธุรกิจ เหมาะหลังจากมีผู้นำเข้าวางสินค้าแล้ว สำหรับ HoReCa และร้านเล็ก"},
+    "source": "ata"
+  },
+  {
+    "staff": null, "scale": [
+      {"v": {"en": "Home page: 315 stores, 24 states plus the Federal District, more than 90,000 staff.", "th": "หน้าแรก: ร้าน 315 แห่ง ใน 24 รัฐและเขตรัฐบาลกลาง พนักงานกว่า 90,000 คน"}, "src": "assai"}
+    ],
+    "key": [], "contact": {},
+    "coordNote": "approximate", "founded": null,
+    "ch": ["MT"],
+    "id": "assai", "name": "Assaí Atacadista", "nameTh": "อัสไซ อตาคาดิสตา",
+    "category": "horeca",
+    "role": {"en": "National cash-and-carry wholesaler", "th": "ผู้ค้าส่งแคชแอนด์แคร์รีระดับประเทศ"},
+    "city": "São Paulo",
+    "area": {"en": "City-level pin. Home page does not publish a head-office street.", "th": "หมุดระดับเมือง หน้าแรกไม่เปิดเผยที่อยู่สำนักงานใหญ่"},
+    "address": "São Paulo (city-level pin)",
+    "lat": -23.550, "lon": -46.633,
+    "brands": {"en": "Cash-and-carry grocery. Home page lists drinks among store categories.", "th": "ของชำแคชแอนด์แคร์รี หน้าแรกมีหมวดเครื่องดื่ม"},
+    "channels": {"en": "Assaí stores nationwide.", "th": "ร้านอัสไซทั่วประเทศ"},
+    "website": "https://www.assai.com.br/",
+    "fit": "medium",
+    "fitNote": {"en": "Large cash-and-carry chain. Useful after an importer listing. No public email on the home page.", "th": "เชนแคชแอนด์แคร์รีขนาดใหญ่ เหมาะหลังจากมีผู้นำเข้าวางสินค้าแล้ว หน้าแรกไม่มีอีเมลสาธารณะ"},
+    "source": "assai",
+    "webNote": {"en": "Automated check returned 403; home page opened in a browser fetch on 24 December 2026.", "th": "การตรวจอัตโนมัติได้รหัส 403 แต่หน้าแรกเปิดได้เมื่อดึงแบบเบราว์เซอร์เมื่อ 24 ธันวาคม 2026"}
+  }
+];
+
+    let LANG = "en";
+    const t = (o) => (o && typeof o === "object") ? (o[LANG] || o.en) : (o == null ? "" : String(o));
+    const UI = {
+      source: {en:"Source", th:"แหล่งที่มา"},
+      website: {en:"Website", th:"เว็บไซต์"},
+      email: {en:"Email", th:"อีเมล"},
+      key: {en:"Key contact", th:"ผู้ติดต่อหลัก"},
+      phone: {en:"Phone", th:"โทร"},
+      noEmail: {en:"No public email found", th:"ไม่พบอีเมลสาธารณะ"},
+      notListed: {en:"Not publicly listed", th:"ไม่เปิดเผยต่อสาธารณะ"},
+      approxPin: {en:"Approx. pin", th:"หมุดโดยประมาณ"},
+      approx: {en:"Approximate", th:"โดยประมาณ"},
+      approxLegend: {en:"Approximate pin", th:"หมุดโดยประมาณ"},
+      search: {en:"Search name, city, brand…", th:"ค้นหาชื่อ เมือง แบรนด์…"},
+      all: {en:"All", th:"ทั้งหมด"},
+      since: {en:"Since", th:"ตั้งแต่ปี"},
+      notStated: {en:"Not publicly stated", th:"ไม่เปิดเผย"},
+      channels: {en:"Channels", th:"ช่องทาง"},
+      brands: {en:"Brands", th:"แบรนด์"}
+    };
+    const ea = (id, text) => SRC[id] ? '<a href="' + SRC[id][1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener" title="' + SRC[id][0].replaceAll('"','&quot;') + '">' + text + '</a>' : text;
+    const ml = (e) => '<a class="mailto" href="mailto:' + e + '">' + e + '</a>';
+    function emailHtml(c) {
+      const k = c.contact || {};
+      if (!k.email) return '<div class="em"><span class="dash">—</span><span class="kind">' + t(UI.noEmail) + '</span></div>';
+      let h = '<div class="em">' + ml(k.email) + '<span class="kind">' + t(k.kind) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+      if (c.phone) h += '<span class="kind">' + t(UI.phone) + ': ' + c.phone + '</span>';
+      return h + '</div>';
+    }
+    const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    function webHtml(c) {
+      if (!c.website) return '<span class="dash">—</span>';
+      let h = '<div class="web"><a href="' + c.website + '" target="_blank" rel="noopener">' + host(c.website) + '</a>';
+      if (c.webNote) h += ' <span style="font-size:11.5px;color:var(--muted)">(' + t(c.webNote) + ')</span>';
+      return h + '</div>';
+    }
+    function keyHtml(c) {
+      const ks = c.key || [];
+      if (!ks.length) return '<div class="kc"><span class="dash">—</span> <span class="d" style="display:inline">' + t(UI.notListed) + '</span></div>';
+      return ks.map(k => {
+        let h = '<div class="kc"><strong>' + k.name + '</strong><span class="t">' + t(k.title) + '</span>';
+        if (k.email) h += '<span class="d">' + ml(k.email) + '</span>';
+        h += '<span class="d">' + t(k.asof) + ' · ' + ea(k.src, t(UI.source)) + '</span>';
+        return h + '</div>';
+      }).join("");
+    }
+    function cardEmail(ids) {
+      return ids.map(id => {
+        const c = COMPANIES.find(x => x.id === id);
+        const web = '<div class="web"><b>' + t(UI.website) + ':</b> ' + webHtml(c).replace('<div class="web">','').replace(/<\/div>$/,'') + '</div>';
+        const key = '<div class="kc"><b>' + t(UI.key) + ':</b> ' + keyHtml(c) + '</div>';
+        return '<div>' + web + '<div><b>' + t(UI.email) + ':</b> ' + emailHtml(c).replace('<div class="em">','').replace(/<\/div>$/,'') + '</div>' + key + '</div>';
+      }).join("");
+    }
+    const CATS = {
+      general: { label: {en:"General food", th:"อาหารทั่วไป"}, color: "#5ecf9a" },
+      beverages: { label: {en:"Beverages", th:"เครื่องดื่ม"}, color: "#7aa6e8" },
+      asian: { label: {en:"Asian / Thai link", th:"เอเชีย / เชื่อมกับไทย"}, color: "#d4b06a" },
+      horeca: { label: {en:"HoReCa / food service", th:"โรงแรม/ร้านอาหาร"}, color: "#c9a0ff" }
+    };
+    const FIT = { high: {en:"High", th:"เหมาะมาก"}, medium: {en:"Medium", th:"ปานกลาง"}, low: {en:"Secondary", th:"รอง"}, conflict: {en:"Category conflict", th:"ชนหมวดสินค้า"} };
+    const FIT_RANK = { high: 1, medium: 2, low: 3, conflict: 4 };
+    const fmtStaff = (n) => n == null ? "—" : n.toLocaleString("en-GB");
+    let activeCat = "all", query = "", sortKey = "fitRank", sortDir = 1, map, markers = {};
+    function visible(c) {
+      if (activeCat !== "all" && c.category !== activeCat) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const blob = [c.name, c.nameTh, c.city, c.address, c.brands.en, c.brands.th, t(c.role), CATS[c.category].label.en, CATS[c.category].label.th].join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+    function renderKpis() {
+      const withEmail = COMPANIES.filter(c => c.contact && c.contact.email).length;
+      const withKey = COMPANIES.filter(c => (c.key || []).length).length;
+      const high = COMPANIES.filter(c => c.fit === "high").length;
+      const cities = new Set(COMPANIES.map(c => c.city)).size;
+      const L = LANG === "th";
+      document.getElementById("kpis-row").innerHTML =
+        '<div class="kpi"><div class="lbl">' + (L ? "บริษัทบนแผนที่" : "Companies mapped") + '</div><div class="val">' + COMPANIES.length + '</div><div class="sub">' + (L ? "ใช้เฉพาะแหล่งสาธารณะที่ตรวจแล้ว" : "Public sources only, checked for this tab") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "เหมาะกับมาลีมาก" : "High fit for Malee") + '</div><div class="val">' + high + '</div><div class="sub">' + COMPANIES.filter(c => c.fit === "high").map(c => c.name.split(" (")[0]).join(", ") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีอีเมลธุรกิจสาธารณะ" : "Public business email") + '</div><div class="val">' + withEmail + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "จากเว็บไซต์ของบริษัทเอง · ไม่เดาอีเมล" : "From each company's own site · no guessed addresses") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">' + (L ? "มีชื่อผู้ติดต่อหลัก" : "Named key contact") + '</div><div class="val">' + withKey + ' / ' + COMPANIES.length + '</div><div class="sub">' + (L ? "ที่เหลือไม่เปิดเผยต่อสาธารณะ · " + cities + " เมือง" : "Rest not publicly listed · " + cities + " cities") + '</div></div>';
+    }
+    function filterButtons(el) {
+      const cats = [["all", UI.all],["general", CATS.general.label],["beverages", CATS.beverages.label],["asian", CATS.asian.label],["horeca", CATS.horeca.label]];
+      el.innerHTML = cats.map(([id,label]) => '<button data-cat="' + id + '" class="' + (id===activeCat?"on":"") + '">' + t(label) + '</button>').join("") +
+        '<input type="search" placeholder="' + t(UI.search) + '" value="' + query.replaceAll('"','&quot;') + '" />';
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; refresh(); });
+      el.querySelector("input").addEventListener("input", (ev) => { query = ev.target.value.trim(); refresh(); });
+    }
+    function scaleHtml(c) {
+      const f = c.founded ? t(UI.since) + ' ' + c.founded : (c.foundedNote ? t(c.foundedNote) : t(UI.since) + ': ' + t(UI.notStated));
+      const items = (c.scale || []).map(s => t(s.v) + ' (' + ea(s.src, t(UI.source)) + ')');
+      return '<strong>' + f + '</strong>' + (items.length ? '<div class="note">' + items.join('<br>') + '</div>' : '<div class="note">' + (LANG==="th" ? "ไม่มีข้อมูลขนาดสาธารณะ" : "No public size facts") + '</div>');
+    }
+    function popupHtml(c) {
+      const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approx) + '</span>' : "";
+      return '<strong>' + c.name + '</strong><br><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span> · ' + t(c.role) + '<br>' +
+        c.address + approx + '<br>' + scaleHtml(c) +
+        '<span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span> ' + t(c.fitNote) + '<br>' +
+        t(UI.website) + ': ' + webHtml(c) + t(UI.email) + ': ' + emailHtml(c) + t(UI.key) + ': ' + keyHtml(c);
+    }
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView(MAP_CENTER, MAP_ZOOM);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      renderLegend();
+      COMPANIES.forEach(c => {
+        const m = L.marker([c.lat, c.lon], { icon: makeIcon(c), title: c.name }).bindPopup(popupHtml(c), { maxWidth: 340 });
+        m.addTo(map); markers[c.id] = m;
+      });
+      map.fitBounds(L.latLngBounds(COMPANIES.map(c => [c.lat, c.lon])), { padding: [30, 30] });
+    }
+    function makeIcon(c) {
+      return L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:' + CATS[c.category].color + ';border:2px solid ' + (c.coordNote==="approximate"?"#f3d27a":"#07080c") + ';box-shadow:0 0 0 1px ' + CATS[c.category].color + '"></div>', iconSize: [16,16], iconAnchor: [8,8], popupAnchor: [0,-8] });
+    }
+    function renderLegend() {
+      document.getElementById("legend").innerHTML = Object.entries(CATS).map(([k,v]) => '<span><i class="dot" style="background:' + v.color + '"></i>' + t(v.label) + '</span>').join("") + '<span><i class="dot" style="background:#888;box-shadow:0 0 0 2px #f3d27a"></i>' + t(UI.approxLegend) + '</span>';
+    }
+    function syncMarkers() {
+      COMPANIES.forEach(c => {
+        const m = markers[c.id]; if (!m) return;
+        if (visible(c)) { if (!map.hasLayer(m)) m.addTo(map); }
+        else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+    function renderTable() {
+      const rows = COMPANIES.filter(visible).sort((a,b) => {
+        let av, bv;
+        if (sortKey === "name" || sortKey === "city" || sortKey === "category") {
+          av = (sortKey === "category" ? CATS[a.category].label.en : a[sortKey]).toLowerCase();
+          bv = (sortKey === "category" ? CATS[b.category].label.en : b[sortKey]).toLowerCase();
+          return av < bv ? -sortDir : av > bv ? sortDir : 0;
+        }
+        if (sortKey === "fitRank") { av = FIT_RANK[a.fit]; bv = FIT_RANK[b.fit]; if (av === bv) return a.name.localeCompare(b.name); }
+        else if (sortKey === "founded") { av = a.founded || 9999; bv = b.founded || 9999; }
+        else if (sortKey === "staff") { av = a.staff == null ? -1 : a.staff; bv = b.staff == null ? -1 : b.staff; }
+        else { av = a[sortKey]; bv = b[sortKey]; }
+        return (av - bv) * sortDir;
+      });
+      document.querySelector("#dir tbody").innerHTML = rows.map(c => {
+        const approx = c.coordNote === "approximate" ? ' <span class="badge approx">' + t(UI.approxPin) + '</span>' : "";
+        return '<tr><td><strong>' + c.name + '</strong><div class="note">' + t(c.role) + '<br>' + c.address + approx + '</div></td>' +
+          '<td><span class="cat ' + c.category + '">' + t(CATS[c.category].label) + '</span></td>' +
+          '<td>' + c.city + '<div class="note">' + t(c.area) + '</div></td>' +
+          '<td>' + scaleHtml(c) + '</td><td class="num">' + fmtStaff(c.staff) + '</td>' +
+          '<td><span class="badge ' + c.fit + '">' + t(FIT[c.fit]) + '</span><div class="note">' + t(c.fitNote) + '</div><div class="note" style="margin-top:6px"><b>' + t(UI.brands) + ':</b> ' + t(c.brands) + '</div><div class="note"><b>' + t(UI.channels) + ':</b> ' + t(c.channels) + '</div></td>' +
+          '<td class="webcell">' + webHtml(c) + '</td><td class="emcell">' + emailHtml(c) + '</td><td class="kccell">' + keyHtml(c) + '</td>' +
+          '<td><a href="' + SRC[c.source][1] + '" target="_blank" rel="noopener">' + SRC[c.source][0].split(" — ")[0] + '</a></td></tr>';
+      }).join("");
+    }
+    function renderSources() {
+      document.getElementById("sources-list").innerHTML = Object.entries(SRC).map(([k,v]) =>
+        '<li>' + v[0] + ': <a href="' + v[1].replaceAll('&','&amp;') + '" target="_blank" rel="noopener">' + v[1] + '</a></li>'
+      ).join("") + '<li>' + (LANG==="th" ? "พิกัดโดยประมาณจากที่ตั้งสำนักงานหรือเมืองที่บริษัทเปิดเผย แผนที่ © ผู้ร่วมสร้าง OpenStreetMap" : "Approximate coordinates from the published office or city. Map tiles © OpenStreetMap contributors.") + '</li>';
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = LANG === "th" ? el.dataset.th : el.dataset.en; });
+      document.querySelectorAll(".langbar button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+      document.title = LANG === "th" ? PAGE_TITLE.th : PAGE_TITLE.en;
+      renderKpis();
+      filterButtons(document.getElementById("map-filters"));
+      filterButtons(document.getElementById("table-filters"));
+      renderLegend();
+      COMPANIES.forEach(c => { if (markers[c.id]) markers[c.id].setPopupContent(popupHtml(c)); });
+      document.querySelectorAll(".cardemail[data-ids]").forEach(el => { el.innerHTML = cardEmail(el.dataset.ids.split(",")); });
+      renderSources();
+      renderTable();
+    }
+    function refresh() {
+      document.querySelectorAll(".controls").forEach(el => {
+        el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === activeCat));
+      });
+      syncMarkers(); renderTable();
+    }
+    initMap();
+    document.querySelectorAll("#dir th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.key;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = (k === "name" || k === "city" || k === "category" || k === "fitRank" || k === "founded") ? 1 : -1; }
+        renderTable();
+      };
+    });
+    document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; applyLang(); refresh(); });
+    applyLang(); refresh();
+
+  </script>
+<!-- IBO-START -->
+<script>
+(function () {
+  var EMBED = /[?&]embed=1/.test(location.search);
+  var HAS_SWITCH = !!document.querySelector(".langbar button[data-lang]");
+  if (EMBED) {
+    var st = document.createElement("style");
+    st.textContent = ".langbar{display:none!important}";
+    document.head.appendChild(st);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var id = a.getAttribute("href").slice(1);
+        var el = id && document.getElementById(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+    });
+  }
+  function setLang(l) {
+    if (l !== "en" && l !== "th") return;
+    if (HAS_SWITCH) {
+      var b = document.querySelector('.langbar button[data-lang="' + l + '"]');
+      if (b && !b.classList.contains("on")) b.click();
+      else if (b && l === "en" && document.documentElement.lang === "th") b.click();
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.ibo === "lang") setLang(ev.data.lang);
+  });
+  function fixMaps() { window.dispatchEvent(new Event("resize")); }
+  if (window.ResizeObserver) { new ResizeObserver(fixMaps).observe(document.documentElement); }
+  var m = location.search.match(/[?&]lang=(en|th)/);
+  if (m) setLang(m[1]);
+  try { if (window.parent !== window) window.parent.postMessage({ ibo: "ready" }, "*"); } catch (e) {}
+})();
+</script>
+<!-- IBO-END -->
+  <script src="../gate.js"></script>
+  <script src="../email-draft.js?v=6"></script>
+</body>
+</html>
