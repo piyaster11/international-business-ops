@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>International Business Ops — Malee Group</title>
-  <meta name="description" content="Malee Group international business ops: food importers and distributors across Asia-Pacific, Europe, Middle East, CIS, Oceania and North America, Thailand domestic strategy, and distributor match with public buyer requests." />
+  <meta name="description" content="Malee Group international business ops: food importers and distributors across 17 export markets in Asia-Pacific, Europe, Middle East, CIS, Oceania and North America, plus distributor match with public buyer requests." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -43,6 +43,10 @@
     iframe.country.on { display: block; }
     .foot { flex: 0 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 6px 20px 8px; color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
     .foot a { color: var(--muted); }
+    .moved-banner { display: none; margin: 0 0 8px; padding: 8px 12px; border: 1px solid #3a2f14; background: #1a1610; color: #e6d6a8; border-radius: 10px; font-size: 13px; line-height: 1.4; }
+    .moved-banner.on { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    .moved-banner a { color: var(--gold); }
+    .moved-banner button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; }
     @media (max-width: 640px) {
       h1 { font-size: 22px; }
       .sub { display: none; }
@@ -114,7 +118,7 @@
         <div>
           <div class="kicker" data-en="Malee Group PCL (MALEE.BK) · Sales / Export · Public data only" data-th="มาลี กรุ๊ป (MALEE.BK) · ขายและส่งออก · ใช้ข้อมูลสาธารณะเท่านั้น">Malee Group PCL (MALEE.BK) · Sales / Export · Public data only</div>
           <h1 data-en="International Business Ops" data-th="International Business Ops · งานธุรกิจต่างประเทศ">International Business Ops</h1>
-          <p class="sub" data-en="Pick a region, then a country. Tools holds Distributor Match and Request Country. All 18 country tabs are live." data-th="เลือกภูมิภาค แล้วเลือกประเทศ เครื่องมือมีจับคู่ตัวแทนจำหน่ายและขอเปิดประเทศ แท็บประเทศทั้ง 18 ประเทศเปิดแล้ว">Pick a region, then a country. Tools holds Distributor Match and Request Country. All 18 country tabs are live.</p>
+          <p class="sub" data-en="Pick a region, then a country. Tools holds Distributor Match and Request Country. All 17 export country tabs are live." data-th="เลือกภูมิภาค แล้วเลือกประเทศ เครื่องมือมีจับคู่ตัวแทนจำหน่ายและขอเปิดประเทศ แท็บประเทศส่งออกทั้ง 17 ประเทศเปิดแล้ว">Pick a region, then a country. Tools holds Distributor Match and Request Country. All 17 export country tabs are live.</p>
         </div>
         <div class="langbar" role="group" aria-label="Language">
           <button type="button" data-lang="en" class="on">EN</button>
@@ -131,7 +135,6 @@
           <label class="jump"><input id="jump" type="search" data-en-placeholder="Jump to country…" data-th-placeholder="ไปที่ประเทศ…" placeholder="Jump to country…" autocomplete="off" /></label>
         </div>
         <div class="tabs" role="tablist">
-          <button type="button" role="tab" data-c="thailand" data-r="apac" data-en="Thailand" data-th="ไทย">Thailand</button>
           <button type="button" role="tab" data-c="china" data-r="apac" data-en="China" data-th="จีน">China</button>
           <button type="button" role="tab" data-c="japan" data-r="apac" data-en="Japan" data-th="ญี่ปุ่น">Japan</button>
           <button type="button" role="tab" data-c="south-korea" data-r="apac" data-en="South Korea" data-th="เกาหลีใต้">South Korea</button>
@@ -153,6 +156,11 @@
           <button type="button" role="tab" data-c="request-country" data-r="tools" data-en="Request Country" data-th="ขอเปิดประเทศ">Request Country</button>
         </div>
       </div>
+      <div id="th-moved" class="moved-banner" role="status">
+        <span data-en="Thailand domestic strategy, contacts and coconut water collection centers (ล้ง) moved to a separate dashboard." data-th="กลยุทธ์ในประเทศ ผู้ติดต่อ และล้งรวบรวมน้ำมะพร้าวของไทย ย้ายไปแดชบอร์ดแยกแล้ว">Thailand domestic strategy, contacts and coconut water collection centers (ล้ง) moved to a separate dashboard.</span>
+        <a href="https://piyaster11.github.io/malee-thailand-domestic/" target="_blank" rel="noopener" data-en="Open Thailand dashboard" data-th="เปิดแดชบอร์ดไทย">Open Thailand dashboard</a>
+        <button type="button" id="th-moved-dismiss" data-en="Dismiss" data-th="ปิด">Dismiss</button>
+      </div>
     </div>
   </div>
   <div class="frames">
@@ -160,7 +168,6 @@
     <iframe class="country" data-c="kazakhstan" title="Kazakhstan" loading="eager"></iframe>
     <iframe class="country" data-c="jordan" title="Jordan" loading="eager"></iframe>
     <iframe class="country" data-c="turkey" title="Turkey" loading="eager"></iframe>
-    <iframe class="country" data-c="thailand" title="Thailand" loading="eager"></iframe>
     <iframe class="country" data-c="distributor-match" title="Distributor Match" loading="eager"></iframe>
     <iframe class="country" data-c="china" title="China" loading="eager"></iframe>
     <iframe class="country" data-c="japan" title="Japan" loading="eager"></iframe>
@@ -186,7 +193,7 @@
     <a href="https://piyaster11.github.io/malee-distributor-match/" target="_blank" rel="noopener" data-en="Distributor Match original" data-th="หน้าจับคู่ตัวแทนจำหน่ายเดิม">Distributor Match original</a>
   </div>
   <script>
-    const COUNTRIES = ["romania", "kazakhstan", "jordan", "turkey", "thailand", "china", "japan", "south-korea", "vietnam", "indonesia", "australia", "new-zealand", "usa", "canada", "uk", "spain", "italy", "saudi-arabia", "distributor-match", "request-country"];
+    const COUNTRIES = ["romania", "kazakhstan", "jordan", "turkey", "china", "japan", "south-korea", "vietnam", "indonesia", "australia", "new-zealand", "usa", "canada", "uk", "spain", "italy", "saudi-arabia", "distributor-match", "request-country"];
     const REGION_OF = {};
     document.querySelectorAll(".tabs button").forEach(b => { REGION_OF[b.dataset.c] = b.dataset.r; });
     let region = "europe";
@@ -196,9 +203,19 @@
     document.querySelectorAll("iframe.country").forEach(f => { frames[f.dataset.c] = f; });
     let current = "romania";
 
+    function hashValue() {
+      return (location.hash || "").replace("#", "").toLowerCase();
+    }
     function hashCountry() {
-      const h = (location.hash || "").replace("#", "").toLowerCase();
+      const h = hashValue();
       return COUNTRIES.includes(h) ? h : null;
+    }
+    function isThailandHash() {
+      return hashValue() === "thailand";
+    }
+    function setThailandMoved(on) {
+      const banner = document.getElementById("th-moved");
+      if (banner) banner.classList.toggle("on", !!on);
     }
     function sendLang(c) {
       const f = frames[c];
@@ -221,6 +238,7 @@
         b.classList.toggle("on", b.dataset.c === c);
         b.setAttribute("aria-selected", b.dataset.c === c ? "true" : "false");
       });
+      if (push) setThailandMoved(false);
       if (push && location.hash !== "#" + c) history.replaceState(null, "", "#" + c);
       sendLang(c);
       try { frames[c].contentWindow.dispatchEvent(new Event("resize")); } catch (e) {}
@@ -244,6 +262,12 @@
     function jumpTo() {
       const q = (jump.value || "").trim().toLowerCase();
       if (!q) return;
+      if (q === "thailand" || q === "ไทย" || q.includes("thailand") || q.includes("ไทย")) {
+        setThailandMoved(true);
+        if (location.hash !== "#thailand") history.replaceState(null, "", "#thailand");
+        jump.value = "";
+        return;
+      }
       const hit = COUNTRIES.find(k => {
         const b = document.querySelector('.tabs button[data-c="' + k + '"]');
         const label = ((b && (b.dataset.en + " " + b.dataset.th + " " + k)) || k).toLowerCase();
@@ -254,13 +278,28 @@
     jump.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); jumpTo(); } });
     jump.addEventListener("change", jumpTo);
     document.querySelectorAll(".langbar button").forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.setItem("ibo-lang", LANG); } catch (e) {} applyLang(); });
-    window.addEventListener("hashchange", () => { const c = hashCountry(); if (c && c !== current) show(c, false); });
+    window.addEventListener("hashchange", () => {
+      if (isThailandHash()) { setThailandMoved(true); return; }
+      setThailandMoved(false);
+      const c = hashCountry();
+      if (c && c !== current) show(c, false);
+    });
+    const thMovedDismiss = document.getElementById("th-moved-dismiss");
+    if (thMovedDismiss) thMovedDismiss.onclick = () => {
+      setThailandMoved(false);
+      if (isThailandHash()) history.replaceState(null, "", "#" + current);
+    };
     window.addEventListener("message", (ev) => {
       if (ev.data && ev.data.ibo === "ready") { COUNTRIES.forEach(k => { if (frames[k].contentWindow === ev.source) sendLang(k); }); }
     });
     window.IBO_ON_UNLOCK = function () { show(current, false); };
     applyLang();
-    show(hashCountry() || "romania", false);
+    if (isThailandHash()) {
+      setThailandMoved(true);
+      show("romania", false);
+    } else {
+      show(hashCountry() || "romania", false);
+    }
   </script>
   <script src="gate.js"></script>
 </body>
